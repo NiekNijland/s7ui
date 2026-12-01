@@ -48,10 +48,7 @@ function categoryOf(item: RegistryItem) {
 }
 
 function categoryTitle(category: string) {
-  return (
-    CATEGORY_TITLES[category] ??
-    category.replace(/(^|-)(\w)/g, (_, dash, char) => `${dash ? " " : ""}${char.toUpperCase()}`)
-  )
+  return CATEGORY_TITLES[category] ?? category.replaceAll("-", " ").replace(/^\w/, (char) => char.toUpperCase())
 }
 
 function fileSize(file: string) {
