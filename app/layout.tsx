@@ -14,10 +14,39 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
 })
 
+const TITLE = "s7ui · Apple System 7-style components for shadcn/ui"
+const DESCRIPTION =
+  "A shadcn/ui registry that recreates Apple's System 7, the classic Mac OS desktop of 1991, for React and Tailwind: windows, menus, file browser views, desk accessories, control panels and more. Original 1-bit pixel art and fonts, accessible, copy-paste."
+
 export const metadata: Metadata = {
-  title: "s7ui · classic desktop components for shadcn/ui",
-  description:
-    "1-bit components in the style of System 7 for shadcn/ui: windows, menus, file browser views, desk accessories. Original pixel art, accessible, copy-paste.",
+  metadataBase: new URL("https://s7ui.nijland.cc"),
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: [
+    "Apple System 7",
+    "System 7 UI",
+    "classic Mac OS",
+    "Macintosh",
+    "shadcn",
+    "shadcn registry",
+    "React components",
+    "Tailwind CSS",
+    "retro UI",
+    "1-bit",
+    "pixel art",
+  ],
+  authors: [{ name: "Niek Nijland", url: "https://nijland.cc" }],
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "s7ui",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [
+      { url: "/og.png", width: 2880, height: 1720, alt: "s7ui: an Apple System 7-style desktop built with React" },
+    ],
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og.png"] },
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

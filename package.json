@@ -50,7 +50,7 @@
     "typescript": "^5"
   },
   "packageManager": "pnpm@12.21.0",
-  "description": "1-bit classic-desktop components for shadcn/ui, in the style of System 7. Original pixel art, accessible, copy-paste.",
+  "description": "Apple System 7-style components for shadcn/ui: a classic Mac OS desktop for React and Tailwind. Original 1-bit pixel art and fonts, accessible, copy-paste.",
   "license": "MIT",
   "author": "Niek Nijland <niek@nijland.cc>",
   "homepage": "https://s7ui.nijland.cc",
@@ -68,7 +68,16 @@
     "system-7",
     "1-bit",
     "pixel-art",
-    "ui"
+    "ui",
+    "apple-system-7",
+    "classic-mac-os",
+    "macintosh",
+    "mac-os-classic",
+    "retro-ui",
+    "react-components",
+    "tailwind-components",
+    "component-library",
+    "1991"
   ],
   "engines": {
     "node": ">=22"

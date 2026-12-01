@@ -18,7 +18,7 @@ export default function Home() {
             <h1 className="font-chrome type-chrome-4x">s7ui</h1>
             <p className="max-w-[60ch] font-sans text-lg leading-relaxed">
               1-bit classic-desktop components for shadcn/ui. Windows, menus, file browser views, desk accessories and a
-              bomb that catches your React errors, in the style of System 7.
+              bomb that catches your React errors, in the style of Apple&apos;s System 7.
             </p>
             <ul className="flex flex-col gap-2 font-text type-ui">
               <li>Every icon, glyph, pattern and font is drawn from scratch on the pixel grid.</li>

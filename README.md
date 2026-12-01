@@ -2,20 +2,20 @@
 
 # s7ui
 
-**1-bit classic-desktop components for [shadcn/ui](https://ui.shadcn.com).**
-Windows, menus, file browser views, desk accessories and a bomb that catches your React errors — in the style of System 7, drawn pixel by pixel, accessible, and copy-pasted into your project by the shadcn CLI.
+**Apple System 7-style components for [shadcn/ui](https://ui.shadcn.com).**
+A React and Tailwind component library that brings back the classic Mac OS desktop of 1991: windows, menus, file browser views, desk accessories, control panels and a bomb that catches your React errors. 1-bit, drawn pixel by pixel, accessible, and copy-pasted into your project by the shadcn CLI.
 
 [Docs and live demo](https://s7ui.nijland.cc) · [Components](#components) · [Quick start](#quick-start) · [Conventions](CONVENTIONS.md)
 
 <!-- screenshot:start -->
-<img src=".github/assets/desktop.png" alt="The s7ui docs site: a classic desktop with a menu bar, a Read Me window and a file browser listing every component" width="900">
+<img src=".github/assets/desktop.png" alt="s7ui, Apple System 7-style React components: a classic Mac OS desktop with a menu bar, a Read Me window and a file browser listing every component" width="900">
 <!-- screenshot:end -->
 
 </div>
 
 ## Why
 
-Most retro UI kits are a stylesheet that looks right in a screenshot and falls apart under a keyboard. s7ui is a shadcn registry: you get the source of every component in your own repo, built on Radix primitives, with the classic look done properly:
+s7ui recreates the look and feel of Apple's System 7, the classic Macintosh operating system from 1991, as a modern shadcn/ui registry. Most retro UI kits are a stylesheet that looks right in a screenshot and falls apart under a keyboard. s7ui is a shadcn registry: you get the source of every component in your own repo, built on Radix primitives, with the classic look done properly:
 
 - **One pixel scale.** Every line is 1 CSS px, every icon and glyph is drawn on the pixel grid with a tiny `<Bitmap>` renderer, every pattern is an 8×8 tile.
 - **Original artwork.** No Apple icons, fonts or sounds. Two bitmap fonts, the icon set, the alert icons and the screensaver sprites are drawn from scratch for this project.

@@ -12,7 +12,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/docs/[name]">) {
   const { name } = await params
   const item = findItem(name)
-  return item ? { title: `${item.title} · s7ui`, description: item.description } : { title: "s7ui" }
+  return item
+    ? {
+        title: `${item.title} · Apple System 7-style component · s7ui`,
+        description: item.description,
+        alternates: { canonical: `/docs/${item.name}` },
+      }
+    : { title: "s7ui" }
 }
 
 export default async function ItemPage({ params }: PageProps<"/docs/[name]">) {

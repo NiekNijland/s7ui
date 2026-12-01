@@ -1,0 +1,13 @@
+{
+  // The docs site and the registry JSON are a static export (out/),
+  // served by Cloudflare Workers static assets on s7ui.nijland.cc.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "s7ui",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+  "routes": [{ "pattern": "s7ui.nijland.cc", "custom_domain": true }],
+}
