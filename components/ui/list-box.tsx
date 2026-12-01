@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { matchTypeahead, typeaheadInput } from "@/lib/file-view"
 import { cn } from "@/lib/utils"
@@ -27,6 +28,10 @@ import { cn } from "@/lib/utils"
  *   list of a dialog did; with the keyboard, a dotted line also marks the
  *   active row.
  *
+ * - `layout="icons"`: a column of 32×32 icons with the name underneath (the
+ *   device-type column of a device chooser). The selected icon darkens and
+ *   only its name inverts; ←/→ step too.
+ *
  * `className` styles the frame (give it a height or use `visibleRows`);
  * every other prop goes to the element with role="listbox", so pass
  * `aria-label` or `aria-labelledby` there.
@@ -35,7 +40,7 @@ import { cn } from "@/lib/utils"
 type ListBoxItem = {
   id: string
   name: string
-  /** A 16×16 icon, e.g. `<FolderIcon size={16} />`. */
+  /** A 16×16 icon (32×32 with `layout="icons"`), e.g. `<FolderIcon size={16} />`. */
   icon?: React.ReactNode
   disabled?: boolean
 }
@@ -49,8 +54,10 @@ type ListBoxProps = Omit<React.ComponentProps<"div">, "children" | "defaultValue
   onValueChange?: (value: string[]) => void
   /** Enter, ⌘/Ctrl+↓ or double-click on an enabled row. */
   onOpen?: (item: ListBoxItem) => void
-  /** Height in rows (frame included). Ignored if `className` sets a height. */
+  /** Height in rows (frame included). Override it with `style={{ height }}`. */
   visibleRows?: number
+  /** "rows" (default): 16px icon and name per row. "icons": 32×32 icon above the name. */
+  layout?: "rows" | "icons"
   disabled?: boolean
   /** Shown when there are no items. */
   emptyLabel?: React.ReactNode
@@ -72,6 +79,7 @@ function ListBox({
   onValueChange,
   onOpen,
   visibleRows = 7,
+  layout = "rows",
   disabled = false,
   emptyLabel,
   className,
@@ -91,6 +99,7 @@ function ListBox({
   ...props
 }: ListBoxProps) {
   const multiple = selectionMode === "multiple"
+  const icons = layout === "icons"
   const autoId = React.useId()
   const baseId = id ?? autoId
   const listRef = React.useRef<HTMLDivElement | null>(null)
@@ -203,7 +212,10 @@ function ListBox({
     const from = activeIndex
     const handled = () => event.preventDefault()
 
-    switch (event.key) {
+    // In the icon column, ←/→ step like ↓/↑.
+    const key =
+      icons && !command ? ({ ArrowRight: "ArrowDown", ArrowLeft: "ArrowUp" }[event.key] ?? event.key) : event.key
+    switch (key) {
       case "ArrowDown":
         handled()
         if (command) return open(from)
@@ -310,9 +322,20 @@ function ListBox({
     open(indexOf(press.id))
   }
 
+  // A stable callback ref, so the forwarded ref is not detached and
+  // re-attached on every render.
+  const setListRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node
+      assignRef(ref, node)
+    },
+    [ref],
+  )
+
   return (
     <div
       data-slot="list-box"
+      data-layout={layout}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
         "relative flex min-w-0 flex-col border border-ink bg-paper text-ink",
@@ -325,10 +348,7 @@ function ListBox({
     >
       <ScrollArea className="h-full min-h-0 flex-1" viewportClassName={viewportClassName}>
         <div
-          ref={(node) => {
-            listRef.current = node
-            assignRef(ref, node)
-          }}
+          ref={setListRef}
           id={baseId}
           role="listbox"
           data-slot="list-box-list"
@@ -354,21 +374,55 @@ function ListBox({
           onClick={handleClick}
           onDoubleClick={handleDoubleClick}
           onFocus={onFocus}
-          className="group/list min-h-full cursor-default font-text type-ui outline-hidden select-none"
+          className={cn(
+            "group/list min-h-full cursor-default font-text type-ui select-none focus-visible:outline-hidden",
+            icons && "flex flex-col gap-2 px-1 py-2",
+          )}
           {...props}
         >
           {items.map((item, index) => {
             const selected = value.includes(item.id)
+            const optionProps = {
+              id: optionId(index),
+              role: "option",
+              "data-slot": "list-box-item",
+              "data-index": index,
+              "data-active": index === activeIndex ? "" : undefined,
+              "aria-selected": selected,
+              "aria-disabled": item.disabled || undefined,
+            } as const
+            if (icons) {
+              return (
+                <div
+                  key={item.id}
+                  {...optionProps}
+                  className="group/option flex flex-col items-center gap-0.5 text-center aria-disabled:text-gray-mid"
+                >
+                  <span
+                    aria-hidden="true"
+                    data-s7-selected-icon=""
+                    className="grid size-8 place-items-center group-aria-disabled/option:opacity-50 [&>svg]:max-h-8 [&>svg]:max-w-8"
+                  >
+                    {item.icon}
+                  </span>
+                  <span
+                    data-slot="list-box-item-label"
+                    className={cn(
+                      "max-w-full truncate px-0.5",
+                      "group-aria-selected/option:bg-highlight group-aria-selected/option:text-highlight-foreground",
+                      "group-focus-visible/list:group-data-active/option:outline-1 group-focus-visible/list:group-data-active/option:outline-offset-1 group-focus-visible/list:group-data-active/option:outline-ink group-focus-visible/list:group-data-active/option:outline-dotted",
+                    )}
+                  >
+                    {item.name}
+                    <PixelSnap />
+                  </span>
+                </div>
+              )
+            }
             return (
               <div
                 key={item.id}
-                id={optionId(index)}
-                role="option"
-                data-slot="list-box-item"
-                data-index={index}
-                data-active={index === activeIndex ? "" : undefined}
-                aria-selected={selected}
-                aria-disabled={item.disabled || undefined}
+                {...optionProps}
                 className={cn(
                   "group/option flex h-(--s7-row-height) items-center gap-1.5 px-1.5 whitespace-nowrap",
                   "aria-selected:bg-highlight aria-selected:text-highlight-foreground",
@@ -384,8 +438,9 @@ function ListBox({
                     {item.icon}
                   </span>
                 )}
-                <span data-slot="list-box-item-label" className="truncate">
+                <span data-slot="list-box-item-label" className="truncate px-px">
                   {item.name}
+                  <PixelSnap />
                 </span>
               </div>
             )

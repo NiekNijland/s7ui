@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { ComputerIcon } from "@/components/retro/icons"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 /*
@@ -13,19 +14,17 @@ import { cn } from "@/lib/utils"
  * - Shown once per browser session (sessionStorage), never on the server
  *   and never without JavaScript, so it cannot get stuck.
  * - Skipped entirely under prefers-reduced-motion.
- * - Lasts about a second at most; any click or key press skips it.
+ * - Lasts about a second at most; any click or key press skips it (and
+ *   does nothing else on the page).
  * - The content is rendered underneath the whole time and the overlay is
  *   aria-hidden, so screen readers are never blocked.
  */
 
 const TICKS = 10
 const MAX_DURATION = 1000
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
-function subscribe(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
+function subscribeNothing() {
+  return () => {}
 }
 
 function hasSeen(key: string) {
@@ -76,11 +75,14 @@ function StartupScreen({
   onDone,
   className,
 }: StartupScreenProps) {
-  const wanted = React.useSyncExternalStore(
-    subscribe,
-    () => !window.matchMedia(REDUCED_MOTION).matches && (!once || !hasSeen(storageKey)),
-    () => false,
+  const reduced = useReducedMotion()
+  // Seen already (or on the server, where it never shows).
+  const seen = React.useSyncExternalStore(
+    subscribeNothing,
+    () => once && hasSeen(storageKey),
+    () => true,
   )
+  const wanted = !reduced && !seen
   const [done, setDone] = React.useState(false)
   const [step, setStep] = React.useState(0)
   const visible = wanted && !done
@@ -106,11 +108,16 @@ function StartupScreen({
       setStep(count)
       if (count >= TICKS) skipRef.current()
     }, tick)
-    const onKeyDown = () => skipRef.current()
-    window.addEventListener("keydown", onKeyDown)
+    // The key that skips it does nothing else (capture, before the page).
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      skipRef.current()
+    }
+    window.addEventListener("keydown", onKeyDown, true)
     return () => {
       window.clearInterval(timer)
-      window.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener("keydown", onKeyDown, true)
     }
   }, [visible, tick])
 
@@ -123,9 +130,14 @@ function StartupScreen({
         <div
           aria-hidden="true"
           data-slot="startup-screen"
-          onPointerDown={skip}
+          data-s7-modal=""
+          onPointerDown={(event) => {
+            event.preventDefault()
+            skip()
+          }}
           className={cn(
-            "fixed inset-0 z-[1000] grid cursor-default place-items-center s7-desktop select-none",
+            // Above toasts (sonner uses 999999999).
+            "pointer-events-auto fixed inset-0 z-[2147483100] grid cursor-default place-items-center s7-desktop select-none",
             className,
           )}
         >
@@ -136,7 +148,7 @@ function StartupScreen({
               {progress && (
                 <div className="h-2.5 w-40 border border-ink bg-paper">
                   <div
-                    className="h-full bg-gray-dark transition-[width] ease-linear"
+                    className="h-full bg-(--s7-progress-fill) transition-[width] ease-linear"
                     style={{ width: `${(step / TICKS) * 100}%`, transitionDuration: `${tick}ms` }}
                   />
                 </div>

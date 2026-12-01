@@ -9,7 +9,7 @@ import {
   type FileLabel,
   type FileLabelNames,
 } from "@/components/retro/file-label"
-import { Bitmap } from "@/components/ui/bitmap"
+import { DisclosureTriangle } from "@/components/ui/disclosure"
 import {
   fileViewCollator,
   matchTypeahead,
@@ -108,22 +108,6 @@ type VisibleRow<Data> = {
 }
 
 const INDENT = 16
-
-// Original hollow disclosure triangles, 11px, centred in a 16px box.
-const TRIANGLE_RIGHT = [
-  "#.....",
-  "##....",
-  "#o#...",
-  "#oo#..",
-  "#ooo#.",
-  "#oooo#",
-  "#ooo#.",
-  "#oo#..",
-  "#o#...",
-  "##....",
-  "#.....",
-]
-const TRIANGLE_DOWN = ["###########", ".#ooooooo#.", "..#ooooo#..", "...#ooo#...", "....#o#....", ".....#....."]
 
 function compareValues(a: SortValue, b: SortValue) {
   const emptyA = a === null || a === undefined || a === ""
@@ -335,8 +319,7 @@ function ListView<Data = unknown>({
               className={cn(
                 "relative cursor-default border-0 bg-transparent px-0.5 py-0 font-text type-ui text-ink active:bg-ink active:text-paper max-sm:hidden",
                 // At least a 24×24 target around the 16px-high title.
-                "before:absolute before:top-1/2 before:left-1/2 before:h-6 before:w-[max(100%,1.5rem)] before:-translate-1/2 before:content-['']",
-                "pointer-coarse:before:h-11 pointer-coarse:before:w-[max(100%,2.75rem)]",
+                "before:absolute before:top-1/2 before:left-1/2 before:h-(--s7-target-size) before:w-[max(100%,var(--s7-target-size))] before:-translate-1/2 before:content-['']",
                 "focus-visible:outline-offset-0",
                 sorted && "underline underline-offset-2",
               )}
@@ -391,10 +374,7 @@ function ListView<Data = unknown>({
           const content = (
             <>
               {row.icon && (
-                <span
-                  aria-hidden="true"
-                  className="grid size-4 shrink-0 place-items-center group-data-[selected=true]/item:brightness-50"
-                >
+                <span aria-hidden="true" data-s7-selected-icon="" className="grid size-4 shrink-0 place-items-center">
                   {row.icon}
                 </span>
               )}
@@ -424,9 +404,9 @@ function ListView<Data = unknown>({
                         aria-expanded={open}
                         aria-label={row.name}
                         onClick={() => setExpanded(row.id, !open)}
-                        className="relative mr-1 grid size-4 shrink-0 cursor-default place-items-center border-0 bg-transparent p-0 text-ink before:absolute before:-inset-1 before:content-[''] focus-visible:outline-offset-0 pointer-coarse:before:-inset-3.5"
+                        className="relative mr-1 grid size-4 shrink-0 cursor-default place-items-center border-0 bg-transparent p-0 text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] focus-visible:outline-offset-0 active:[--s7-disclosure-fill:currentColor]"
                       >
-                        <Bitmap rows={open ? TRIANGLE_DOWN : TRIANGLE_RIGHT} />
+                        <DisclosureTriangle open={open} />
                       </button>
                     ) : (
                       <span aria-hidden="true" className="mr-1 size-4 shrink-0" />

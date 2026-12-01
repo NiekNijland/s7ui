@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ControlPanel, ControlPanelSection } from "@/components/retro/control-panel"
 import {
-  FINDER_LABEL_NAMES,
+  DEFAULT_FILE_LABEL_NAMES,
   FILE_LABELS,
   fileLabelClass,
   type FileLabel,
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
 /*
- * A Labels control panel: the seven Finder label colours, each with an
+ * A Labels control panel: the seven file label colours, each with an
  * editable name. Pass the names to FileLabelTag / fileLabelName() so
  * renames show up everywhere.
  *
@@ -33,7 +33,7 @@ const EDITABLE_LABELS = FILE_LABELS.filter((label): label is EditableLabel => la
 type LabelNames = Record<EditableLabel, string>
 
 const DEFAULT_LABEL_NAMES = Object.fromEntries(
-  EDITABLE_LABELS.map((label) => [label, FINDER_LABEL_NAMES[label]]),
+  EDITABLE_LABELS.map((label) => [label, DEFAULT_FILE_LABEL_NAMES[label]]),
 ) as LabelNames
 
 type LabelsPanelLabels = {

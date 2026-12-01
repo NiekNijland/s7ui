@@ -14,7 +14,7 @@ const ITEMS = [
 
 export default function CheckboxDemo() {
   return (
-    <div className="grid gap-1">
+    <div className="grid gap-0">
       {ITEMS.map((item) => (
         <div key={item.id} className="flex items-center gap-2">
           <Checkbox

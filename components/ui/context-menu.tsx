@@ -23,8 +23,9 @@ import { cn } from "@/lib/utils"
  * separators, ⌘ shortcuts on the right (see lib/menu-styles). Esc,
  * clicking outside and the arrow keys come from Radix.
  *
- * Keyboard users open it with the Menu key or Shift+F10, which only works
- * on a focusable trigger: give a plain element tabIndex={0}.
+ * Keyboard users open it with the Menu key or Shift+F10 (handled here, so
+ * it works on macOS too), which only works on a focusable trigger: give a
+ * plain element tabIndex={0}.
  */
 
 function ContextMenu(props: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
@@ -35,8 +36,37 @@ function ContextMenuPortal(props: React.ComponentProps<typeof ContextMenuPrimiti
   return <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
 }
 
-function ContextMenuTrigger(props: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
-  return <ContextMenuPrimitive.Trigger data-slot="context-menu-trigger" {...props} />
+/**
+ * Browsers only turn Shift+F10 (and the Menu key) into a contextmenu event
+ * on Windows and Linux; macOS has neither. Open the menu ourselves, under
+ * the trigger's top-left corner, so keyboard users get it everywhere.
+ */
+function openFromKeyboard(event: React.KeyboardEvent<HTMLElement>) {
+  const menuKey = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)
+  if (!menuKey || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+  event.preventDefault()
+  const rect = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.dispatchEvent(
+    new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+      clientX: Math.round(rect.left + Math.min(8, rect.width / 2)),
+      clientY: Math.round(rect.top + Math.min(rect.height, 18)),
+    }),
+  )
+}
+
+function ContextMenuTrigger({ onKeyDown, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
+  return (
+    <ContextMenuPrimitive.Trigger
+      data-slot="context-menu-trigger"
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        openFromKeyboard(event)
+      }}
+      {...props}
+    />
+  )
 }
 
 function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {

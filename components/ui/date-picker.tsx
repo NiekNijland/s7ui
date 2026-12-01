@@ -19,7 +19,8 @@ import { cn } from "@/lib/utils"
  *
  * `value={null}` is a controlled empty field. Change the wording with
  * `placeholder` and `formatDate` (or `locale`, which also localises the
- * calendar).
+ * calendar). Pass `timeZone` (e.g. "UTC") when the field is server
+ * rendered, so the server and the browser print the same day.
  */
 
 // An original desk-calendar glyph, 12×11: two rings, a black band, a grid of days.
@@ -48,12 +49,16 @@ type DatePickerProps = Omit<React.ComponentProps<"button">, "value" | "defaultVa
   formatDate?: (date: Date) => string
   /** date-fns / react-day-picker locale for the calendar and the default format. */
   locale?: Partial<Locale>
+  /** IANA time zone for the default format and the calendar (e.g. "UTC"). */
+  timeZone?: string
   /** Passed on to the <Calendar> (e.g. `disabled`, `startMonth`, `captionLayout`). */
   calendarProps?: Omit<React.ComponentProps<typeof Calendar>, "mode" | "selected" | "onSelect" | "required">
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   contentClassName?: string
+  /** Accessible name of the pop-up calendar (a dialog). */
+  calendarLabel?: string
 }
 
 function DatePicker({
@@ -63,12 +68,14 @@ function DatePicker({
   placeholder = "Pick a date",
   formatDate,
   locale,
+  timeZone,
   calendarProps,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
   className,
   contentClassName,
+  calendarLabel = "Choose a date",
   ...props
 }: DatePickerProps) {
   const [valueState, setValueState] = React.useState<Date | null>(defaultValue)
@@ -92,6 +99,7 @@ function DatePicker({
         month: "short",
         day: "numeric",
         year: "numeric",
+        timeZone,
       }))
 
   return (
@@ -113,7 +121,8 @@ function DatePicker({
           {...props}
           aria-describedby={describedBy}
         >
-          <span id={valueId} data-slot="date-picker-value" className="truncate">
+          {/* The default format depends on the time zone; see `timeZone`. */}
+          <span id={valueId} data-slot="date-picker-value" className="truncate" suppressHydrationWarning>
             {value ? format(value) : placeholder}
           </span>
           <Bitmap rows={CALENDAR_GLYPH} />
@@ -122,6 +131,7 @@ function DatePicker({
       <PopoverContent
         align="start"
         sideOffset={2}
+        aria-label={calendarLabel}
         className={cn("w-auto gap-0 p-0", contentClassName)}
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
@@ -129,6 +139,7 @@ function DatePicker({
           autoFocus
           defaultMonth={value ?? undefined}
           locale={locale}
+          timeZone={timeZone}
           {...calendarProps}
           mode="single"
           selected={value ?? undefined}

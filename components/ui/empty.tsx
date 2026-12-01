@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority"
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -72,20 +73,28 @@ function EmptyMedia({
   )
 }
 
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="empty-title" className={cn("font-chrome type-chrome", className)} {...props} />
+function EmptyTitle({ className, children, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div data-slot="empty-title" className={cn("px-px font-chrome type-chrome", className)} {...props}>
+      {children}
+      <PixelSnap />
+    </div>
+  )
 }
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+function EmptyDescription({ className, children, ...props }: React.ComponentProps<"p">) {
   return (
     <div
       data-slot="empty-description"
       className={cn(
-        "font-text type-ui text-gray-dark [&>a]:text-ink [&>a]:underline [&>a]:underline-offset-2",
+        "px-px font-text type-ui text-gray-dark [&>a]:text-ink [&>a]:underline [&>a]:underline-offset-2",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <PixelSnap />
+    </div>
   )
 }
 

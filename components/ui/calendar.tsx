@@ -1,10 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { type DayButton, DayPicker, getDefaultClassNames, type Locale } from "react-day-picker"
+import { DateLib, type DayButton, DayPicker, getDefaultClassNames, type Locale, Nav } from "react-day-picker"
 
 import type { Button } from "@/components/ui/button"
 import { PopupTriangleGlyph, ScrollArrowGlyph } from "@/components/ui/pixel-glyphs"
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -28,6 +29,7 @@ function Calendar({
   locale,
   formatters,
   components,
+  labels,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
@@ -45,6 +47,16 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={locale}
+      labels={{
+        // Start with the visible day number, so speech users can say what they see (WCAG 2.5.3).
+        labelDayButton: (date, modifiers, options, dateLib) => {
+          let label = (dateLib ?? new DateLib(options)).format(date, "d MMMM yyyy, EEEE")
+          if (modifiers.today) label = `${label}, today`
+          if (modifiers.selected) label = `${label}, selected`
+          return label
+        },
+        ...labels,
+      }}
       formatters={{
         formatMonthDropdown: (date) => date.toLocaleString(locale?.code ?? "en-US", { month: "short" }),
         ...formatters,
@@ -75,21 +87,21 @@ function Calendar({
           defaultClassNames.dropdown,
         ),
         caption_label: cn(
-          "font-chrome type-chrome whitespace-nowrap select-none",
+          "px-px font-chrome type-chrome whitespace-nowrap select-none",
           captionLayout !== "label" && "pointer-events-none flex h-full items-center gap-2 pr-1.5 pl-2",
           defaultClassNames.caption_label,
         ),
         month_grid: cn("border-collapse", defaultClassNames.month_grid),
         weekdays: cn(defaultClassNames.weekdays),
         weekday: cn(
-          "h-(--cell-size) w-(--cell-size) p-0 text-center align-middle font-chrome type-chrome font-normal text-ink select-none",
+          "h-(--cell-size) w-(--cell-size) px-px py-0 text-center align-middle font-chrome type-chrome font-normal text-ink select-none",
           defaultClassNames.weekday,
         ),
         weeks: cn(defaultClassNames.weeks),
         week: cn(defaultClassNames.week),
         week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
         week_number: cn(
-          "size-(--cell-size) border border-ink p-0 text-center align-middle font-text type-ui font-normal text-gray-dark select-none",
+          "size-(--cell-size) border border-ink px-px py-0 text-center align-middle font-text type-ui font-normal text-gray-dark select-none",
           defaultClassNames.week_number,
         ),
         day: cn(
@@ -106,6 +118,8 @@ function Calendar({
         ...classNames,
       }}
       components={{
+        // Not a <nav> landmark: a page can show several calendars, and the buttons are named.
+        Nav: (props) => <Nav {...props} role="none" aria-label={undefined} />,
         Root: ({ className, rootRef, ...props }) => (
           <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />
         ),
@@ -125,6 +139,28 @@ function Calendar({
           return <PopupTriangleGlyph className={className} />
         },
         DayButton: ({ ...props }) => <CalendarDayButton locale={locale} {...props} />,
+        // The month name and weekday letters snap to whole pixels (see PixelSnap).
+        CaptionLabel: ({ children, ...props }) => (
+          <span {...props}>
+            {children}
+            <PixelSnap />
+          </span>
+        ),
+        WeekNumber: ({ children, week, ...props }) => {
+          void week // not a DOM attribute
+          return (
+            <th {...props}>
+              {children}
+              <PixelSnap />
+            </th>
+          )
+        },
+        Weekday: ({ children, ...props }) => (
+          <th {...props}>
+            {children}
+            <PixelSnap />
+          </th>
+        ),
         ...components,
       }}
       {...props}
@@ -200,6 +236,7 @@ function CalendarDayButton({
         className="px-0.5 group-active/day-button:bg-transparent group-data-[range-middle=true]/day-button:bg-paper"
       >
         {children}
+        <PixelSnap />
       </span>
     </button>
   )

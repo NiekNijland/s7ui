@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { prefersReducedMotion } from "@/hooks/use-media-query"
+
 /*
  * Keeps track of which window is in front, the stacking order, where
  * windows were dragged to, and which are rolled up (WindowShade), zoomed
@@ -157,10 +159,6 @@ function reducer(state: State, action: Action): State {
 
 function toRect(source: RectSource) {
   return source instanceof Element ? source.getBoundingClientRect() : source
-}
-
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect

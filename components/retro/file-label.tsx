@@ -25,7 +25,7 @@ const FILE_LABELS: readonly FileLabel[] = [
   "project-2",
 ]
 
-const FINDER_LABEL_NAMES: Record<FileLabel, string> = {
+const DEFAULT_FILE_LABEL_NAMES: Record<FileLabel, string> = {
   none: "None",
   essential: "Essential",
   hot: "Hot",
@@ -35,6 +35,9 @@ const FINDER_LABEL_NAMES: Record<FileLabel, string> = {
   "project-1": "Project 1",
   "project-2": "Project 2",
 }
+
+/** @deprecated Use DEFAULT_FILE_LABEL_NAMES. */
+const FINDER_LABEL_NAMES = DEFAULT_FILE_LABEL_NAMES
 
 /* Full class names so Tailwind finds them. */
 const LABEL_CLASSES: Record<FileLabel, { text: string; bg: string }> = {
@@ -50,7 +53,7 @@ const LABEL_CLASSES: Record<FileLabel, { text: string; bg: string }> = {
 
 /** The display name of a label, with optional renames. */
 function fileLabelName(label: FileLabel, names?: FileLabelNames) {
-  return names?.[label] ?? FINDER_LABEL_NAMES[label]
+  return names?.[label] ?? DEFAULT_FILE_LABEL_NAMES[label]
 }
 
 /** CSS colour of a label (`undefined` for "none"). */
@@ -85,7 +88,7 @@ const DOT = [
 ]
 
 const DOT_PALETTES = {} as Record<FileLabel, Record<string, string>>
-for (const label of FILE_LABELS) DOT_PALETTES[label] = { x: fileLabelColor(label) ?? "var(--s7-white)" }
+for (const label of FILE_LABELS) DOT_PALETTES[label] = { x: fileLabelColor(label) ?? "var(--s7-white, #fff)" }
 
 type FileLabelDotProps = Omit<BitmapProps, "rows" | "palette"> & {
   label: FileLabel
@@ -131,6 +134,7 @@ export {
   FileLabelDot,
   FileLabelTag,
   FILE_LABELS,
+  DEFAULT_FILE_LABEL_NAMES,
   FINDER_LABEL_NAMES,
   fileLabelName,
   fileLabelColor,

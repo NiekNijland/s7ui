@@ -102,6 +102,9 @@ type DataTableLabels = {
   summary: (info: { count: number; page: number; pageCount: number; selected: number }) => string
 }
 
+/** Row ids go into id and aria-labelledby (a space-separated list). */
+const domSafe = (id: string) => id.replace(/\s+/g, "_")
+
 const DEFAULT_LABELS: DataTableLabels = {
   filter: "Filter",
   filterPlaceholder: "Filter…",
@@ -129,7 +132,7 @@ type DataTableProps<TData extends object> = Omit<React.ComponentProps<"div">, "c
   selectable?: boolean
   /** Show the Columns menu. */
   columnToggle?: boolean
-  /** Called with the selected rows whenever the selection changes. */
+  /** Called with the selected rows whenever the selected ids change (not on mount). */
   onSelectionChange?: (rows: TData[]) => void
   labels?: Partial<DataTableLabels>
 }
@@ -155,14 +158,14 @@ type DataTableColumnHeaderProps = Omit<React.ComponentProps<"button">, "children
  */
 function DataTableColumnHeader({ column, title, className, ...props }: DataTableColumnHeaderProps) {
   const sorted = column.getIsSorted()
-  if (!column.getCanSort()) return <span className={cn("px-0.5", className)}>{title}</span>
+  if (!column.getCanSort()) return <span className={cn("-mx-0.5 px-0.5", className)}>{title}</span>
   return (
     <button
       type="button"
       data-slot="data-table-column-header"
       onClick={column.getToggleSortingHandler()}
       className={cn(
-        "relative inline-flex cursor-default items-center gap-1 border-0 bg-transparent px-0.5 py-0 font-chrome type-chrome text-ink underline-offset-2 active:bg-ink active:text-paper",
+        "relative -mx-0.5 inline-flex cursor-default items-center gap-1 border-0 bg-transparent px-0.5 py-0 font-chrome type-chrome text-ink underline-offset-2 active:bg-ink active:text-paper",
         "before:absolute before:top-1/2 before:left-1/2 before:h-(--s7-target-size) before:w-[max(100%,var(--s7-target-size))] before:-translate-1/2 before:content-['']",
         "focus-visible:outline-offset-0",
         sorted && "underline",
@@ -191,6 +194,8 @@ function DataTable<TData extends object>({
 }: DataTableProps<TData>) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const filterId = React.useId()
+  // Row checkboxes are named "Select row" plus the row's first visible column ("Select row INV-1002").
+  const rowIdBase = React.useId()
 
   const columns = React.useMemo<DataTableColumnDef<TData>[]>(() => {
     if (!selectable) return [...columnsProp]
@@ -210,7 +215,9 @@ function DataTable<TData extends object>({
       ),
       cell: ({ row }) => (
         <Checkbox
+          id={`${rowIdBase}-select-${domSafe(row.id)}`}
           aria-label={labels.selectRow}
+          aria-labelledby={`${rowIdBase}-select-${domSafe(row.id)} ${rowIdBase}-name-${domSafe(row.id)}`}
           checked={row.getIsSelected()}
           disabled={!row.getCanSelect()}
           // TanStack reads the new value and the Shift key from the event.
@@ -221,7 +228,7 @@ function DataTable<TData extends object>({
       ),
     }
     return [select, ...columnsProp]
-  }, [columnsProp, selectable, labels.selectAll, labels.selectRow])
+  }, [columnsProp, selectable, labels.selectAll, labels.selectRow, rowIdBase])
 
   const table = useTable({
     features: dataTableFeatures,
@@ -243,15 +250,20 @@ function DataTable<TData extends object>({
   const page = Math.min(pageCount, table.state.pagination.pageIndex + 1)
 
   const onSelectionChangeRef = React.useRef(onSelectionChange)
+  const previousRef = React.useRef<HTMLButtonElement>(null)
+  const nextRef = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
     onSelectionChangeRef.current = onSelectionChange
   })
   const selectionKey = Object.keys(table.state.rowSelection ?? {})
     .filter((id) => table.state.rowSelection?.[id])
     .join("|")
+  // Only when the selected ids change: not on mount (nor StrictMode's re-run).
+  const reportedKey = React.useRef(selectionKey)
   React.useEffect(() => {
+    if (reportedKey.current === selectionKey) return
+    reportedKey.current = selectionKey
     onSelectionChangeRef.current?.(selectedRows.map((row) => row.original))
-    // Only when the selected ids change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectionKey])
 
@@ -276,10 +288,19 @@ function DataTable<TData extends object>({
         {columnToggle && hideable.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" className="ml-auto gap-2">
+              {/* A pop-up menu, like Select's box: square, 1px frame and shadow, triangle. */}
+              <button
+                type="button"
+                className={cn(
+                  "ml-auto flex h-[calc(var(--s7-control-height)-2px)] w-fit cursor-default items-center gap-3 border border-ink bg-paper px-2 font-chrome type-chrome whitespace-nowrap text-ink shadow-s7 select-none",
+                  "data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
+                  "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000),1px_1px_0_0_var(--s7-black,#000)] focus-visible:outline-hidden",
+                  "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+                )}
+              >
                 {labels.columns}
                 <PopupTriangleGlyph />
-              </Button>
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>{labels.toggleColumns}</DropdownMenuLabel>
@@ -330,25 +351,32 @@ function DataTable<TData extends object>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.length > 0 ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
-                  {row.getVisibleCells().map((cell) => {
-                    const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined
-                    return (
-                      <TableCell key={cell.id} className={cn(meta?.align === "end" && "text-right tabular-nums")}>
-                        {cell.column.id === "select" ? (
-                          <table.FlexRender cell={cell} />
-                        ) : (
-                          // Lets a selected row invert the text of its first column.
-                          <span data-slot="table-cell-text" className="-mx-0.5 px-0.5">
+              table.getRowModel().rows.map((row) => {
+                const nameColumn = row.getVisibleCells().find((cell) => cell.column.id !== "select")?.column.id
+                return (
+                  <TableRow key={row.id} data-state={row.getIsSelected() ? "selected" : undefined}>
+                    {row.getVisibleCells().map((cell) => {
+                      const meta = cell.column.columnDef.meta as DataTableColumnMeta | undefined
+                      return (
+                        <TableCell key={cell.id} className={cn(meta?.align === "end" && "text-right tabular-nums")}>
+                          {cell.column.id === "select" ? (
                             <table.FlexRender cell={cell} />
-                          </span>
-                        )}
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              ))
+                          ) : (
+                            // Lets a selected row invert the text of its first column.
+                            <span
+                              id={cell.column.id === nameColumn ? `${rowIdBase}-name-${domSafe(row.id)}` : undefined}
+                              data-slot="table-cell-text"
+                              className="-mx-0.5 px-0.5"
+                            >
+                              <table.FlexRender cell={cell} />
+                            </span>
+                          )}
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={table.getVisibleLeafColumns().length} className="h-16 text-center text-gray-dark">
@@ -360,14 +388,34 @@ function DataTable<TData extends object>({
         </Table>
       </div>
 
-      <div data-slot="data-table-footer" className="flex flex-wrap items-center gap-2">
-        <p aria-live="polite" className="m-0 mr-auto font-text type-ui text-ink">
+      {/* The summary wraps on a narrow screen; Previous and Next stay side by side. */}
+      <div data-slot="data-table-footer" className="flex items-center gap-2">
+        <p aria-live="polite" className="m-0 min-w-0 flex-1 font-text type-ui text-ink">
           {labels.summary({ count, page, pageCount, selected: selectedRows.length })}
         </p>
-        <Button size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+        <Button
+          ref={previousRef}
+          size="sm"
+          onClick={() => {
+            // Landing on the first page disables Previous: keep focus on a button, not <body>.
+            const lands = table.state.pagination.pageIndex - 1
+            table.previousPage()
+            if (lands <= 0) nextRef.current?.focus()
+          }}
+          disabled={!table.getCanPreviousPage()}
+        >
           {labels.previous}
         </Button>
-        <Button size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+        <Button
+          ref={nextRef}
+          size="sm"
+          onClick={() => {
+            const lands = table.state.pagination.pageIndex + 1
+            table.nextPage()
+            if (lands >= table.getPageCount() - 1) previousRef.current?.focus()
+          }}
+          disabled={!table.getCanNextPage()}
+        >
           {labels.next}
         </Button>
       </div>

@@ -28,7 +28,6 @@ export default function IconViewDemo() {
           selectedId={selectedId}
           onSelectedIdChange={setSelectedId}
           onOpen={(item) => setOpened(item.name)}
-          labelDots
         />
       </div>
       <p className="font-text type-ui text-gray-dark" aria-live="polite">

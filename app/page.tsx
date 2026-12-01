@@ -16,7 +16,7 @@ export default function Home() {
         <Window windowId="read-me" id="read-me" title="Read Me" zoomable draggable className="scroll-mt-12">
           <div className="flex flex-col gap-5 p-5 sm:p-7">
             <h1 className="font-chrome type-chrome-4x">s7ui</h1>
-            <p className="max-w-[60ch] font-sans text-lg leading-relaxed">
+            <p className="max-w-[60ch] font-sans text-lg leading-7">
               1-bit classic-desktop components for shadcn/ui. Windows, menus, file browser views, desk accessories and a
               bomb that catches your React errors, in the style of Apple&apos;s System 7.
             </p>

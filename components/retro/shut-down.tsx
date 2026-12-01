@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 
 import { Button } from "@/components/ui/button"
 import { useBusyCursor } from "@/hooks/use-busy-cursor"
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 import { useWindowManager } from "@/hooks/use-window-manager"
 import { cn } from "@/lib/utils"
 
@@ -25,9 +26,12 @@ import { cn } from "@/lib/utils"
  * goes black.
  *
  * Focus moves into the overlay (it is a modal alert dialog, portalled to
- * <body>) and goes back where it was after the restart; a polite live
- * region says what is happening. Render <ShutDown> outside the windows it
- * closes, so it is not unmounted with them.
+ * <body>, with the rest of the page inert) and goes back where it was
+ * after the restart; a polite live region says what is happening. It sits
+ * above open dialogs, menus and toasts, and while it is up keys never
+ * reach the page (Escape does not close a dialog underneath). Render
+ * <ShutDown> outside the windows it closes, so it is not unmounted with
+ * them.
  *
  *   const [off, setOff] = React.useState(false)
  *   <ShutDown open={off} onRestart={() => setOff(false)} />
@@ -70,7 +74,6 @@ const DEFAULT_LABELS = {
 } satisfies Required<ShutDownLabels>
 
 const CRT_MS = 650
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 /*
  * The tube switching off: the picture flares white while it squashes to
@@ -78,12 +81,24 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
  */
 const CRT_CSS = `@keyframes s7-crt-off{0%{transform:scale(1,1)}45%{transform:scale(1,.006)}80%{transform:scale(.008,.006);opacity:1}100%{transform:scale(0,0);opacity:0}}@keyframes s7-crt-flare{0%{opacity:0}40%{opacity:1}100%{opacity:1}}`
 
-function reducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION).matches
-}
-
 function subscribeNothing() {
   return () => {}
+}
+
+/**
+ * Makes every other child of <body> inert (focus, clicks and the
+ * accessibility tree), so the overlay is truly modal even above a Radix
+ * dialog's focus trap. Returns the undo.
+ */
+function inertOutside(keep: Element) {
+  const changed: Element[] = []
+  for (const child of Array.from(document.body.children)) {
+    if (child === keep || child.contains(keep) || child.hasAttribute("inert")) continue
+    if (child instanceof HTMLScriptElement || child instanceof HTMLStyleElement) continue
+    child.setAttribute("inert", "")
+    changed.push(child)
+  }
+  return () => changed.forEach((child) => child.removeAttribute("inert"))
 }
 
 function ShutDown({
@@ -120,16 +135,21 @@ function ShutDown({
 
   // 1. Close the windows, front to back.
   React.useEffect(() => {
-    if (!open) return
+    if (!open || !mounted) return
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    overlayRef.current?.focus()
+    const overlay = overlayRef.current
+    const restoreInert = overlay ? inertOutside(overlay) : undefined
+    // After a menu that opened us has put focus back on its trigger.
+    const focusTimer = window.setTimeout(() => {
+      if (!overlay?.contains(document.activeElement)) overlay?.focus()
+    }, 0)
     closed.current = []
 
     const current = managerRef.current
     const queue =
       closeWindows && current ? [...current.order].reverse().filter((key) => !current.windows[key]?.closed) : []
-    const instant = reducedMotion()
-    const timers: number[] = []
+    const instant = prefersReducedMotion()
+    const timers: number[] = [focusTimer]
 
     if (instant) {
       for (const key of queue) managerRef.current?.close(key)
@@ -158,10 +178,11 @@ function ShutDown({
 
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
+      restoreInert?.()
       setPhase("closing")
       setCrt(false)
     }
-  }, [open, closeWindows, closeInterval])
+  }, [open, mounted, closeWindows, closeInterval])
 
   // 2. The alert: focus Restart, then switch off after offDelay.
   React.useEffect(() => {
@@ -169,7 +190,7 @@ function ShutDown({
     restartRef.current?.focus()
     if (offDelay === null) return
     const timer = window.setTimeout(() => {
-      if (reducedMotion()) {
+      if (prefersReducedMotion()) {
         setPhase("off")
         return
       }
@@ -195,6 +216,47 @@ function ShutDown({
       if (target?.isConnected) target.focus()
     })
   }
+  const restartRefLatest = React.useRef(restart)
+  React.useEffect(() => {
+    restartRefLatest.current = restart
+  })
+
+  // While open, keys belong to the overlay: caught on window in the capture
+  // phase, so page shortcuts and the Escape of a dialog underneath (Radix
+  // listens on document) never see them.
+  React.useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.stopPropagation()
+      if (phase === "off") {
+        event.preventDefault()
+        restartRefLatest.current()
+        return
+      }
+      if (event.key === "Escape") event.preventDefault()
+      if (event.key === "Tab") {
+        // Restart is the only control: keep focus on it.
+        event.preventDefault()
+        ;(restartRef.current ?? overlayRef.current)?.focus()
+      }
+    }
+    // Clicks stay on the overlay: a dialog underneath must not see them as
+    // "outside" and close.
+    const onPointerDown = (event: PointerEvent) => {
+      if (!overlayRef.current?.contains(event.target as Node)) return
+      event.stopPropagation()
+      if (phase === "off") {
+        event.preventDefault()
+        restartRefLatest.current()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown, true)
+    window.addEventListener("pointerdown", onPointerDown, true)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true)
+      window.removeEventListener("pointerdown", onPointerDown, true)
+    }
+  }, [open, phase])
 
   if (!open || !mounted) return null
 
@@ -208,27 +270,14 @@ function ShutDown({
       tabIndex={-1}
       data-slot="shut-down"
       data-phase={phase}
+      data-s7-modal=""
       className={cn(
-        "fixed inset-0 z-[1000] cursor-default outline-hidden select-none",
+        // Above toasts (sonner uses 999999999) and the screensaver; pointer
+        // events on even when a Radix modal turned them off on <body>.
+        "pointer-events-auto fixed inset-0 z-[2147483100] cursor-default select-none focus-visible:outline-hidden",
         phase === "closing" ? "bg-transparent" : "bg-[#000]",
         className,
       )}
-      onKeyDown={(event) => {
-        if (phase === "off") {
-          event.preventDefault()
-          restart()
-          return
-        }
-        if (event.key === "Tab") {
-          // Restart is the only control: keep focus on it.
-          event.preventDefault()
-          restartRef.current?.focus()
-        }
-        if (event.key === "Escape") event.preventDefault()
-      }}
-      onPointerDown={() => {
-        if (phase === "off") restart()
-      }}
     >
       {crt && phase !== "off" && (
         <style href="s7ui-shut-down-crt" precedence="default">

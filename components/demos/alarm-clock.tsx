@@ -14,7 +14,7 @@ function nextMinute() {
 export default function AlarmClockDemo() {
   const [alarm, setAlarm] = React.useState("07:30")
   const [alarmOn, setAlarmOn] = React.useState(false)
-  const [log, setLog] = React.useState("The alarm has not gone off yet.")
+  const [log, setLog] = React.useState("")
 
   return (
     <div className="flex flex-wrap items-start gap-6">
@@ -29,8 +29,8 @@ export default function AlarmClockDemo() {
         />
       </Window>
       <div className="flex max-w-60 flex-col items-start gap-3 font-text type-ui">
-        <p className="m-0">
-          Alarm {alarm}, {alarmOn ? "on" : "off"}. {log}
+        <p className="m-0" aria-live="polite">
+          {log || "Set an alarm time and turn the alarm on; the clock rings when it comes round."}
         </p>
         <Button
           size="sm"

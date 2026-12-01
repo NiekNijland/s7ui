@@ -4,9 +4,21 @@
     "type": "registry:component",
     "title": "Appearance",
     "description": "Switch between the 1-bit look and the colour look of a colour screen: gray bevelled title bars, close and zoom boxes, scroll bars and grow box, lavender text selection and a soft gray desktop. AppearanceProvider sets data-s7-appearance and remembers the choice; AppearanceToggle is a Black & White / Colors radio group.",
-    "categories": ["theme"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/radio-group", "@s7ui/label"],
-    "docs": "The theme draws both looks; the provider only sets data-s7-appearance=\"bw\" | \"color\" on <html> (or on a wrapper with target=\"wrapper\") and stores the choice in localStorage under \"s7ui:appearance\". You can also set the attribute by hand on any subtree. Forced colours always get the 1-bit look.",
-    "files": [{ "path": "components/retro/appearance.tsx", "type": "registry:component" }]
+    "categories": [
+      "theme"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/radio-group",
+      "@s7ui/label",
+      "@s7ui/stored-value"
+    ],
+    "docs": "The theme draws both looks; the provider only sets data-s7-appearance=\"bw\" | \"color\" on <html> (or on a wrapper with target=\"wrapper\") and stores the choice in localStorage under \"s7ui:appearance\". You can also set the attribute by hand on any subtree. Forced colours always get the 1-bit look. Add <AppearanceScript /> (or the APPEARANCE_SCRIPT string) to <head> and suppressHydrationWarning to <html>, so a stored colour choice applies before hydration instead of flashing. target=\"wrapper\" only reaches content inside the wrapper: portalled overlays (dialogs, menus, popovers, tooltips, toasts) render in <body> and keep the 1-bit look; use target=\"document\" for those.",
+    "files": [
+      {
+        "path": "components/retro/appearance.tsx",
+        "type": "registry:component"
+      }
+    ]
   }
 ]

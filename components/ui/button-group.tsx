@@ -25,12 +25,15 @@ const buttonGroupVariants = cva(
     "[&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
     // The default button's thick ring does not fit a joined strip.
     "*:data-[variant=default]:outline-0",
+    // At comfortable density the shared 1px frame would cut each 24px target to 23px (WCAG 2.5.8): put a 1px gap back.
   ],
   {
     variants: {
       orientation: {
-        horizontal: "*:not-first:-ml-px *:not-first:rounded-l-none *:not-last:rounded-r-none",
-        vertical: "flex-col *:not-first:-mt-px *:not-first:rounded-t-none *:not-last:rounded-b-none",
+        horizontal:
+          "*:not-first:-ml-px *:not-first:rounded-l-none *:not-last:rounded-r-none [[data-s7-density=comfortable]_&]:gap-px",
+        vertical:
+          "flex-col *:not-first:-mt-px *:not-first:rounded-t-none *:not-last:rounded-b-none [[data-s7-density=comfortable]_&]:gap-px",
       },
     },
     defaultVariants: {

@@ -1,7 +1,7 @@
 "use client"
 
 import type * as React from "react"
-import { toast, Toaster as Sonner, type ToasterProps } from "sonner"
+import { toast, Toaster as Sonner, type ToasterProps as SonnerProps } from "sonner"
 
 import { Bitmap } from "@/components/ui/bitmap"
 import { buttonVariants } from "@/components/ui/button"
@@ -123,21 +123,35 @@ function ToastIcon({ rows }: { rows: IconRows }) {
   return <Bitmap rows={rows} className="text-ink" />
 }
 
-// The mini title bar, drawn as the toast's own background (Sonner owns its
-// ::before and ::after): five 1px stripes inset 1px, then a 1px rule at 13px.
-const STRIPES = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='9' shape-rendering='crispEdges'>" +
-    [0, 2, 4, 6, 8].map((y) => `<rect y='${y}' width='100%' height='1'/>`).join("") +
-    "</svg>",
-)}")`
+// The palette title bar (the same 10px bar as Popover's titleBar and the
+// card stack's palette), drawn as the toast's own background (Sonner owns
+// its ::before and ::after): four 1px stripes inset 1px from y = 1, then a
+// 1px rule at 9px. The stripes and face are the title bar tokens, so the bar
+// follows [data-s7-appearance=color] like a window's. Layers, top first:
+// the white body, the rule, face-coloured bands that trim the repeating
+// stripe tile to five rows inset 1px, then the stripe tile itself.
+const FACE = "var(--s7-titlebar-face, var(--s7-white, #fff))"
+const solid = (color: string) => `linear-gradient(${color}, ${color})`
 
 const titleBarStyle: React.CSSProperties = {
-  backgroundColor: "var(--s7-white, #fff)",
-  backgroundImage: `${STRIPES}, linear-gradient(var(--s7-black, #000), var(--s7-black, #000))`,
-  backgroundSize: "calc(100% - 2px) 9px, 100% 1px",
-  backgroundPosition: "1px 2px, 0 13px",
-  backgroundRepeat: "no-repeat",
+  backgroundColor: FACE,
+  backgroundImage: [
+    solid("var(--s7-white, #fff)"),
+    solid("var(--s7-black, #000)"),
+    solid(FACE),
+    solid(FACE),
+    solid(FACE),
+    "var(--s7-titlebar-stripes)",
+  ].join(", "),
+  backgroundSize: "100% 100%, 100% 1px, 100% 1px, 1px 100%, 1px 100%, 8px 2px",
+  backgroundPosition: "0 10px, 0 9px, 0 0, 0 0, 100% 0, 1px 1px",
+  backgroundRepeat: "no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat",
   imageRendering: "pixelated",
+}
+
+type ToasterProps = SonnerProps & {
+  /** Accessible name of every toast's close box. Default "Close". */
+  closeLabel?: string
 }
 
 const pushButton = cn(buttonVariants({ variant: "secondary", size: "sm" }), "min-w-14 px-3")
@@ -147,6 +161,7 @@ function Toaster({
   expand = true,
   gap = 8,
   closeButton = true,
+  closeLabel = "Close",
   icons,
   toastOptions,
   className,
@@ -174,14 +189,14 @@ function Toaster({
         ...icons,
       }}
       toastOptions={{
-        closeButtonAriaLabel: "Close",
+        closeButtonAriaLabel: closeLabel,
         ...toastOptions,
         style: { ...titleBarStyle, ...toastOptions?.style },
         unstyled: true,
         classNames: {
           ...classNames,
           toast: cn(
-            "flex w-(--width) flex-wrap items-start gap-2 s7-frame px-2.5 pt-[20px] pb-2.5 text-ink",
+            "flex w-(--width) flex-wrap items-start gap-2 s7-frame px-2.5 pt-[16px] pb-2.5 text-ink",
             "focus-visible:outline-offset-2",
             classNames?.toast,
           ),
@@ -192,8 +207,9 @@ function Toaster({
           actionButton: cn(pushButton, "ml-auto [[data-cancel]+&]:ml-0", classNames?.actionButton),
           cancelButton: cn(pushButton, "ml-auto", classNames?.cancelButton),
           closeButton: cn(
-            // A 9×9 close box with a 1px white gap, cutting the stripes.
-            "absolute top-[2px] left-[6px] z-10 size-[9px] cursor-default border border-ink bg-paper p-0 shadow-[0_0_0_1px_var(--s7-white,#fff)] active:bg-ink",
+            // A 7×7 close box with a 1px gap in the bar's face, cutting the stripes.
+            "absolute top-[1px] left-[6px] z-10 size-[7px] cursor-default border border-ink p-0 active:bg-ink",
+            "bg-[var(--s7-titlebar-box-face,var(--s7-white,#fff))] shadow-[0_0_0_1px_var(--s7-titlebar-face,var(--s7-white,#fff))]",
             "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
             "focus-visible:outline-offset-1",
             classNames?.closeButton,

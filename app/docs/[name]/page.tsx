@@ -41,9 +41,7 @@ export default async function ItemPage({ params }: PageProps<"/docs/[name]">) {
               </p>
               <h1 className="font-chrome type-chrome-3x">{item.title}</h1>
               <p className="max-w-[66ch] font-sans text-base leading-relaxed">{item.description}</p>
-              {item.docs && (
-                <p className="max-w-[66ch] font-sans text-sm leading-relaxed text-gray-dark">{item.docs}</p>
-              )}
+              {item.docs && <p className="max-w-[66ch] font-sans text-sm leading-6 text-gray-dark">{item.docs}</p>}
             </header>
 
             <section aria-labelledby="install" className="flex flex-col gap-2">
@@ -63,7 +61,7 @@ export default async function ItemPage({ params }: PageProps<"/docs/[name]">) {
                 {extras.length > 0 && (
                   <p className="font-text type-ui text-gray-dark">
                     This example also uses{" "}
-                    <code className="font-mono text-xs">{extras.map((extra) => `@s7ui/${extra}`).join(" ")}</code>.
+                    <code className="font-mono text-xs">{extras.map((extra) => `@s7ui/${extra}`).join(" ")}</code>
                   </p>
                 )}
                 <div className="border border-ink p-4 sm:p-6">

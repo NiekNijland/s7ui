@@ -4,6 +4,7 @@ import { Avatar as AvatarPrimitive } from "radix-ui"
 import * as React from "react"
 
 import { DitherImage } from "@/components/retro/dither-image"
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -130,7 +131,10 @@ function AvatarFallback({ className, children, ...props }: React.ComponentProps<
       {...props}
     >
       {/* A white plate behind the letters keeps them readable on the dither. */}
-      <span className="bg-paper px-px">{children}</span>
+      <span className="bg-paper px-px">
+        {children}
+        <PixelSnap />
+      </span>
     </AvatarPrimitive.Fallback>
   )
 }

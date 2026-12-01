@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 
 import { useIdle } from "@/hooks/use-idle"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { SCREENSAVERS, type ScreensaverName } from "@/lib/screensavers"
 import { createRng, type ScreensaverLoader, type ScreensaverModule } from "@/lib/screensavers/types"
 import { cn } from "@/lib/utils"
@@ -23,7 +25,8 @@ import { cn } from "@/lib/utils"
  *   while the tab is hidden; the animation pauses when the tab is hidden.
  * - Waking: a key, a click or a deliberate mouse move. The click that
  *   wakes it is swallowed, so it never presses whatever was underneath.
- * - The overlay is aria-hidden and never takes focus.
+ * - The overlay is aria-hidden, never takes focus and is portalled to
+ *   <body> above toasts and dialogs; it also wakes over an open modal.
  * - prefers-reduced-motion: disabled by default, or a still, dimmed
  *   pattern with reducedMotion="static".
  */
@@ -34,22 +37,6 @@ type HotCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
 function resolveLoader(module: ScreensaverModuleProp): ScreensaverLoader {
   return typeof module === "string" ? SCREENSAVERS[module] : module
-}
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-function subscribeReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-function useReducedMotion() {
-  return React.useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  )
 }
 
 const TEXT_INPUT_TYPES = new Set([
@@ -175,14 +162,17 @@ function ScreensaverCanvas({
       instance.frame(dt)
     }
 
-    const observer = new ResizeObserver(() => layout())
+    // ResizeObserver where there is one (not in jsdom); the window size otherwise.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layout())
+    const onResize = () => layout()
     loader
       .load()
       .then((loaded) => {
         if (cancelled) return
         factory = loaded.default
         layout()
-        observer.observe(box)
+        if (observer) observer.observe(box)
+        else window.addEventListener("resize", onResize)
         if (!still) raf = requestAnimationFrame(tick)
       })
       .catch(() => {
@@ -196,7 +186,8 @@ function ScreensaverCanvas({
     return () => {
       cancelled = true
       cancelAnimationFrame(raf)
-      observer.disconnect()
+      observer?.disconnect()
+      window.removeEventListener("resize", onResize)
       document.removeEventListener("visibilitychange", onVisibility)
       instance?.dispose()
       instance = null
@@ -229,6 +220,10 @@ type ScreensaverContextValue = {
   setDelay: (delay: number) => void
   options?: Record<string, unknown>
   reducedMotion: boolean
+  /** The provider is off: `disabled`, or reduced motion with reducedMotion="disable". */
+  off: boolean
+  /** What the provider does under reduced motion. */
+  reducedMotionMode: "disable" | "static"
 }
 
 const ScreensaverContext = React.createContext<ScreensaverContextValue | null>(null)
@@ -283,6 +278,12 @@ function ScreensaverProvider({
   const activeModule = onModuleChange ? moduleProp : moduleState
   const delay = onDelayChange ? delayProp : delayState
   const off = disabled || (reduced && reducedMotionMode === "disable")
+  // A new options object every render must not churn the context.
+  const optionsKey = JSON.stringify(options ?? null)
+  const stableOptions = React.useMemo<Record<string, unknown> | undefined>(
+    () => JSON.parse(optionsKey) ?? undefined,
+    [optionsKey],
+  )
 
   const { idle, reset, activate } = useIdle(delay > 0 ? delay : 2 ** 31 - 1, {
     disabled: off,
@@ -301,7 +302,19 @@ function ScreensaverProvider({
     onWakeRef.current?.()
   }, [reset])
 
-  // While active: a key, a click or a real mouse move wakes it.
+  // Swallow the click that follows the waking press.
+  const swallowClick = React.useCallback(() => {
+    const swallow = (event: Event) => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    window.addEventListener("click", swallow, { capture: true, once: true })
+    window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 600)
+  }, [])
+
+  // While active: a key, a click or a real mouse move wakes it. Listening on
+  // window in the capture phase works even over a Radix modal (which turns
+  // pointer events off on <body>), and the waking press reaches nothing else.
   React.useEffect(() => {
     if (!active) return
     let origin: { x: number; y: number } | null = null
@@ -316,16 +329,24 @@ function ScreensaverProvider({
       event.stopPropagation()
       wake()
     }
+    const onPointerDown = (event: PointerEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      swallowClick()
+      wake()
+    }
     const onWheel = () => wake()
     window.addEventListener("pointermove", onMove, true)
+    window.addEventListener("pointerdown", onPointerDown, true)
     window.addEventListener("keydown", onKey, true)
     window.addEventListener("wheel", onWheel, { capture: true, passive: true })
     return () => {
       window.removeEventListener("pointermove", onMove, true)
+      window.removeEventListener("pointerdown", onPointerDown, true)
       window.removeEventListener("keydown", onKey, true)
       window.removeEventListener("wheel", onWheel, true)
     }
-  }, [active, wake])
+  }, [active, wake, swallowClick])
 
   // Hot corner: dwell in the corner to start.
   React.useEffect(() => {
@@ -361,16 +382,6 @@ function ScreensaverProvider({
     }
   }, [hotCorner, off, active, activate])
 
-  // Swallow the click that follows the waking press.
-  const swallowClick = React.useCallback(() => {
-    const swallow = (event: Event) => {
-      event.preventDefault()
-      event.stopPropagation()
-    }
-    window.addEventListener("click", swallow, { capture: true, once: true })
-    window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 600)
-  }, [])
-
   const context = React.useMemo<ScreensaverContextValue>(
     () => ({
       active,
@@ -388,10 +399,24 @@ function ScreensaverProvider({
         setDelayState(next)
         onDelayChange?.(next)
       },
-      options,
+      options: stableOptions,
       reducedMotion: reduced,
+      off,
+      reducedMotionMode,
     }),
-    [active, off, activate, wake, activeModule, onModuleChange, delay, onDelayChange, options, reduced],
+    [
+      active,
+      off,
+      activate,
+      wake,
+      activeModule,
+      onModuleChange,
+      delay,
+      onDelayChange,
+      stableOptions,
+      reduced,
+      reducedMotionMode,
+    ],
   )
 
   const still = reduced && reducedMotionMode === "static"
@@ -399,25 +424,34 @@ function ScreensaverProvider({
   return (
     <ScreensaverContext.Provider value={context}>
       {children}
-      {active && (
-        <div
-          aria-hidden="true"
-          data-slot="screensaver"
-          onPointerDownCapture={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            swallowClick()
-            wake()
-          }}
-          className={cn("fixed inset-0 z-[2147483000] cursor-none touch-none select-none", className)}
-        >
-          {still ? (
-            <div className="absolute inset-0 bg-ink/80 [background-image:var(--s7-pattern-gray)] [background-size:2px_2px] [forced-color-adjust:none]" />
-          ) : (
-            <ScreensaverCanvas module={activeModule} options={options} scale={scale} className="absolute inset-0" />
-          )}
-        </div>
-      )}
+      {active &&
+        typeof document !== "undefined" &&
+        // Portalled, so a transformed ancestor (PixelScale, OneBit, a dragged
+        // window) cannot trap position: fixed. Only active on the client.
+        createPortal(
+          <div
+            aria-hidden="true"
+            data-slot="screensaver"
+            data-s7-modal=""
+            className={cn(
+              // Above toasts (999999999); shut-down and system errors sit higher.
+              "pointer-events-auto fixed inset-0 z-[2147483000] cursor-none touch-none select-none",
+              className,
+            )}
+          >
+            {still ? (
+              <div className="absolute inset-0 bg-ink/80 [background-image:var(--s7-pattern-gray)] [background-size:2px_2px] [forced-color-adjust:none]" />
+            ) : (
+              <ScreensaverCanvas
+                module={activeModule}
+                options={stableOptions}
+                scale={scale}
+                className="absolute inset-0"
+              />
+            )}
+          </div>,
+          document.body,
+        )}
     </ScreensaverContext.Provider>
   )
 }

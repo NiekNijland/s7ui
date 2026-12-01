@@ -4,13 +4,14 @@ import * as React from "react"
 
 import { MenubarItem } from "@/components/ui/menubar"
 import { BalloonTail, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { readStoredValue, subscribeToStoredValues, writeStoredValue } from "@/lib/stored-value"
 import { cn } from "@/lib/utils"
 
 /*
  * Balloon Help. Off by default; "Show Balloons" in the Help menu turns it
  * on (remembered in localStorage under "s7ui:help-balloons"; change it with
- * `storageKey`). The menu item labels are props (`showLabel`, `hideLabel`). While it is on, hovering or
- * focusing a <Balloon> shows a rounded speech balloon with a pixel tail.
+ * `storageKey`). The menu item labels are props (`labels={{ show, hide }}`,
+ * or `showLabel`/`hideLabel`). While it is on, hovering or focusing a <Balloon> shows a rounded speech balloon with a pixel tail.
  *
  * - The help text is always linked to its trigger with aria-describedby,
  *   balloons on or off, so screen reader users never miss it.
@@ -29,39 +30,13 @@ import { cn } from "@/lib/utils"
 
 const DEFAULT_STORAGE_KEY = "s7ui:help-balloons"
 
-/* A tiny store over localStorage, so every provider and tab agrees. */
-
-const listeners = new Set<() => void>()
-const memory = new Map<string, boolean>()
-
-function subscribe(onChange: () => void) {
-  listeners.add(onChange)
-  window.addEventListener("storage", onChange)
-  return () => {
-    listeners.delete(onChange)
-    window.removeEventListener("storage", onChange)
-  }
-}
+/* Stored as "on"/"off" through the shared store, so providers and tabs agree. */
 
 function readStored(key: string): boolean | null {
-  try {
-    const value = window.localStorage.getItem(key)
-    if (value === "on") return true
-    if (value === "off") return false
-  } catch {
-    // Storage blocked (private mode, sandboxed iframe): fall back to memory.
-  }
-  return memory.get(key) ?? null
-}
-
-function writeStored(key: string, value: boolean) {
-  memory.set(key, value)
-  try {
-    window.localStorage.setItem(key, value ? "on" : "off")
-  } catch {
-    // Not persisted; the in-memory value still applies to this page.
-  }
-  for (const listener of listeners) listener()
+  const value = readStoredValue(key)
+  if (value === "on") return true
+  if (value === "off") return false
+  return null
 }
 
 const nothingStoredOnServer = () => null
@@ -98,13 +73,17 @@ function HelpBalloonsProvider({
   onEnabledChange,
   storageKey = DEFAULT_STORAGE_KEY,
 }: HelpBalloonsProviderProps) {
-  const stored = React.useSyncExternalStore(subscribe, () => readStored(storageKey), nothingStoredOnServer)
+  const stored = React.useSyncExternalStore(
+    subscribeToStoredValues,
+    () => readStored(storageKey),
+    nothingStoredOnServer,
+  )
   const enabled = enabledProp ?? stored ?? defaultEnabled
   const controlled = enabledProp !== undefined
 
   const setEnabled = React.useCallback(
     (next: boolean) => {
-      if (!controlled) writeStored(storageKey, next)
+      if (!controlled) writeStoredValue(storageKey, next ? "on" : "off")
       onEnabledChange?.(next)
     },
     [controlled, storageKey, onEnabledChange],
@@ -129,21 +108,31 @@ type HelpBalloonsToggleProps = Omit<React.ComponentProps<typeof MenubarItem>, "c
    * or ContextMenuItem to use it in those menus.
    */
   as?: React.ElementType
-  /** Label while balloons are off. */
+  /** Label while balloons are off. Same as labels.show. */
   showLabel?: React.ReactNode
-  /** Label while balloons are on. */
+  /** Label while balloons are on. Same as labels.hide. */
   hideLabel?: React.ReactNode
+  /** Replace the labels (showLabel/hideLabel win when set). */
+  labels?: Partial<HelpBalloonsToggleLabels>
+}
+
+type HelpBalloonsToggleLabels = {
+  show: React.ReactNode
+  hide: React.ReactNode
 }
 
 /** The "Show Balloons" / "Hide Balloons" menu item. */
 function HelpBalloonsToggle({
   as: Item = MenubarItem,
-  showLabel = "Show Balloons",
-  hideLabel = "Hide Balloons",
+  showLabel,
+  hideLabel,
+  labels,
   onSelect,
   ...props
 }: HelpBalloonsToggleProps) {
   const { enabled, toggle } = useHelpBalloons()
+  const show = showLabel ?? labels?.show ?? "Show Balloons"
+  const hide = hideLabel ?? labels?.hide ?? "Hide Balloons"
 
   return (
     <Item
@@ -154,7 +143,7 @@ function HelpBalloonsToggle({
         if (!event.defaultPrevented) toggle()
       }}
     >
-      {enabled ? hideLabel : showLabel}
+      {enabled ? hide : show}
     </Item>
   )
 }
@@ -206,14 +195,14 @@ function Balloon({ content, children, side = "top", className }: BalloonProps) {
         id={descriptionId}
         hidden={!enabled}
         className={cn(
-          "relative mt-[9px] hidden w-fit border border-ink bg-paper text-ink shadow-s7",
+          "relative mt-[17px] hidden w-fit border border-ink bg-paper text-ink shadow-s7",
           enabled && "[@media(hover:none)]:block",
           balloonClass,
           className,
         )}
       >
         {content}
-        <BalloonTail className="absolute bottom-full left-3 rotate-180" />
+        <BalloonTail className="absolute bottom-full left-3 rotate-180 [--s7-balloon-tail-shadow:transparent]" />
       </span>
     </span>
   )
@@ -225,6 +214,7 @@ export {
   HelpBalloonsToggle,
   useHelpBalloons,
   type HelpBalloonsProviderProps,
+  type HelpBalloonsToggleLabels,
   type HelpBalloonsToggleProps,
   type BalloonProps,
 }

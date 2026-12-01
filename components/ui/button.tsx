@@ -2,12 +2,13 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import type { ComponentProps } from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
  * Push button: white, 1px black frame, rounded corners, label in the chrome
- * face. No hover state; it inverts while pressed (and while aria-pressed or
- * open). The `default` variant is the dialog's default button: a 3px ring
+ * face. No hover state; it inverts while pressed (and while aria-pressed, or
+ * while the menu it opens is open). The `default` variant is the dialog's default button: a 3px ring
  * with a 1px white gap. Heights follow --s7-control-height, and a
  * transparent `before:` hit area keeps the target at least 24px (44px on
  * coarse pointers).
@@ -18,7 +19,9 @@ const buttonVariants = cva(
     "border border-ink bg-paper font-chrome type-chrome text-ink",
     "rounded-(--s7-radius-button)",
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--s7-target-size) before:min-w-(--s7-target-size) before:-translate-1/2 before:content-['']",
-    "active:bg-ink active:text-paper aria-pressed:bg-ink aria-pressed:text-paper data-[state=open]:bg-ink data-[state=open]:text-paper",
+    "active:bg-ink active:text-paper aria-pressed:bg-ink aria-pressed:text-paper",
+    /* Only a menu's trigger stays inverted while open; a push button that opens a dialog lets go. */
+    "aria-[haspopup=menu]:data-[state=open]:bg-ink aria-[haspopup=menu]:data-[state=open]:text-paper",
     "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000)] focus-visible:outline-hidden",
     "disabled:pointer-events-none disabled:border-gray-mid disabled:text-gray-mid",
     "aria-disabled:border-gray-mid aria-disabled:text-gray-mid",
@@ -35,11 +38,11 @@ const buttonVariants = cva(
         outline: "rounded-none",
         ghost: "border-transparent bg-transparent active:border-ink aria-pressed:border-ink",
         destructive:
-          "border-sys-red text-sys-red focus-visible:shadow-[inset_0_0_0_1px_var(--s7-red,#dd0806)] active:bg-sys-red active:text-paper aria-pressed:bg-sys-red aria-pressed:text-paper",
+          "border-(--s7-destructive) text-(--s7-destructive) focus-visible:shadow-[inset_0_0_0_1px_var(--s7-destructive,#000)] active:bg-(--s7-destructive) active:text-paper aria-pressed:bg-(--s7-destructive) aria-pressed:text-paper",
         link: "rounded-none border-transparent bg-transparent font-text type-ui underline underline-offset-2 active:bg-transparent active:text-ink",
       },
       size: {
-        xs: "h-[calc(var(--s7-control-height)-4px)] min-w-10 px-2",
+        xs: "h-[calc(var(--s7-control-height)-2px)] min-w-10 px-2",
         sm: "h-[calc(var(--s7-control-height)-2px)] min-w-12 px-3",
         default: "h-(--s7-control-height) min-w-[60px] px-4",
         lg: "h-[calc(var(--s7-control-height)+8px)] min-w-20 px-6",
@@ -61,6 +64,7 @@ function Button({
   variant = "secondary",
   size = "default",
   asChild = false,
+  children,
   ...props
 }: ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -75,7 +79,11 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
+      {/* Keeps the centred label on whole pixels so the bitmap face stays crisp. */}
+      <PixelSnap />
+    </Comp>
   )
 }
 

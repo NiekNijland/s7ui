@@ -32,7 +32,8 @@ type ControlPanelProps = React.ComponentProps<"div"> & {
   framed?: boolean
 }
 
-const COLUMNS = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3" } as const
+// One column on a phone (WCAG 1.4.10 reflow); the requested columns from the sm breakpoint up.
+const COLUMNS = { 1: "grid-cols-1", 2: "grid-cols-1 sm:grid-cols-2", 3: "grid-cols-1 sm:grid-cols-3" } as const
 
 function ControlPanel({ columns = 1, footer, framed = true, className, children, ...props }: ControlPanelProps) {
   return (
@@ -77,7 +78,7 @@ type ControlPanelSectionProps = Omit<React.ComponentProps<"div">, "title"> & {
   contentClassName?: string
 }
 
-const SPANS = { 1: "col-span-1", 2: "col-span-2", 3: "col-span-3" } as const
+const SPANS = { 1: "col-span-1", 2: "col-span-1 sm:col-span-2", 3: "col-span-1 sm:col-span-3" } as const
 
 function ControlPanelSection({
   icon,
@@ -97,7 +98,8 @@ function ControlPanelSection({
       role="group"
       aria-labelledby={title != null && !label ? titleId : undefined}
       aria-label={label}
-      className={cn("flex min-w-0 gap-3 border-r border-b border-ink p-3", SPANS[span], className)}
+      // flex-wrap + min-w-min below: content that does not fit beside the icon moves under it instead of being clipped.
+      className={cn("flex min-w-0 flex-wrap gap-3 border-r border-b border-ink p-3", SPANS[span], className)}
       {...props}
     >
       {iconColumn && (
@@ -109,7 +111,7 @@ function ControlPanelSection({
           {icon}
         </div>
       )}
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-2", contentClassName)}>
+      <div className={cn("flex max-w-full min-w-min flex-1 flex-col gap-2", contentClassName)}>
         {title != null && (
           <p id={titleId} data-slot="control-panel-section-title" className="m-0 font-chrome type-chrome">
             {title}

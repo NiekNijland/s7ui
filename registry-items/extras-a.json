@@ -1,9 +1,71 @@
 [
   {
+    "name": "use-media-query",
+    "type": "registry:hook",
+    "title": "useMediaQuery",
+    "description": "useMediaQuery(query) and useReducedMotion() on useSyncExternalStore (false on the server and during hydration, so no mismatch), plus prefersReducedMotion() for one-off checks in handlers and plain modules.",
+    "categories": [
+      "hooks",
+      "accessibility"
+    ],
+    "files": [
+      {
+        "path": "hooks/use-media-query.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
+    "name": "keyboard-utils",
+    "type": "registry:lib",
+    "title": "Keyboard target checks",
+    "description": "isEditableTarget(target, { widgets }) and isInsideOrBehindModal(target) for page-wide shortcuts: skips fields, contenteditable, ARIA text boxes and (optionally) widgets that use arrow keys, and stays quiet while a modal layer is open. rememberOpener/returnToOpener put focus back where it was when a modal opened without a Trigger.",
+    "categories": [
+      "lib",
+      "accessibility"
+    ],
+    "files": [
+      {
+        "path": "lib/keyboard.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "stored-value",
+    "type": "registry:lib",
+    "title": "Stored value",
+    "description": "A tiny localStorage store for remembered settings: createStoredValue({ key, parse, serialize }) for useSyncExternalStore, synced across providers, bundles and tabs, with an in-memory fallback when storage is blocked. Keys follow s7ui:<name>.",
+    "categories": [
+      "lib"
+    ],
+    "files": [
+      {
+        "path": "lib/stored-value.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "use-press-repeat",
+    "type": "registry:hook",
+    "title": "usePressRepeat",
+    "description": "Press-and-hold auto-repeat for scroll arrows and steppers: start(action) runs the action at once, again after a short delay and then on a steady beat until stop() or unmount; return false from the action to stop at the end of the range.",
+    "categories": [
+      "hooks"
+    ],
+    "files": [
+      {
+        "path": "hooks/use-press-repeat.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
     "name": "dither",
     "type": "registry:lib",
     "title": "Dither",
-    "description": "Pure 1-bit dithering kernels with no DOM: Atkinson, Floyd\u2013Steinberg, Bayer 4\u00d74 and 8\u00d78, and plain threshold. Rec. 601 luma with contrast, gamma and serpentine scanning; row-by-row so large images can be spread over idle time.",
+    "description": "Pure 1-bit dithering kernels with no DOM: Atkinson, Floyd–Steinberg, Bayer 4×4 and 8×8, and plain threshold. Rec. 601 luma with contrast, gamma and serpentine scanning; row-by-row so large images can be spread over idle time.",
     "categories": [
       "image",
       "lib"
@@ -28,7 +90,8 @@
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/button",
-      "@s7ui/dither"
+      "@s7ui/dither",
+      "@s7ui/use-media-query"
     ],
     "files": [
       {
@@ -41,13 +104,14 @@
     "name": "one-bit",
     "type": "registry:component",
     "title": "One-bit",
-    "description": "Wraps any live content \u2014 video, an iframe, a whole form \u2014 and shows it in 1-bit (or a few gray levels) through an inline SVG filter: luma, a tiled 8\u00d78 Bayer threshold and a discrete transfer. The content stays interactive.",
+    "description": "Wraps any live content — video, an iframe, a whole form — and shows it in 1-bit (or a few gray levels) through an inline SVG filter: luma, a tiled 8×8 Bayer threshold and a discrete transfer. The content stays interactive.",
     "docs": "Works in current Chrome, Edge, Firefox and Safari via CSS filter: url(#id); Safari can render the Bayer tile slightly soft when zoomed, and filtered video is expensive everywhere. The wrapper becomes a containing block for position: fixed children. The filter turns off in forced-colors mode.",
     "categories": [
       "effects"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/dither"
     ],
     "files": [
       {
@@ -110,6 +174,9 @@
         "path": "lib/zoom-rects.ts",
         "type": "registry:lib"
       }
+    ],
+    "registryDependencies": [
+      "@s7ui/use-media-query"
     ]
   }
 ]

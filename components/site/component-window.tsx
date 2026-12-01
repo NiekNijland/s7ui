@@ -12,6 +12,9 @@ function ComponentWindow({ title, children }: { title: string; children: React.R
     <Window
       windowId="component"
       title={title}
+      // Demos often show a window with the same title: keep the two landmarks apart.
+      aria-labelledby={undefined}
+      aria-label={`${title} documentation`}
       zoomable
       draggable
       onClose={(event) => {

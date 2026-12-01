@@ -47,7 +47,13 @@ type TitlePathMenuProps = Omit<React.ComponentProps<"span">, "children"> & {
   label?: string
 }
 
-const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]"
+// Only Tab-reachable hosts: a tabindex="-1" wrapper (a window's plain title)
+// is focused by script alone, so the trigger then takes focus itself.
+const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"
+
+// Radix stamps a disabled trigger; ours is only disabled so a plain click
+// does not open it, so take the stamps back off.
+const NOT_DISABLED = { "data-disabled": undefined, disabled: undefined } as React.HTMLAttributes<HTMLSpanElement>
 
 /*
  * The menu is portalled, but React events still bubble through the React
@@ -114,12 +120,18 @@ function TitlePathMenu({
       <DropdownMenuTrigger asChild disabled>
         <span
           ref={triggerRef}
+          {...NOT_DISABLED}
           data-slot="title-path-menu-trigger"
           tabIndex={standalone ? 0 : undefined}
           role={standalone ? "button" : undefined}
           aria-keyshortcuts={standalone ? "Alt+ArrowUp Shift+F10" : undefined}
+          // Inside a title button the span has no role, so the menu state may not sit on it
+          // (and the button's own aria-expanded is the WindowShade state).
+          aria-haspopup={standalone ? "menu" : undefined}
+          aria-expanded={standalone ? open : undefined}
           className={cn(
-            "cursor-default data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
+            // The inverted title gets 4px of room on each side, so no glyph touches its edge.
+            "-mx-1 cursor-default px-1 data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
             standalone && "focus-visible:outline-offset-1",
             className,
           )}

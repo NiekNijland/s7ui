@@ -16,7 +16,11 @@
     ],
     "categories": [
       "cursor"
-    ]
+    ],
+    "registryDependencies": [
+      "@s7ui/use-media-query"
+    ],
+    "docs": "useBusyCursor only sets aria-busy when you pass an explicit target; overlapping busy regions on one element are counted, so the first to finish doesn't clear the others."
   },
   {
     "name": "copy-progress",
@@ -44,9 +48,6 @@
     "type": "registry:component",
     "title": "Find dialog",
     "description": "The Find dialog: \"Find: [name]\" with More Choices for a criteria row (name, size, kind, label or date modified; contains, starts with, is…), a search scope pop-up and an \"all at once\" check box. Find is the default button and calls onFind(criteria). As a form or in a modal dialog, with an original magnifier icon.",
-    "dependencies": [
-      "radix-ui"
-    ],
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/bitmap",
@@ -72,9 +73,6 @@
     "type": "registry:component",
     "title": "Title path menu",
     "description": "⌘-click (or Ctrl+click, right-click, Alt+↑) a window title to pop up the folder hierarchy as a menu with 16px icons, from the folder up to the disk; choosing one calls onNavigate(id). Wraps the title without taking over its own click.",
-    "dependencies": [
-      "radix-ui"
-    ],
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/dropdown-menu",
@@ -99,7 +97,8 @@
       "@s7ui/theme",
       "@s7ui/button",
       "@s7ui/window-manager",
-      "@s7ui/cursors"
+      "@s7ui/cursors",
+      "@s7ui/use-media-query"
     ],
     "files": [
       {
@@ -109,6 +108,9 @@
     ],
     "categories": [
       "system"
+    ],
+    "dependencies": [
+      "react-dom"
     ]
   }
 ]

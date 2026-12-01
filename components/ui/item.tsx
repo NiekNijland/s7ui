@@ -1,3 +1,5 @@
+"use client"
+
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 import * as React from "react"
@@ -28,14 +30,19 @@ import { cn } from "@/lib/utils"
  * there is no hover state.
  */
 
+/** Inside an ItemGroup (role="list"), a plain Item is its list item. */
+const ItemGroupContext = React.createContext(false)
+
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      role="list"
-      data-slot="item-group"
-      className={cn("group/item-group flex w-full flex-col gap-2 has-data-[size=xs]:gap-0", className)}
-      {...props}
-    />
+    <ItemGroupContext.Provider value={true}>
+      <div
+        role="list"
+        data-slot="item-group"
+        className={cn("group/item-group flex w-full flex-col gap-2 has-data-[size=xs]:gap-0", className)}
+        {...props}
+      />
+    </ItemGroupContext.Provider>
   )
 }
 
@@ -89,8 +96,11 @@ function Item({
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof itemVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "div"
+  // A link or button row (asChild) keeps its own role: wrap it in <div role="listitem"> inside a group.
+  const inGroup = React.useContext(ItemGroupContext)
   return (
     <Comp
+      role={inGroup && !asChild ? "listitem" : undefined}
       data-slot="item"
       data-variant={variant}
       data-size={size}

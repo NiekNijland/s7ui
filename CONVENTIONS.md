@@ -14,11 +14,12 @@ s7ui is a shadcn/ui registry of 1-bit components in the style of the early-'90s 
 ## Look
 
 - **One pixel scale.** Every line is 1 CSS px. Glyphs and icons are drawn at 1× with `<Bitmap>`: icons 32×32, small icons 16×16. Pattern tiles are 8×8 at 1 CSS px per bit (`background-size: 8px 8px`). Only big artwork uses integer `scale`.
+- **Whole pixels.** Bitmap text that starts at x.5 smears into gray at 1×. Centred single-line labels (buttons, titles, icon names, tabs) contain `<PixelSnap />` from `components/ui/pixel-snap.tsx` (or use `usePixelSnap`), which moves the text to a whole device pixel by trading up to half a pixel of padding; give the element at least 1px of horizontal padding. Don't centre with percentage translates (`-translate-x-1/2`): use `round(down, …, 1px)` (see Dialog). Prose line heights are whole pixels (`leading-6`, not `text-sm leading-relaxed`).
 - **Colours** from the tokens in `app/globals.css`: `ink`, `paper`, `gray-light`, `gray-mid`, `gray-dark`, the 16-colour palette `mac-*`, Finder labels `label-*`, `highlight`/`highlight-foreground`. Always give CSS-var colours used in SVG a fallback: `var(--s7-white, #fff)`.
 - **Shadows:** 1px (`shadow-s7`, `s7-frame`). Modal frames: `s7-modal-frame` + inner `border-2 border-ink`.
 - **Fonts** (original bitmap faces, drawn on a 12px grid, so use only these sizes):
   - `font-chrome` — bold, chunky proportions. Titles, menus, buttons, alert text. `type-chrome` = 12px/16px; `type-chrome-2x` = 24px/32px; `type-chrome-3x` = 36px/48px; `type-chrome-4x` = 48px/64px.
-  - `font-text` — regular, for Finder lists, headers, Get Info, small UI text. `type-ui` = 12px/16px.
+  - `font-text` — regular, for Finder lists, icon names (icon view and desktop), headers, Get Info, small UI text. `type-ui` = 12px/16px.
   - `font-sans` (Inter) only for long prose (docs, blog bodies). `font-mono` only for code.
 - **Radius:** 0 everywhere except push buttons (`rounded-(--s7-radius-button)`) and Balloon Help.
 
@@ -33,19 +34,20 @@ Sizes come from CSS variables so a site can trade authenticity for target size:
 | `--s7-row-height` (lists)                        | 18px                   | 24px                            | 32px              |
 | `--s7-control-height` (buttons, pop-ups, fields) | 20px                   | 24px                            | 32px              |
 
-Use them as `h-(--s7-menu-item-height)` etc. Small controls (close box, check box, radio, arrows) keep their authentic size and get a `before:` hit area of at least 24×24 (44 on coarse pointers). README documents that `comfortable` density meets WCAG 2.5.8 everywhere.
+Use them as `h-(--s7-menu-item-height)` etc. Small controls (close box, check box, radio, arrows) keep their authentic size and get a `before:` hit area of at least 24×24 (44 on coarse pointers). README documents that the default density does not meet WCAG 2.5.8 and that `comfortable` density does: keep it that way (no target under 24×24 at `comfortable`).
 
 ## Measurements
 
-| Part              | Size                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| Title bar         | 18px + 1px bottom line; stripes 11px tall starting 3px from the top, inset 2px                          |
-| Close / zoom box  | 11×11, top 3px, 8px from the edge, 1px white gap left and right                                         |
-| Scroll bar        | 16px; arrows 16×16; thumb 16px square; track 50% checker (8px tile)                                     |
-| Check box / radio | 12×12; X when checked; 6px dot                                                                          |
-| Push button       | `--s7-control-height`, 1px frame, 6px radius; default button 3px ring with 1px gap                      |
-| Menu              | 1px frame + 1px shadow, no padding, items `--s7-menu-item-height`, gray dotted separators in a 16px row |
-| Alert             | 1px black + 1px white + 2px black frame, 32×32 icon top-left, buttons bottom-right                      |
+| Part              | Size                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Title bar         | 18px + 1px bottom line; stripes 11px tall starting 3px from the top, inset 2px                                                      |
+| Close / zoom box  | 11×11, top 3px, 8px from the edge, 1px white gap left and right                                                                     |
+| Scroll bar        | 16px; arrows 16×16; thumb 16px square; track 50% checker (8px tile)                                                                 |
+| Check box / radio | 12×12; X when checked; 6px dot                                                                                                      |
+| Push button       | `--s7-control-height`, 1px frame, 6px radius; default button 3px ring with 1px gap                                                  |
+| Palette title bar | 9px + 1px bottom line; four stripes (7px) from 1px, inset 1px; 7×7 close box 6px from the left (popover, toast, card-stack palette) |
+| Menu              | 1px frame + 1px shadow, no padding, items `--s7-menu-item-height`, gray dotted separators in a 16px row                             |
+| Alert             | 1px black + 1px white + 2px black frame, 32×32 icon top-left, buttons bottom-right                                                  |
 
 ## Appearances
 
@@ -53,14 +55,17 @@ The 1-bit look is the default. `[data-s7-appearance="color"]` on `<html>` or any
 
 - **Colour is drawn with tokens, not variants.** Role tokens are defined for both looks in `app/globals.css` (`:root, [data-s7-appearance="bw"]` holds the exact 1-bit values; the colour block overrides them), so the theme item carries everything and the 1-bit look stays pixel-identical. Don't use a Tailwind custom variant: `@custom-variant` is not exported with the theme.
 - **Palette** (colour only): `--s7-chrome-face` #eee, `--s7-chrome-light` #ccf, `--s7-chrome-shadow` #99c, `--s7-chrome-dark` #336, `--s7-chrome-box` #aaa, `--s7-chrome-stripe` #777, `--s7-chrome-bevel-light`/`-shadow` (#fff/#888).
-- **Roles:** `--s7-titlebar-face|bevel|stripes|inset`, `--s7-titlebar-box-face|dark|light`, `--s7-scroll-face|track|pattern|bevel|bevel-pressed|arrow-fill|thumb|thumb-bevel|idle-arrows|idle-ink`, `--s7-grow-line|light|face`, `--s7-highlight-color(-foreground)` (text selection), `--s7-selected-icon-filter`, `--s7-desktop-pattern`.
+- **Roles:** `--s7-titlebar-face|bevel|stripes|inset`, `--s7-titlebar-box-face|dark|light`, `--s7-scroll-face|track|pattern|bevel|bevel-pressed|arrow-fill|thumb|thumb-bevel|idle-arrows|idle-ink`, `--s7-grow-line|light|face`, `--s7-highlight-color(-foreground)` (text selection), `--s7-selected-icon-filter` (invert in 1-bit, navy tint in colour), `--s7-desktop-pattern`.
+- **Colour only on a colour screen.** The 1-bit look has no colour and no flat gray fills where a 1-bit screen would draw black: `--s7-destructive` (ink in 1-bit, red in colour) for destructive buttons, badges and menu items; `--s7-progress-fill` (ink / dark gray); `--s7-icon-led` and `--s7-icon-seal` (the disk light and mail seal in `icons.tsx`); `--s7-note-paper` and `--s7-note-bar-mix` (sticky notes: white in 1-bit, yellow in colour). Use these roles, not `sys-red` or `gray-dark` fills. Validation (`aria-invalid`) keeps `sys-red`.
 - **Utilities:** `s7-titlebar` (face + bevel, and hands `--s7-box-*` to the TitleBarBox inside), `s7-titlebar-stripes`, `s7-scroll-track`. A title bar without `s7-titlebar` (e.g. a dialog) keeps the 1-bit box.
 - **Bevels** are 1px inset box-shadows (light top/left, dark bottom/right) inside the 1px black lines, or extra palette letters in a `<Bitmap>` whose colours are `var(--token, fallback)` — the fallback draws the 1-bit glyph (see `BOX_PALETTE` in `pixel-glyphs.tsx`). No gradients.
-- Inactive windows stay blank (white title bar, empty scroll bars) in both looks. Push buttons, menus, headers and selection inversion do not change.
+- Inactive windows stay blank (white title bar, empty scroll bars) in both looks. Push buttons, menus, headers and selection inversion do not change. A window behind an open modal dialog draws itself inactive.
+- Push buttons invert only while pressed; a button that opens a dialog, sheet or popover lets go, and only menu triggers (`aria-haspopup="menu"`) stay inverted while open.
+- Nothing covers the menu bar: sheets start at `--s7-sheet-top` (the site sets it to the menu bar height).
 
 ## Forced colors
 
-Selection and highlight drawn with background colour disappear in Windows High Contrast. Every highlighted/selected/pressed state must also set `data-highlighted`, `data-selected="true"`, `aria-selected`, `aria-pressed` or `aria-current` on the element that inverts — `app/globals.css` maps those to `Highlight`/`HighlightText` under `@media (forced-colors: active)`. Bitmaps get `forced-color-adjust: none` on a paper background.
+Selection and highlight drawn with background colour disappear in Windows High Contrast. Every highlighted/selected/pressed state must also set `data-highlighted`, `data-pressed`, `data-selected="true"`, `aria-selected`, `aria-pressed` or `aria-current` on the element that inverts — `app/globals.css` maps those to `Highlight`/`HighlightText` under `@media (forced-colors: active)`. Bitmaps get `forced-color-adjust: none` on a paper background.
 
 ## Files
 
@@ -78,5 +83,10 @@ Selection and highlight drawn with background colour disappear in Windows High C
 - `components/ui/modifier-glyphs.tsx` — ⌘ ⌥ ⇧ ⌃ glyphs and `<Shortcut keys="⌥⌘W" />` (spoken text for screen readers).
 - `components/ui/button.tsx`, `components/ui/scroll-area.tsx`.
 - `components/retro/window.tsx` (exports `Window` and `TitleBarBox`) + `hooks/use-window-manager.tsx`.
-- `components/retro/appearance.tsx` — `AppearanceProvider`, `useAppearance`, `AppearanceToggle`.
+- `components/ui/title-bar-box.tsx` — `TitleBarBox`, plus `TitleBar`, `TitleBarStripes` and `titleBarTitleClass` for any striped title bar (follows the colour appearance; `appearance="bw"` stays 1-bit).
+- `components/retro/appearance.tsx` — `AppearanceProvider`, `useAppearance`, `AppearanceToggle`, `<AppearanceScript />`.
+- `hooks/use-media-query.ts` — `useMediaQuery`, `useReducedMotion`, `prefersReducedMotion()`; don't write your own matchMedia checks.
+- `lib/keyboard.ts` — `isEditableTarget(target, { widgets })` and `isInsideOrBehindModal(target)` for every page-wide or widget-wide shortcut.
+- `lib/stored-value.ts` — `createStoredValue` for anything remembered in localStorage (keys `s7ui:<name>`).
+- `hooks/use-press-repeat.ts` — press-and-hold auto-repeat for arrows and steppers.
 - Inside a window, `group-data-[active=false]/window:` styles inactive parts.

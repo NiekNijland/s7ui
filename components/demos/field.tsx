@@ -37,7 +37,7 @@ export default function FieldDemo() {
             <Field>
               <FieldLabel htmlFor="field-demo-name">Computer Name:</FieldLabel>
               <Input id="field-demo-name" placeholder="Studio Computer" />
-              <FieldDescription>Other people see this name in the DevicePicker.</FieldDescription>
+              <FieldDescription>Other people see this name on the network.</FieldDescription>
             </Field>
           </FieldGroup>
         </FieldSet>
@@ -64,19 +64,29 @@ export default function FieldDemo() {
           <RadioGroup defaultValue="normal" className="grid gap-2 sm:grid-cols-2">
             <FieldLabel htmlFor="field-demo-normal">
               <Field orientation="horizontal">
-                <RadioGroupItem value="normal" id="field-demo-normal" />
+                <RadioGroupItem
+                  value="normal"
+                  id="field-demo-normal"
+                  aria-labelledby="field-demo-normal-title"
+                  aria-describedby="field-demo-normal-description"
+                />
                 <FieldContent>
-                  <FieldTitle>Normal</FieldTitle>
-                  <FieldDescription>Uses the built-in memory.</FieldDescription>
+                  <FieldTitle id="field-demo-normal-title">Normal</FieldTitle>
+                  <FieldDescription id="field-demo-normal-description">Uses the built-in memory.</FieldDescription>
                 </FieldContent>
               </Field>
             </FieldLabel>
             <FieldLabel htmlFor="field-demo-virtual">
               <Field orientation="horizontal">
-                <RadioGroupItem value="virtual" id="field-demo-virtual" />
+                <RadioGroupItem
+                  value="virtual"
+                  id="field-demo-virtual"
+                  aria-labelledby="field-demo-virtual-title"
+                  aria-describedby="field-demo-virtual-description"
+                />
                 <FieldContent>
-                  <FieldTitle>Virtual</FieldTitle>
-                  <FieldDescription>Borrows space on the disk.</FieldDescription>
+                  <FieldTitle id="field-demo-virtual-title">Virtual</FieldTitle>
+                  <FieldDescription id="field-demo-virtual-description">Borrows space on the disk.</FieldDescription>
                 </FieldContent>
               </Field>
             </FieldLabel>

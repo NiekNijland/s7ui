@@ -18,7 +18,7 @@ const separatorVariants = cva(
         solid: "bg-ink",
         dotted: [
           "data-[orientation=horizontal]:s7-dotted",
-          "data-[orientation=vertical]:bg-[repeating-linear-gradient(180deg,var(--s7-gray)_0_1px,transparent_1px_2px)]",
+          "data-[orientation=vertical]:bg-[repeating-linear-gradient(180deg,var(--s7-gray,#808080)_0_1px,transparent_1px_2px)]",
         ],
       },
     },

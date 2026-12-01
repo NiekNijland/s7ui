@@ -236,6 +236,21 @@ function FileDialogBody({
   const fieldId = React.useId()
   const listRef = React.useRef<HTMLDivElement>(null)
   const fieldRef = React.useRef<HTMLInputElement>(null)
+  // Stable callback refs: inline ones would detach and re-attach every render.
+  const setListRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node
+      if (mode !== "save") autoFocusRef.current = node
+    },
+    [mode, autoFocusRef],
+  )
+  const setFieldRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      fieldRef.current = node
+      autoFocusRef.current = node
+    },
+    [autoFocusRef],
+  )
   const save = mode === "save"
 
   const desktop: FileNode = { id: FILE_DIALOG_DESKTOP_ID, name: labels.desktop, kind: "folder", children: tree }
@@ -380,10 +395,7 @@ function FileDialogBody({
         </Select>
 
         <ListBox
-          ref={(node) => {
-            listRef.current = node
-            if (!save) autoFocusRef.current = node
-          }}
+          ref={setListRef}
           aria-label={folder.name}
           items={items}
           value={selection}
@@ -398,10 +410,7 @@ function FileDialogBody({
           <div className="flex flex-col gap-1">
             <Label htmlFor={fieldId}>{labels.saveAs}</Label>
             <Input
-              ref={(node) => {
-                fieldRef.current = node
-                autoFocusRef.current = node
-              }}
+              ref={setFieldRef}
               id={fieldId}
               value={name}
               autoComplete="off"
@@ -423,11 +432,11 @@ function FileDialogBody({
       <div className="flex w-[88px] shrink-0 flex-col gap-2">
         <p
           data-slot="file-dialog-disk"
-          aria-label={volume ? `${labels.disk}: ${volume.name}` : undefined}
           className="flex h-(--s7-control-height) min-w-0 items-center gap-1 font-chrome type-chrome"
         >
           {volume && (
             <>
+              <span className="sr-only">{labels.disk}: </span>
               <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
                 {defaultIcon(volume)}
               </span>

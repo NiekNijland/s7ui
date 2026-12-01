@@ -9,7 +9,7 @@ Two original 1-bit bitmap fonts for s7ui, drawn pixel by pixel for this project 
 
 Both are drawn for **12px with a 16px line**: one font pixel is one CSS pixel (`unitsPerEm` 1200, 100 units per pixel; ascent 12px, descent 4px). Use only 12, 24, 36 or 48px. Other sizes work but won't land on whole pixels.
 
-Coverage: printable ASCII; the accented letters for Dutch, German, French and Spanish (`ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ àáâãäçèéêëìíîïñòóôõöùúûüýÿ ß ı ¡ ¿`; the Dutch ij/IJ is set as two letters); `€ £ © ® ™ ° · • … – — ‘ ’ ‚ “ ” „ ‹ › « »`; `← → ↑ ↓ ◂ ▸ ▴ ▾ ✓ ✗`; and the key symbols `⌘ ⌥ ⇧ ⌃ ⌫ ⏎`. Advances are proportional and the digits are tabular (all digits have the same advance). There is a small `kern` table for pairs like To, AV and LT. Browsers skip it under `font-kerning: none`.
+Coverage: printable ASCII; the accented letters for Dutch, German, French and Spanish (`ÀÁÂÃÄÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ àáâãäçèéêëìíîïñòóôõöùúûüýÿ ß ı ¡ ¿`; the Dutch ij/IJ is set as two letters); `€ £ © ® ™ ° · × • … – — ‘ ’ ‚ “ ” „ ‹ › « »`; `← → ↑ ↓ ◂ ▸ ▴ ▾ ✓ ✗`; and the key symbols `⌘ ⌥ ⇧ ⌃ ⌫ ⏎`. Advances are proportional and the digits are tabular (all digits have the same advance). There is a small `kern` table for pairs like To, AV and LT. Browsers skip it under `font-kerning: none`.
 
 ## Files
 

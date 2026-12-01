@@ -63,7 +63,7 @@ function ResizableHandle({
     <ResizablePrimitive.Separator
       data-slot="resizable-handle"
       className={cn(
-        "group/handle relative flex shrink-0 items-center justify-center bg-paper outline-hidden",
+        "group/handle relative flex shrink-0 items-center justify-center bg-paper",
         // Side by side (the separator is vertical): a 3px column, black-white-black.
         "aria-[orientation=vertical]:w-[3px] aria-[orientation=vertical]:border-x aria-[orientation=vertical]:border-ink",
         // Stacked (the separator is horizontal): a 3px row.

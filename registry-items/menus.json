@@ -40,7 +40,7 @@
     "name": "menubar",
     "type": "registry:ui",
     "title": "Menu bar",
-    "description": "System 7 menu bar: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock.",
+    "description": "A menu bar in the System 7 style: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock.",
     "docs": "Put your own glyph in MenubarIconTrigger for the logo menu (s7ui ships no Apple logo). MenubarEnd holds the right-hand side: MenubarClock, the Balloon Help menu and the application menu.",
     "dependencies": [
       "radix-ui"
@@ -65,7 +65,7 @@
     "name": "dropdown-menu",
     "type": "registry:ui",
     "title": "Dropdown menu",
-    "description": "A System 7 menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus.",
+    "description": "A System 7-style menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus.",
     "dependencies": [
       "radix-ui"
     ],
@@ -89,7 +89,7 @@
     "name": "context-menu",
     "type": "registry:ui",
     "title": "Context menu",
-    "description": "A System 7 menu at the pointer on right-click or long-press, with the same look as the menu bar.",
+    "description": "A System 7-style menu at the pointer on right-click or long-press, with the same look as the menu bar.",
     "dependencies": [
       "radix-ui"
     ],
@@ -113,16 +113,17 @@
     "name": "dialog",
     "type": "registry:ui",
     "title": "Dialog",
-    "description": "Modal dialog in the System 7 modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag.",
-    "docs": "System 7 dialogs had no close box, so showCloseButton defaults to false. Pass variant=\"movable\" and title for a movable modal dialog.",
+    "description": "Modal dialog in a System 7-style modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag.",
+    "docs": "Classic modal dialogs had no close box, so showCloseButton defaults to false. Pass variant=\"movable\" and title for a movable modal dialog.",
     "dependencies": [
       "radix-ui"
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/pixel-glyphs",
       "@s7ui/button",
-      "@s7ui/title-bar-box"
+      "@s7ui/title-bar-box",
+      "@s7ui/keyboard-utils",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -138,14 +139,15 @@
     "name": "alert-dialog",
     "type": "registry:ui",
     "title": "Alert dialog",
-    "description": "System 7 alert: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring.",
+    "description": "An alert in the System 7 style: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring.",
     "docs": "Put an icon from @s7ui/alert-icons in AlertDialogMedia. AlertDialogAction is the default button; place it last.",
     "dependencies": [
       "radix-ui"
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/button"
+      "@s7ui/button",
+      "@s7ui/keyboard-utils"
     ],
     "files": [
       {
@@ -185,6 +187,7 @@
     "title": "Alert icons",
     "description": "Original 32×32 Stop, Note, Caution and Bomb icons for alerts, and a 16×16 Balloon Help icon for the menu bar.",
     "registryDependencies": [
+      "@s7ui/theme",
       "@s7ui/bitmap"
     ],
     "files": [
@@ -206,7 +209,8 @@
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/menubar",
-      "@s7ui/tooltip"
+      "@s7ui/tooltip",
+      "@s7ui/stored-value"
     ],
     "files": [
       {

@@ -13,6 +13,8 @@
  *   means "flash only", as it did on the real thing.
  */
 
+import { createStoredValue } from "@/lib/stored-value"
+
 type SoundVoiceName = "chirp" | "clonk" | "ping" | "wood" | "zap" | "drip"
 
 type SoundSettings = {
@@ -39,7 +41,6 @@ type BeepDetail = {
 }
 
 const SOUND_STORAGE_KEY = "s7ui:sound"
-const SOUND_CHANGE_EVENT = "s7ui:sound-change"
 const BEEP_EVENT = "s7ui:beep"
 const MAX_VOLUME = 7
 
@@ -221,8 +222,21 @@ function normalizeSettings(value: unknown): SoundSettings {
   }
 }
 
-let cachedRaw: string | null | undefined
-let cachedSettings: SoundSettings = DEFAULT_SOUND_SETTINGS
+function parseSettings(raw: string | null): SoundSettings {
+  if (!raw) return DEFAULT_SOUND_SETTINGS
+  try {
+    return normalizeSettings(JSON.parse(raw))
+  } catch {
+    return DEFAULT_SOUND_SETTINGS
+  }
+}
+
+/* Blocked storage keeps the value in memory for this page (lib/stored-value). */
+const soundStore = createStoredValue<SoundSettings>({
+  key: SOUND_STORAGE_KEY,
+  parse: parseSettings,
+  serialize: (value) => JSON.stringify(value),
+})
 
 /**
  * The saved settings, or the defaults (sound off). Returns the same object
@@ -230,45 +244,18 @@ let cachedSettings: SoundSettings = DEFAULT_SOUND_SETTINGS
  */
 function readSoundSettings(): SoundSettings {
   if (typeof window === "undefined") return DEFAULT_SOUND_SETTINGS
-  let raw: string | null = null
-  try {
-    raw = window.localStorage.getItem(SOUND_STORAGE_KEY)
-  } catch {
-    raw = null
-  }
-  if (raw !== cachedRaw) {
-    cachedRaw = raw
-    try {
-      cachedSettings = raw ? normalizeSettings(JSON.parse(raw)) : DEFAULT_SOUND_SETTINGS
-    } catch {
-      cachedSettings = DEFAULT_SOUND_SETTINGS
-    }
-  }
-  return cachedSettings
+  return soundStore.read()
 }
 
 /** Saves (part of) the settings and tells every subscriber. */
 function writeSoundSettings(patch: Partial<SoundSettings>) {
   if (typeof window === "undefined") return
-  const next = normalizeSettings({ ...readSoundSettings(), ...patch })
-  try {
-    window.localStorage.setItem(SOUND_STORAGE_KEY, JSON.stringify(next))
-  } catch {
-    // Storage unavailable: keep the value for this page only.
-    cachedRaw = JSON.stringify(next)
-    cachedSettings = next
-  }
-  window.dispatchEvent(new Event(SOUND_CHANGE_EVENT))
+  soundStore.write(normalizeSettings({ ...readSoundSettings(), ...patch }))
 }
 
 /** Calls `onChange` when the settings change (this tab or another). */
 function subscribeSoundSettings(onChange: () => void) {
-  window.addEventListener("storage", onChange)
-  window.addEventListener(SOUND_CHANGE_EVENT, onChange)
-  return () => {
-    window.removeEventListener("storage", onChange)
-    window.removeEventListener(SOUND_CHANGE_EVENT, onChange)
-  }
+  return soundStore.subscribe(onChange)
 }
 
 /* ----------------------------------------------------------------- audio */

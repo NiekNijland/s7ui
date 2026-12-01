@@ -23,6 +23,9 @@ const sections = GROUPS.map(([title, types]) => {
 }).filter(Boolean)
 
 const readme = readFileSync(README, "utf8")
+if (!/<!-- components:start -->[\s\S]*<!-- components:end -->/.test(readme)) {
+  throw new Error("README.md is missing the <!-- components:start --> … <!-- components:end --> markers")
+}
 const next = readme.replace(
   /<!-- components:start -->[\s\S]*<!-- components:end -->/,
   `<!-- components:start -->\n<!-- prettier-ignore-start -->\n${registry.items.length} items.\n\n${sections.join("\n")}<!-- prettier-ignore-end -->\n<!-- components:end -->`,

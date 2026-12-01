@@ -21,13 +21,15 @@ export default function BadgeDemo() {
         <Badge variant="outline" label="in-progress">
           In Progress
         </Badge>
-        <Badge variant="secondary" label="cool">
+        <Badge variant="outline" label="cool">
           Cool
         </Badge>
-        <Badge variant="secondary" label="personal">
+        <Badge variant="outline" label="personal">
           Personal
         </Badge>
-        <Badge label="project-1">Project 1</Badge>
+        <Badge variant="outline" label="project-1">
+          Project 1
+        </Badge>
       </div>
       <div className="flex flex-wrap items-center gap-3 font-text type-ui">
         <span>As a link:</span>

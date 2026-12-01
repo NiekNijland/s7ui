@@ -14,7 +14,7 @@ export default function ControlPanelDemo() {
   const [cache, setCache] = React.useState("on")
 
   return (
-    <Window title="Startup" onClose={() => {}} className="w-fit max-w-full">
+    <Window title="General" onClose={() => {}} className="w-fit max-w-full">
       <ControlPanel columns={2} footer="v1.0" framed={false}>
         <ControlPanelSection icon={<ComputerIcon />} title="Pointer Speed">
           <Slider

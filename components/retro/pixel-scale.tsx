@@ -12,8 +12,9 @@ import { cn } from "@/lib/utils"
  *
  * The scale is snapped so that scale × devicePixelRatio is a whole number
  * of device pixels: on a 1.5× screen it picks 2 (3 device px), not 1.
- * When even 1× does not fit (a phone), it shrinks smoothly to fit instead,
- * or to a device-pixel step with snap="device".
+ * When no whole scale is device-exact (a 1.25× screen), it still picks the
+ * largest whole CSS scale. When even 1× does not fit (a phone), it shrinks
+ * smoothly to fit instead, or to a device-pixel step with snap="device".
  *
  * Content stays live DOM: text, buttons and focus work as usual.
  */
@@ -51,7 +52,9 @@ function computePixelScale({
       const device = k * dpr
       if (Math.abs(device - Math.round(device)) < epsilon) return { scale: Math.max(min, k), crisp: true }
     }
-    // No whole scale fits: shrink smoothly so it stays readable.
+    // No scale is exact in device pixels (e.g. a 1.25× screen): still use a
+    // whole CSS scale, which never blurs; shrink smoothly only below 1×.
+    if (fit >= 1) return { scale: Math.max(min, Math.floor(fit + epsilon)), crisp: false }
     return { scale: Math.max(min, fit), crisp: false }
   }
   // Whole device pixels per logical pixel.
@@ -95,6 +98,12 @@ function usePixelScale(
   React.useEffect(() => {
     const node = ref.current
     if (!node) return
+    if (typeof ResizeObserver === "undefined") {
+      // Old browsers and test DOMs: measure once.
+      const { width, height } = node.getBoundingClientRect()
+      setBox({ width, height })
+      return
+    }
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       setBox((current) =>

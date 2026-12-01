@@ -73,8 +73,10 @@ type DesktopProps = React.ComponentProps<"div"> & {
   icons?: React.ReactNode
   /** The Trash icon, pinned bottom-right on wide screens. */
   trash?: React.ReactNode
-  /** Accessible name of the icon area. */
+  /** Accessible name of the icon area. Same as labels.icons. */
   iconsLabel?: string
+  /** Replace the English strings (iconsLabel wins when set). */
+  labels?: Partial<DesktopLabels>
   /** Black rounded corners at the top, under the menu bar. */
   screenCorners?: boolean
   /** Rubber-band selection on the empty desktop (mouse only). */
@@ -85,13 +87,47 @@ type DesktopProps = React.ComponentProps<"div"> & {
   iconsClassName?: string
 }
 
+type DesktopLabels = {
+  /** Accessible name of the icon area, "Desktop" by default. */
+  icons: string
+}
+
 const ICON_SELECTOR = '[data-slot="desktop-icon"]'
+
+const ICON_KEYS: Record<string, "previous" | "next" | "first" | "last"> = {
+  ArrowUp: "previous",
+  ArrowLeft: "previous",
+  ArrowDown: "next",
+  ArrowRight: "next",
+  Home: "first",
+  End: "last",
+}
+
+/** Arrow keys, Home and End move focus between the desktop icons (Tab still visits each one). */
+function moveIconFocus(event: React.KeyboardEvent<HTMLDivElement>) {
+  const move = ICON_KEYS[event.key]
+  if (!move || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const icons = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-slot="desktop-icon"]')].filter(
+    (icon) => icon.getClientRects().length > 0,
+  )
+  const index = icons.findIndex((icon) => icon.contains(event.target as Node))
+  if (index < 0) return
+  const next =
+    move === "first"
+      ? 0
+      : move === "last"
+        ? icons.length - 1
+        : Math.max(0, Math.min(icons.length - 1, index + (move === "next" ? 1 : -1)))
+  event.preventDefault()
+  icons[next]?.focus()
+}
 
 function Desktop({
   pattern,
   icons,
   trash,
-  iconsLabel = "Desktop",
+  iconsLabel: iconsLabelProp,
+  labels,
   screenCorners = false,
   selectable = true,
   initialActiveId = null,
@@ -106,6 +142,7 @@ function Desktop({
   onPointerCancel,
   ...props
 }: DesktopProps) {
+  const iconsLabel = iconsLabelProp ?? labels?.icons ?? "Desktop"
   const [selected, setSelected] = React.useState<string[]>([])
   const [band, setBand] = React.useState<Band | null>(null)
   const bandStart = React.useRef<{ x: number; y: number; icons: IconRect[] } | null>(null)
@@ -255,6 +292,7 @@ function Desktop({
               aria-label={iconsLabel}
               data-slot="desktop-icons"
               data-desktop-surface=""
+              onKeyDown={moveIconFocus}
               className={cn(
                 "flex flex-row flex-wrap content-start items-start gap-2 md:w-20 md:shrink-0 md:flex-col md:flex-nowrap md:items-center",
                 iconsClassName,
@@ -292,6 +330,7 @@ export {
   DESKTOP_PATTERN_TILE,
   desktopPatternStyle,
   isDesktopPattern,
+  type DesktopLabels,
   type DesktopProps,
   type DesktopPattern,
   type DesktopPatternName,

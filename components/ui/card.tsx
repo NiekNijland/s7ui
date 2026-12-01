@@ -68,15 +68,17 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-title"
       className={cn(
         "font-chrome type-chrome",
-        // Window variant: stripes left and right of the title, 11px tall,
-        // 3px from the top, inset 2px, in an 18px bar with a bottom line.
+        // Window variant: a title bar that follows the colour appearance
+        // (s7-titlebar face and bevel, s7-titlebar-stripes), stripes left and
+        // right of the title, 11px tall, 3px from the top, in an 18px bar
+        // with a bottom line.
         "group-data-[variant=window]/card:col-span-full group-data-[variant=window]/card:row-start-1",
-        "group-data-[variant=window]/card:-mx-(--card-spacing) group-data-[variant=window]/card:flex group-data-[variant=window]/card:h-[19px]",
-        "group-data-[variant=window]/card:items-start group-data-[variant=window]/card:gap-1.5 group-data-[variant=window]/card:border-b",
-        "group-data-[variant=window]/card:border-ink group-data-[variant=window]/card:px-[2px] group-data-[variant=window]/card:pt-px",
+        "group-data-[variant=window]/card:-mx-(--card-spacing) group-data-[variant=window]/card:flex group-data-[variant=window]/card:h-[calc(var(--s7-titlebar-height)+1px)]",
+        "group-data-[variant=window]/card:items-start group-data-[variant=window]/card:gap-1.5 group-data-[variant=window]/card:border-b group-data-[variant=window]/card:s7-titlebar",
+        "group-data-[variant=window]/card:border-ink group-data-[variant=window]/card:px-(--s7-titlebar-inset) group-data-[variant=window]/card:pt-px",
         "group-data-[variant=window]/card:justify-center group-data-[variant=window]/card:text-center group-data-[variant=window]/card:whitespace-nowrap",
-        "group-data-[variant=window]/card:before:mt-[2px] group-data-[variant=window]/card:before:h-[11px] group-data-[variant=window]/card:before:min-w-2 group-data-[variant=window]/card:before:flex-1 group-data-[variant=window]/card:before:s7-stripes group-data-[variant=window]/card:before:content-['']",
-        "group-data-[variant=window]/card:after:mt-[2px] group-data-[variant=window]/card:after:h-[11px] group-data-[variant=window]/card:after:min-w-2 group-data-[variant=window]/card:after:flex-1 group-data-[variant=window]/card:after:s7-stripes group-data-[variant=window]/card:after:content-['']",
+        "group-data-[variant=window]/card:before:mt-[2px] group-data-[variant=window]/card:before:h-[11px] group-data-[variant=window]/card:before:min-w-2 group-data-[variant=window]/card:before:flex-1 group-data-[variant=window]/card:before:s7-titlebar-stripes group-data-[variant=window]/card:before:content-['']",
+        "group-data-[variant=window]/card:after:mt-[2px] group-data-[variant=window]/card:after:h-[11px] group-data-[variant=window]/card:after:min-w-2 group-data-[variant=window]/card:after:flex-1 group-data-[variant=window]/card:after:s7-titlebar-stripes group-data-[variant=window]/card:after:content-['']",
         className,
       )}
       {...props}

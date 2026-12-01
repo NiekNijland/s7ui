@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 import { bitsToRgba, createDitherer, type DitherAlgorithm, type DitherOptions } from "@/lib/dither"
 import { cn } from "@/lib/utils"
 
@@ -133,9 +134,17 @@ function getWorker(): Worker | null {
   try {
     const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }))
     const instance = new Worker(url)
+    // The worker has its script once it answers (or fails): free the URL.
+    let revoked = false
+    const revoke = () => {
+      if (revoked) return
+      revoked = true
+      URL.revokeObjectURL(url)
+    }
     instance.onmessage = (
       event: MessageEvent<{ id: number; bits?: Uint8Array; error?: "tainted" | "failed"; message?: string }>,
     ) => {
+      revoke()
       const job = jobs.get(event.data.id)
       if (!job) return
       jobs.delete(event.data.id)
@@ -143,6 +152,7 @@ function getWorker(): Worker | null {
       else job.reject(new DitherError(event.data.error ?? "failed", event.data.message ?? "Dither failed"))
     }
     instance.onerror = (event) => {
+      revoke()
       event.preventDefault()
       failWorker(event.message || "Worker failed")
     }
@@ -253,10 +263,6 @@ function resolveColor(element: Element, value: string | undefined, variable: str
   context.fillRect(0, 0, 1, 1)
   const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data
   return [r, g, b, a]
-}
-
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 }
 
 /** Draws the bits onto `canvas`; returns a function that stops a running scan. */

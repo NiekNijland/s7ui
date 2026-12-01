@@ -37,18 +37,28 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   )
 }
 
+/**
+ * A command palette in a dialog. As in shadcn v4, the children go straight
+ * in: <CommandDialog><CommandInput /><CommandList>…</CommandList></CommandDialog>
+ * (the dialog wraps them in a <Command>; pass `commandProps` to configure it,
+ * e.g. `filter` or `loop`). Older code that nests its own <Command> keeps
+ * working.
+ */
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
   children,
   className,
   showCloseButton = false,
+  commandProps,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
+  /** Props for the <Command> that wraps the children. */
+  commandProps?: React.ComponentProps<typeof Command>
 }) {
   return (
     <Dialog {...props}>
@@ -60,7 +70,9 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        {children}
+        <Command label={title} {...commandProps}>
+          {children}
+        </Command>
       </DialogContent>
     </Dialog>
   )
@@ -85,9 +97,33 @@ function MagnifierGlyph(props: Omit<BitmapProps, "rows">) {
   return <Bitmap rows={MAGNIFIER} {...props} />
 }
 
+/**
+ * cmdk only sets aria-activedescendant once the highlight moves by key or
+ * pointer, so the item it highlights on open (or after typing) is never
+ * announced. Mirror the highlighted item onto the input ourselves.
+ */
+function useActiveDescendant(wrapper: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    const root = wrapper.current?.closest("[cmdk-root]")
+    const input = wrapper.current?.querySelector("input")
+    if (!root || !input) return
+    const sync = () => {
+      const item = root.querySelector('[cmdk-item][aria-selected="true"]')
+      if (item?.id) input.setAttribute("aria-activedescendant", item.id)
+      else input.removeAttribute("aria-activedescendant")
+    }
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { subtree: true, childList: true, attributeFilter: ["aria-selected"] })
+    return () => observer.disconnect()
+  }, [wrapper])
+}
+
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  const wrapper = React.useRef<HTMLDivElement>(null)
+  useActiveDescendant(wrapper)
   return (
-    <div data-slot="command-input-wrapper" className="shrink-0 p-2">
+    <div ref={wrapper} data-slot="command-input-wrapper" className="shrink-0 p-2">
       <div
         className={cn(
           "flex h-(--s7-control-height) items-center gap-1.5 border border-ink bg-paper pl-1.5 text-ink",
@@ -99,7 +135,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
-            "h-full w-full min-w-0 bg-transparent pr-2 font-text type-ui text-ink caret-ink outline-hidden select-text",
+            "h-full w-full min-w-0 bg-transparent pr-2 font-text type-ui text-ink caret-ink select-text focus-visible:outline-hidden",
             "placeholder:text-gray-dark disabled:pointer-events-none disabled:text-gray-mid",
             className,
           )}
@@ -115,7 +151,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       data-slot="command-list"
       className={cn(
-        "max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto border-t border-ink outline-hidden",
+        "max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto border-t border-ink focus-visible:outline-hidden",
         "[scrollbar-width:thin] [scrollbar-color:var(--s7-black,#000)_var(--s7-white,#fff)]",
         className,
       )}
@@ -153,6 +189,8 @@ function CommandSeparator({ className, ...props }: React.ComponentProps<typeof C
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
+      // cmdk renders role="separator", which a listbox may not contain: keep the line visual only.
+      aria-hidden="true"
       className={cn(menuSeparatorClass, className)}
       {...props}
     />
@@ -164,7 +202,7 @@ function CommandItem({ className, children, ...props }: React.ComponentProps<typ
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "group/command-item relative flex h-(--s7-menu-item-height) w-full cursor-default items-center gap-2 pr-3 pl-4 whitespace-nowrap outline-hidden select-none",
+        "group/command-item relative flex h-(--s7-menu-item-height) w-full cursor-default items-center gap-2 pr-3 pl-4 whitespace-nowrap select-none focus-visible:outline-hidden",
         "data-[selected=true]:bg-highlight data-[selected=true]:text-highlight-foreground",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:text-gray-mid",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",

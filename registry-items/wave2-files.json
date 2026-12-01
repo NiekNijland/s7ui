@@ -3,11 +3,12 @@
     "name": "list-box",
     "type": "registry:ui",
     "title": "List box",
-    "description": "The classic scrolling list: a 1px-framed box with a System 7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant.",
+    "description": "The classic scrolling list: a 1px-framed box with an s7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/scroll-area",
-      "@s7ui/file-view-lib"
+      "@s7ui/file-view-lib",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -49,7 +50,8 @@
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/bitmap"
+      "@s7ui/bitmap",
+      "@s7ui/use-media-query"
     ],
     "files": [
       {
@@ -64,7 +66,7 @@
   {
     "name": "file-dialog",
     "type": "registry:component",
-    "title": "Open and Save dialogs",
+    "title": "Open and save dialogs",
     "description": "The standard file dialogs: a folder pop-up with the path to the Desktop, a list box of the folder, the current disk, Eject, Desktop, Open/Save and Cancel; Save adds a name field and New Folder. Driven by a virtual file tree, with type-ahead, ⌘↑/⌘↓ and Tab between list and field.",
     "registryDependencies": [
       "@s7ui/theme",

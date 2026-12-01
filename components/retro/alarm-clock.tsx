@@ -2,8 +2,10 @@
 
 import * as React from "react"
 
-import { Bitmap, fill, rotate, type BitmapProps } from "@/components/ui/bitmap"
+import { Bitmap, type BitmapProps } from "@/components/ui/bitmap"
+import { DisclosureTriangle } from "@/components/ui/disclosure"
 import { LittleArrows } from "@/components/ui/little-arrows"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 /*
@@ -24,7 +26,9 @@ import { cn } from "@/lib/utils"
  *   want one; the component never makes noise) and the alarm clock icon at
  *   the start of the strip flashes until it is clicked, or the alarm is
  *   switched off. Under prefers-reduced-motion it stays inverted instead of
- *   flashing. The alarm also fires if the tab slept through its minute.
+ *   flashing. The alarm also fires if the tab slept (or its timers were
+ *   throttled) through its minute: it rings when the alarm moment falls
+ *   between two ticks. Mounting after the alarm time never rings.
  * - `<AlarmClockIcon>` is exported for a menu bar: pass `flashing` to make
  *   it blink like the strip's icon.
  */
@@ -59,21 +63,6 @@ const ALARM_CLOCK_RINGING = ALARM_CLOCK.map((row, y) => {
   const mark = marks[y]
   return mark ? mark[0] + row.slice(2, 14) + mark[1] : row
 })
-
-// Disclosure: a hollow triangle pointing right (closed) or down (open).
-const DISCLOSURE = [
-  "#.....",
-  "##....",
-  "#o#...",
-  "#oo#..",
-  "#ooo#.",
-  "#oooo#",
-  "#ooo#.",
-  "#oo#..",
-  "#o#...",
-  "##....",
-  "#.....",
-]
 
 /** Swaps ink and white, leaving transparent pixels alone. */
 const invert = (rows: readonly string[]) =>
@@ -151,22 +140,6 @@ function useSecond() {
   return React.useSyncExternalStore(subscribeToSeconds, currentSecond, noSecondOnServer)
 }
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-function useReducedMotion() {
-  return React.useSyncExternalStore(
-    subscribeToReducedMotion,
-    () => window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  )
-}
-
 /** "07:30" → minutes after midnight (null when malformed). */
 function parseAlarm(alarm: string): number | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(alarm.trim())
@@ -207,10 +180,12 @@ type SegmentProps = {
   label: string
   onChange: (value: number) => void
   onFocus: () => void
+  /** Which way the 24px hit area grows, so the hour and minute areas never overlap. */
+  reach: "start" | "end"
 }
 
 /** One part of the alarm field (hours or minutes) as a spin button. */
-function Segment({ value, max, label, onChange, onFocus }: SegmentProps) {
+function Segment({ value, max, label, onChange, onFocus, reach }: SegmentProps) {
   // Digits typed so far ("1" while waiting for a second digit).
   const [typed, setTyped] = React.useState("")
   const wrap = (next: number) => ((next % (max + 1)) + max + 1) % (max + 1)
@@ -251,7 +226,13 @@ function Segment({ value, max, label, onChange, onFocus }: SegmentProps) {
       onKeyDown={onKeyDown}
       onFocus={onFocus}
       onBlur={() => setTyped("")}
-      className="cursor-default px-px tabular-nums outline-hidden focus:bg-highlight focus:text-highlight-foreground"
+      className={cn(
+        "relative cursor-default px-px tabular-nums focus:bg-highlight focus:text-highlight-foreground focus-visible:outline-hidden",
+        // A --s7-target-size hit area (WCAG 2.5.8) that grows away from the other segment.
+        "before:absolute before:top-1/2 before:h-(--s7-target-size) before:w-(--s7-target-size) before:-translate-y-1/2 before:content-['']",
+        // Minutes start 3px into the colon: the little arrows' own hit area begins 21px to the right.
+        reach === "start" ? "before:right-0" : "before:-left-[3px]",
+      )}
     >
       {pad(value)}
     </span>
@@ -347,18 +328,26 @@ function AlarmClock({
   const now = second === null ? null : second * SECOND
   const alarmMinutes = parseAlarm(alarm) ?? 0
 
-  // The alarm moment that already rang (or was skipped by switching on after it).
-  const [handled, setHandled] = React.useState<number | null>(null)
+  // The last tick seen (null before the first client tick). The alarm rings
+  // when its moment falls after the previous tick and at or before this one,
+  // so throttled timers in a background tab cannot skip it, and mounting
+  // after the alarm time does not ring.
+  const [lastChecked, setLastChecked] = React.useState<number | null>(null)
   const [ringing, setRinging] = React.useState<number | null>(null)
-  const due = now === null ? null : lastAlarmMoment(alarmMinutes, now)
-  // Only fire within a minute of the alarm time (a tab may sleep through a few seconds).
-  if (alarmOn && due !== null && now !== null && due !== handled && now - due < 60_000) {
-    setHandled(due)
-    setRinging(due)
+  if (now !== null && now !== lastChecked) {
+    if (lastChecked !== null && now > lastChecked && alarmOn) {
+      const due = lastAlarmMoment(alarmMinutes, now)
+      if (due > lastChecked && due <= now) setRinging(due)
+    }
+    setLastChecked(now)
   }
 
+  // Tell the page once per alarm moment (not twice under StrictMode).
+  const notified = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (ringing !== null) onAlarm?.(formatAlarm(alarmMinutes))
+    if (ringing === null || notified.current === ringing) return
+    notified.current = ringing
+    onAlarm?.(formatAlarm(alarmMinutes))
     // Only when a new alarm moment starts ringing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ringing])
@@ -369,8 +358,6 @@ function AlarmClock({
 
   const toggleAlarm = () => {
     const next = !alarmOn
-    // Switching on during the alarm minute does not ring right away.
-    if (next && due !== null) setHandled(due)
     if (!next) setRinging(null)
     setAlarmOn(next)
   }
@@ -415,13 +402,9 @@ function AlarmClock({
           aria-expanded={expanded}
           aria-controls={panelId}
           onClick={() => setExpanded(!expanded)}
-          className="group/disclosure relative grid size-4 shrink-0 cursor-default place-items-center border-0 bg-transparent p-0 text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] focus-visible:outline-offset-1"
+          className="relative grid size-4 shrink-0 cursor-default place-items-center border-0 bg-transparent p-0 text-ink before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] focus-visible:outline-offset-1 active:[--s7-disclosure-fill:currentColor]"
         >
-          <Bitmap rows={expanded ? rotate(DISCLOSURE, 1) : DISCLOSURE} className="group-active/disclosure:hidden" />
-          <Bitmap
-            rows={fill(expanded ? rotate(DISCLOSURE, 1) : DISCLOSURE)}
-            className="hidden group-active/disclosure:block"
-          />
+          <DisclosureTriangle open={expanded} />
         </button>
       </div>
 
@@ -447,6 +430,7 @@ function AlarmClock({
                 value={hours}
                 max={23}
                 label={labels.hour}
+                reach="start"
                 onChange={(value) => updateAlarm(value * 60 + minutes)}
                 onFocus={() => setPart("hour")}
               />
@@ -455,6 +439,7 @@ function AlarmClock({
                 value={minutes}
                 max={59}
                 label={labels.minute}
+                reach="end"
                 onChange={(value) => updateAlarm(hours * 60 + value)}
                 onFocus={() => setPart("minute")}
               />

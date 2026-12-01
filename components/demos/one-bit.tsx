@@ -62,7 +62,7 @@ export default function OneBitDemo() {
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Input aria-label="Type something" placeholder="Still a real text field" className="w-56" />
+            <Input aria-label="Type something" defaultValue="Still a real text field" className="w-56" />
             <Button onClick={() => setClicks((value) => value + 1)}>Clicked {clicks}×</Button>
           </div>
         </div>

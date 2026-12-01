@@ -13,10 +13,39 @@ import { cn } from "@/lib/utils"
  * closes it on Esc. It renders no text of its own.
  */
 
-/** The tail, drawn pointing down; its top row covers the balloon's frame. */
-const TAIL = ["#oooooo#", "#ooooo#.", "#oooo#..", "#ooo#...", "#oo#....", "#o#.....", "##......", "#......."]
+/*
+ * The tail: a long Balloon Help wedge, drawn pointing down. Its top row
+ * covers the balloon's frame and its second row the balloon's shadow, and
+ * `s` continues that 1px shadow down the slanted edge. The shadow only
+ * makes sense below the balloon, so a balloon on another side hides it
+ * with --s7-balloon-tail-shadow: transparent.
+ */
+const TAIL = [
+  "#oooooooo#..",
+  "#ooooooo#s..",
+  "#ooooooo#s..",
+  "#oooooo#s...",
+  "#oooooo#s...",
+  "#ooooo#s....",
+  "#ooooo#s....",
+  "#oooo#s.....",
+  "#oooo#s.....",
+  "#ooo#s......",
+  "#ooo#s......",
+  "#oo#s.......",
+  "#oo#s.......",
+  "#o#s........",
+  "##s.........",
+  "#s..........",
+]
 
-const TAIL_SIZE = 8
+const TAIL_PALETTE = { s: "var(--s7-balloon-tail-shadow, var(--s7-black, #000))" }
+
+const BALLOON_TAIL = { width: 12, height: 16 } as const
+
+/** Hides the tail's shadow when the balloon is not above its target. */
+const tailShadowBySide =
+  "data-[side=bottom]:[--s7-balloon-tail-shadow:transparent] data-[side=left]:[--s7-balloon-tail-shadow:transparent] data-[side=right]:[--s7-balloon-tail-shadow:transparent]"
 
 /**
  * The balloon's tail. Radix's arrow hands its own viewBox and size to its
@@ -28,12 +57,12 @@ function BalloonTail({ className, ...props }: React.ComponentProps<"svg">) {
       data-slot="balloon-tail"
       aria-hidden="true"
       {...props}
-      width={TAIL_SIZE}
-      height={TAIL_SIZE}
-      viewBox={`0 0 ${TAIL_SIZE} ${TAIL_SIZE}`}
+      width={BALLOON_TAIL.width}
+      height={BALLOON_TAIL.height}
+      viewBox={`0 0 ${BALLOON_TAIL.width} ${BALLOON_TAIL.height}`}
       className={cn("shrink-0", className)}
     >
-      <Bitmap rows={TAIL} />
+      <Bitmap rows={TAIL} palette={TAIL_PALETTE} />
     </svg>
   )
 }
@@ -59,7 +88,7 @@ function TooltipTrigger(props: React.ComponentProps<typeof TooltipPrimitive.Trig
 
 function TooltipContent({
   className,
-  sideOffset = TAIL_SIZE,
+  sideOffset = BALLOON_TAIL.height,
   arrowPadding = 10,
   children,
   ...props
@@ -70,11 +99,11 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         arrowPadding={arrowPadding}
-        className={cn(balloonClass, className)}
+        className={cn(balloonClass, tailShadowBySide, className)}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow asChild width={TAIL_SIZE} height={TAIL_SIZE}>
+        <TooltipPrimitive.Arrow asChild width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
           <BalloonTail />
         </TooltipPrimitive.Arrow>
       </TooltipPrimitive.Content>
@@ -82,4 +111,4 @@ function TooltipContent({
   )
 }
 
-export { BalloonTail, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }
+export { BALLOON_TAIL, BalloonTail, tailShadowBySide, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger }

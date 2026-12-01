@@ -63,8 +63,8 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
       )}
       {...props}
     >
-      <Bitmap rows={RING} className="absolute inset-0 group-active/radio:hidden" />
-      <Bitmap rows={RING_PRESSED} className="absolute inset-0 hidden group-active/radio:block" />
+      <Bitmap rows={RING} data-glyph="" className="absolute inset-0 group-active/radio:hidden" />
+      <Bitmap rows={RING_PRESSED} data-glyph="" className="absolute inset-0 hidden group-active/radio:block" />
       <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" className="absolute inset-[3px]">
         <RadioDotGlyph />
       </RadioGroupPrimitive.Indicator>

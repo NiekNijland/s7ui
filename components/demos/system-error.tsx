@@ -32,7 +32,11 @@ function Crasher() {
 function ScreenCrasher() {
   const [crashed, setCrashed] = React.useState(false)
   if (crashed) throw new Error("The demo asked for it")
-  return <Button onClick={() => setCrashed(true)}>Crash the whole screen</Button>
+  return (
+    <Button className="self-start" onClick={() => setCrashed(true)}>
+      Crash the whole screen
+    </Button>
+  )
 }
 
 export default function SystemErrorDemo() {
@@ -41,15 +45,15 @@ export default function SystemErrorDemo() {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem]">
-      <Window title="Notes" className="min-h-64">
+      <Window title="Notes">
         <div className="flex flex-1 flex-col p-4">
           <SystemErrorBoundary>
             <Crasher />
           </SystemErrorBoundary>
         </div>
       </Window>
-      <div className="flex flex-col gap-6">
-        <Window title="Counter">
+      <div className="flex flex-col items-start gap-6">
+        <Window title="Counter" className="w-full">
           <div className="flex items-center justify-between gap-3 p-4">
             <span className="font-chrome type-chrome" aria-live="polite">
               {count}

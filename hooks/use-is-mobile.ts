@@ -1,24 +1,14 @@
-import * as React from "react"
+import { useMediaQuery } from "@/hooks/use-media-query"
 
 const MOBILE_BREAKPOINT = 768
 
-function subscribe(query: string, onChange: () => void) {
-  const list = window.matchMedia(query)
-  list.addEventListener("change", onChange)
-  return () => list.removeEventListener("change", onChange)
-}
-
 /**
  * True below `breakpoint` px of viewport width (768 by default, Tailwind's
- * `md`). False during server rendering and the first client render.
+ * `md`). False during server rendering and hydration; the real value
+ * follows right after (and immediately in a client-only render).
  */
 function useIsMobile(breakpoint = MOBILE_BREAKPOINT) {
-  const query = `(max-width: ${breakpoint - 1}px)`
-  return React.useSyncExternalStore(
-    React.useCallback((onChange: () => void) => subscribe(query, onChange), [query]),
-    () => window.matchMedia(query).matches,
-    () => false,
-  )
+  return useMediaQuery(`(max-width: ${breakpoint - 1}px)`)
 }
 
 export { useIsMobile }

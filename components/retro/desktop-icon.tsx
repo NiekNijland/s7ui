@@ -3,6 +3,7 @@
 import { Slot } from "radix-ui"
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -123,20 +124,22 @@ function DesktopIcon({
       <span
         data-slot="desktop-icon-image"
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center group-data-[selected=true]/icon:brightness-50 [&>svg]:max-h-8 [&>svg]:max-w-8"
+        data-s7-selected-icon=""
+        className="grid size-8 shrink-0 place-items-center [&>svg]:max-h-8 [&>svg]:max-w-8"
       >
         {icon}
       </span>
       <span
         data-slot="desktop-icon-label"
         className={cn(
-          "max-w-[7.5rem] bg-paper px-1 text-center font-chrome type-chrome break-normal hyphens-none text-ink",
+          "max-w-[7.5rem] bg-paper px-1 text-center font-text type-ui break-normal hyphens-none text-ink",
           "group-data-[selected=true]/icon:bg-ink group-data-[selected=true]/icon:text-paper",
           "group-active/icon:bg-ink group-active/icon:text-paper",
-          "group-focus-visible/icon:shadow-[0_0_0_1px_var(--s7-white),0_0_0_3px_var(--s7-black)]",
+          "group-focus-visible/icon:shadow-[0_0_0_1px_var(--s7-white,#fff),0_0_0_3px_var(--s7-black,#000)]",
         )}
       >
         {label}
+        <PixelSnap />
       </span>
     </>
   )

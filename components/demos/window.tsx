@@ -41,8 +41,8 @@ export default function WindowDemo() {
             className="h-64"
           >
             <div className="w-[520px] space-y-2 p-4 font-text type-ui">
-              <p className="m-0">
-                Drag the title bar (Esc cancels, Alt+Arrow keys move it), click the title to roll the window up, or
+              <p className="m-0 max-w-56">
+                Drag the title bar (Esc cancels, Option-arrow keys move it), click the title to roll the window up, or
                 click the other window.
               </p>
               {Array.from({ length: 12 }, (_, index) => (
@@ -55,9 +55,7 @@ export default function WindowDemo() {
           <Window windowId="back" title="Inactive window" closable zoomable draggable className="h-64">
             <div className="flex flex-col gap-4 p-4 font-text type-ui">
               <p className="m-0">Click here: this window comes to the front and gets the stripes.</p>
-              <Button variant="default" className="self-end">
-                OK
-              </Button>
+              <Button className="self-end">OK</Button>
             </div>
           </Window>
         </div>

@@ -12,7 +12,7 @@ import { DocumentIcon, HardDiskIcon } from "@/components/retro/icons"
 export default function BreadcrumbDemo() {
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumb>
+      <Breadcrumb aria-label="Folder path">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="#" icon={<HardDiskIcon size={16} />}>
@@ -34,7 +34,7 @@ export default function BreadcrumbDemo() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <Breadcrumb>
+      <Breadcrumb aria-label="Folder path, collapsed">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="#" icon={<HardDiskIcon size={16} />}>

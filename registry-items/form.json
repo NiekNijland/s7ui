@@ -88,7 +88,7 @@
     "name": "textarea",
     "type": "registry:ui",
     "title": "Textarea",
-    "description": "Multi-line text field with the System 7 frame and a 2px focus frame.",
+    "description": "Multi-line text field with a System 7-style frame and a 2px focus frame.",
     "registryDependencies": [
       "@s7ui/theme"
     ],
@@ -236,8 +236,8 @@
     "description": "Key caps and menu-style shortcuts (⌘K) with pixel-drawn modifier signs.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/bitmap",
-      "@s7ui/modifier-glyphs"
+      "@s7ui/modifier-glyphs",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {

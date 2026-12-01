@@ -1,3 +1,5 @@
+import { bayerMatrix } from "@/lib/dither"
+
 /*
  * Sprites for screensaver modules, drawn like <Bitmap>: one character per
  * pixel. Rasterized once to a small canvas and blitted with drawImage at
@@ -53,16 +55,8 @@ function rasterize(rows: SpriteRows, palette: SpritePalette = SPRITE_PALETTE): S
   return { image: canvas, width, height }
 }
 
-function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, x: number, y: number) {
-  ctx.drawImage(sprite.image, Math.round(x), Math.round(y))
-}
-
 function mirrorRows(rows: SpriteRows): string[] {
   return rows.map((row) => [...row].reverse().join(""))
-}
-
-function flipRows(rows: SpriteRows): string[] {
-  return [...rows].reverse()
 }
 
 /** Quarter turns clockwise. */
@@ -101,7 +95,7 @@ function blankRows(width: number, height: number): string[] {
 }
 
 /** A 4×4 ordered-dither threshold matrix, for stepped fades. */
-const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const BAYER_4 = bayerMatrix(4)
 
 /** A repeating pattern that covers `level`/16 of the pixels in black. */
 function ditherPattern(ctx: CanvasRenderingContext2D, level: number, color = "#000"): CanvasPattern | null {
@@ -116,16 +110,12 @@ function ditherPattern(ctx: CanvasRenderingContext2D, level: number, color = "#0
 }
 
 export {
-  BAYER_4,
   blankRows,
   ditherPattern,
-  drawSprite,
-  flipRows,
   mirrorRows,
   pasteRows,
   rasterize,
   rotateRows,
-  SPRITE_PALETTE,
   type Sprite,
   type SpritePalette,
   type SpriteRows,

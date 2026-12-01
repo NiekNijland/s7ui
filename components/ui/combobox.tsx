@@ -125,6 +125,8 @@ function Combobox({
       </PopoverTrigger>
       <PopoverContent
         id={contentId}
+        // The pop-up is a dialog: name it after its search field.
+        aria-label={searchPlaceholder}
         align="start"
         sideOffset={2}
         className={cn("w-(--radix-popover-trigger-width) min-w-48 gap-0 p-0", contentClassName)}

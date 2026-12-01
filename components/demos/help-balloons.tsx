@@ -54,7 +54,7 @@ export default function HelpBalloonsDemo() {
 
         <Status />
 
-        <div className="flex flex-wrap items-start gap-6 pt-16">
+        <div className="flex flex-wrap items-start gap-6">
           <Balloon content="Empties the Trash. Items in it are removed for good.">
             <Button>Empty Trash</Button>
           </Balloon>

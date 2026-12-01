@@ -209,7 +209,7 @@ function Puzzle({
         role="group"
         aria-label={labels.board}
         onKeyDown={handleKeyDown}
-        className="relative border border-ink bg-gray-light"
+        className="relative border border-ink s7-checker"
         style={{ width: size * TILE + 2, height: size * TILE + 2 }}
       >
         {order.map((tile) => {
@@ -256,7 +256,8 @@ function Puzzle({
           </Button>
         )}
       </div>
-      <p aria-live="polite" className="m-0 min-h-4">
+      {/* The live region stays mounted; it only takes room once the puzzle is solved. */}
+      <p aria-live="polite" className={cn("m-0", !solved && "sr-only")}>
         {solved ? labels.solved(moves) : ""}
       </p>
     </div>

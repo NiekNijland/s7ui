@@ -29,6 +29,14 @@ const BADGE = [
 
 const EFFECTS = ["scanlines", "vignette", "glow", "curvature", "flicker"] as const
 
+const EFFECT_LABELS: Record<(typeof EFFECTS)[number], string> = {
+  scanlines: "Scan Lines",
+  vignette: "Vignette",
+  glow: "Glow",
+  curvature: "Curvature",
+  flicker: "Flicker",
+}
+
 export default function CompactBezelDemo() {
   const [powered, setPowered] = React.useState(true)
   const [effects, setEffects] = React.useState<Record<(typeof EFFECTS)[number], boolean>>({
@@ -47,12 +55,12 @@ export default function CompactBezelDemo() {
           {powered ? "Power off" : "Power on"}
         </Button>
         {EFFECTS.map((name) => (
-          <Label key={name} className="font-text type-ui font-normal">
+          <Label key={name}>
             <Checkbox
               checked={effects[name]}
               onCheckedChange={(checked) => setEffects((current) => ({ ...current, [name]: checked === true }))}
             />
-            {name}
+            {EFFECT_LABELS[name]}
           </Label>
         ))}
       </div>

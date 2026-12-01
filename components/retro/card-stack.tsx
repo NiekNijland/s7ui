@@ -15,7 +15,16 @@ import {
   type CardStackLabels,
   type CardTarget,
 } from "@/hooks/use-card-stack"
+import {
+  CARD_STACK_CSS,
+  EFFECT_ATTRIBUTE,
+  TRANSITION_NAME,
+  playedEffect,
+  type CardEffect,
+} from "@/lib/card-transitions"
+import { isEditableTarget, isInsideOrBehindModal } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 
 /*
  * A stack of cards, in the spirit of the card-and-background stacks of
@@ -47,92 +56,15 @@ import { cn } from "@/lib/utils"
  *   A polite live region announces every change.
  */
 
-type CardEffect = "dissolve" | "wipe-left" | "wipe-right" | "iris-open" | "barn-door" | "none"
-
-/** What actually plays; going backward mirrors wipes and closes irises/doors. */
-type PlayedEffect = Exclude<CardEffect, "none"> | "iris-close" | "barn-door-close"
-
-const TRANSITION_NAME = "s7-card"
-const EFFECT_ATTRIBUTE = "data-s7-card-effect"
-
-// 4×4 ordered-dither (Bayer) thresholds; level n shows every cell below n.
-const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-
-function bayerMask(level: number) {
-  let d = ""
-  BAYER_4.forEach((threshold, cell) => {
-    if (threshold < level) d += `M${cell % 4} ${Math.floor(cell / 4)}h1v1h-1z`
-  })
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'><path d='${d || "M0 0"}'/></svg>`
-  return `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`
-}
-
-function buildCss() {
-  const dissolve = Array.from({ length: 17 }, (_, level) => {
-    const mask = bayerMask(level)
-    return `${(level / 16) * 100}%{-webkit-mask-image:${mask};mask-image:${mask}}`
-  }).join("")
-  const scope = `:root[${EFFECT_ATTRIBUTE}]`
-  const effect = (name: PlayedEffect) => `:root[${EFFECT_ATTRIBUTE}="${name}"]`
-  return [
-    `@keyframes s7-card-dissolve{${dissolve}}`,
-    "@keyframes s7-card-wipe-left{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}",
-    "@keyframes s7-card-wipe-right{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}",
-    "@keyframes s7-card-iris-open{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(72% at 50% 50%)}}",
-    "@keyframes s7-card-iris-close{from{clip-path:circle(72% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}",
-    "@keyframes s7-card-barn-open{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}",
-    "@keyframes s7-card-barn-close{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 50% 0 50%)}}",
-    // The page itself does not cross-fade while a card effect runs.
-    `${scope}::view-transition-old(root),${scope}::view-transition-new(root){animation:none}`,
-    `${scope}::view-transition-group(${TRANSITION_NAME}){animation-duration:var(--s7-card-duration,420ms)}`,
-    `${scope}::view-transition-old(${TRANSITION_NAME}),${scope}::view-transition-new(${TRANSITION_NAME}){animation:none;mix-blend-mode:normal;height:100%}`,
-    `${effect("dissolve")}::view-transition-new(${TRANSITION_NAME}){-webkit-mask-size:8px 8px;mask-size:8px 8px;animation:s7-card-dissolve 480ms steps(1,end) both}`,
-    `${effect("wipe-left")}::view-transition-new(${TRANSITION_NAME}){animation:s7-card-wipe-left 400ms steps(12,end) both}`,
-    `${effect("wipe-right")}::view-transition-new(${TRANSITION_NAME}){animation:s7-card-wipe-right 400ms steps(12,end) both}`,
-    `${effect("iris-open")}::view-transition-new(${TRANSITION_NAME}){animation:s7-card-iris-open 440ms steps(11,end) both}`,
-    `${effect("barn-door")}::view-transition-new(${TRANSITION_NAME}){animation:s7-card-barn-open 400ms steps(10,end) both}`,
-    // Closing effects draw the old card on top and shut it.
-    `${effect("iris-close")}::view-transition-old(${TRANSITION_NAME}),${effect("barn-door-close")}::view-transition-old(${TRANSITION_NAME}){z-index:1}`,
-    `${effect("iris-close")}::view-transition-old(${TRANSITION_NAME}){animation:s7-card-iris-close 440ms steps(11,end) both}`,
-    `${effect("barn-door-close")}::view-transition-old(${TRANSITION_NAME}){animation:s7-card-barn-close 400ms steps(10,end) both}`,
-  ].join("\n")
-}
-
-const CARD_STACK_CSS = buildCss()
-
-function playedEffect(effect: CardEffect, direction: CardNavigateDetail["direction"]): PlayedEffect | null {
-  if (effect === "none") return null
-  if (direction === "forward") return effect
-  switch (effect) {
-    case "wipe-left":
-      return "wipe-right"
-    case "wipe-right":
-      return "wipe-left"
-    case "iris-open":
-      return "iris-close"
-    case "barn-door":
-      return "barn-door-close"
-    default:
-      return effect
-  }
-}
-
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 type ViewTransitionLike = { finished: Promise<void>; ready?: Promise<void>; updateCallbackDone?: Promise<void> }
 type DocumentWithViewTransition = Document & {
   startViewTransition?: (update: () => void) => ViewTransitionLike
 }
 
-const FIELD_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="radiogroup"], [role="listbox"], [role="menu"], [role="menubar"], [role="tablist"], [role="grid"], [role="tree"]'
-
 function cardKeyTarget(event: KeyboardEvent | React.KeyboardEvent): CardTarget | null {
-  if (event.defaultPrevented || event.altKey || event.shiftKey) return null
-  const target = event.target as Element | null
-  if (target?.closest?.(FIELD_SELECTOR)) return null
+  if (event.defaultPrevented || event.altKey || event.shiftKey || event.repeat) return null
+  // Fields and widgets that use arrow keys themselves keep them.
+  if (isEditableTarget(event.target, { widgets: true })) return null
   const command = event.metaKey || event.ctrlKey
   switch (event.key) {
     case "ArrowRight":
@@ -222,7 +154,33 @@ function CardStack({
   const pendingFocus = React.useRef<string | null>(null)
   const transitionSeq = React.useRef(0)
 
-  const labels = React.useMemo(() => ({ ...DEFAULT_LABELS, ...labelsProp }), [labelsProp])
+  // Stable while the individual strings and functions stay the same, so an
+  // inline `labels={{…}}` object doesn't re-render every card.
+  const {
+    cardLabel,
+    counter: counterLabel,
+    announcement: announcementLabel,
+    roleDescription,
+    palette,
+    first,
+    prev,
+    next,
+    last,
+  } = labelsProp ?? {}
+  const labels = React.useMemo<CardStackLabels>(
+    () => ({
+      cardLabel: cardLabel ?? DEFAULT_LABELS.cardLabel,
+      counter: counterLabel ?? DEFAULT_LABELS.counter,
+      announcement: announcementLabel ?? DEFAULT_LABELS.announcement,
+      roleDescription: roleDescription ?? DEFAULT_LABELS.roleDescription,
+      palette: palette ?? DEFAULT_LABELS.palette,
+      first: first ?? DEFAULT_LABELS.first,
+      prev: prev ?? DEFAULT_LABELS.prev,
+      next: next ?? DEFAULT_LABELS.next,
+      last: last ?? DEFAULT_LABELS.last,
+    }),
+    [cardLabel, counterLabel, announcementLabel, roleDescription, palette, first, prev, next, last],
+  )
   const headingId = React.useCallback(
     (cardId: string) => `${stackId}-${cardId.replace(/[^a-zA-Z0-9_-]/g, "_")}`,
     [stackId],
@@ -312,7 +270,8 @@ function CardStack({
     const onKey = (event: KeyboardEvent) => {
       const target = cardKeyTarget(event)
       if (!target) return
-      if ((event.target as Element | null)?.closest?.('[role="dialog"], [role="alertdialog"]')) return
+      // Keys in a dialog, popover or menu above the page stay there.
+      if (isInsideOrBehindModal(event.target)) return
       event.preventDefault()
       navigate(target, { focus: true })
     }
@@ -338,6 +297,10 @@ function CardStack({
         onKeyDown={(event) => {
           onKeyDown?.(event)
           if (keyboard !== "stack") return
+          // React events bubble through portals: ignore keys from popovers,
+          // dialogs and menus opened from a card.
+          if (!event.currentTarget.contains(event.target as Node)) return
+          if ((event.target as Element).closest?.('[role="dialog"], [role="alertdialog"]')) return
           const target = cardKeyTarget(event)
           if (!target) return
           event.preventDefault()
@@ -375,13 +338,13 @@ function CardBackground({ title, counter = true, className, children, ...props }
     <div
       data-slot="card-background"
       className={cn(
-        "col-start-1 row-start-1 flex min-h-[19px] items-center gap-3 border-b border-ink px-2 font-chrome type-chrome select-none",
+        "col-start-1 row-start-1 flex h-[19px] items-center gap-3 border-b border-ink s7-titlebar px-2 font-chrome type-chrome select-none",
         className,
       )}
       {...props}
     >
       {title && <span className="min-w-0 truncate">{title}</span>}
-      <span aria-hidden="true" className="h-[7px] min-w-4 flex-1 s7-stripes" />
+      <span aria-hidden="true" className="h-[11px] min-w-4 flex-1 s7-titlebar-stripes" />
       {children}
       {count !== null && (
         // The cards carry the spoken position; this is the visual one.
@@ -434,7 +397,11 @@ function StackCard({
       <Heading
         id={headingId(id)}
         tabIndex={-1}
-        className={cn("m-0 font-chrome type-chrome-2x outline-hidden", hideTitle && "sr-only", headingClassName)}
+        className={cn(
+          "m-0 font-chrome type-chrome-2x focus-visible:outline-hidden",
+          hideTitle && "sr-only",
+          headingClassName,
+        )}
       >
         {title}
       </Heading>
@@ -506,8 +473,9 @@ function CardNavPalette({ buttons = ["first", "prev", "next", "last"], className
       )}
       {...props}
     >
-      <div aria-hidden="true" className="h-[9px] border-b border-ink p-px">
-        <div className="h-full s7-stripes" />
+      {/* Palette title bar: follows the colour appearance like a window's. */}
+      <div aria-hidden="true" className="h-[9px] border-b border-ink s7-titlebar p-px">
+        <div className="h-full s7-titlebar-stripes" />
       </div>
       <div className="flex">
         {buttons.map((button, position) => (

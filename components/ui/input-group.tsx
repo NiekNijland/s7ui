@@ -121,7 +121,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "flex items-center gap-1.5 font-text type-ui text-gray-dark [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "flex items-center gap-1.5 font-text type-ui text-gray-dark group-has-disabled/input-group:text-gray-mid [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       {...props}

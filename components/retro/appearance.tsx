@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { readStoredValue, subscribeToStoredValues, writeStoredValue } from "@/lib/stored-value"
 import { cn } from "@/lib/utils"
 
 /*
@@ -18,7 +19,12 @@ import { cn } from "@/lib/utils"
  *   const { appearance, setAppearance } = useAppearance()
  *
  * Without React, set the attribute yourself: <html data-s7-appearance="color">.
- * Forced colours always get the 1-bit look.
+ * Forced colours always get the 1-bit look. Add <AppearanceScript /> to the
+ * <head> so a stored "color" choice applies before hydration (no flash).
+ *
+ * target="wrapper" only reaches what renders inside the wrapper: dialogs,
+ * menus, popovers, tooltips and toasts portal to <body> and keep the look
+ * set on <html>. Use target="document" when those should follow it.
  */
 
 type Appearance = "bw" | "color"
@@ -39,35 +45,32 @@ function isAppearance(value: unknown): value is Appearance {
 }
 
 function readStored(key: string | null): Appearance | null {
-  if (!key || typeof window === "undefined") return null
-  try {
-    const value = window.localStorage.getItem(key)
-    return isAppearance(value) ? value : null
-  } catch {
-    return null
-  }
+  if (!key) return null
+  const value = readStoredValue(key)
+  return isAppearance(value) ? value : null
 }
 
-function writeStored(key: string | null, value: Appearance) {
-  if (!key || typeof window === "undefined") return
-  try {
-    window.localStorage.setItem(key, value)
-  } catch {
-    // Private mode or blocked storage: the choice lasts for this page only.
-  }
+/**
+ * A tiny inline script that applies the stored appearance to <html> before
+ * React hydrates, so a saved "color" choice doesn't flash 1-bit first.
+ * Put it in <head> (or first in <body>) with <AppearanceScript />, or inline
+ * the string yourself. Add suppressHydrationWarning to your <html>.
+ */
+function appearanceScript(storageKey: string = DEFAULT_STORAGE_KEY) {
+  return `(function(){try{var v=localStorage.getItem(${JSON.stringify(storageKey)});if(v==="color"||v==="bw")document.documentElement.setAttribute("data-s7-appearance",v)}catch(e){}})()`
 }
 
-// Providers in this page re-read storage when one of them writes it; the
-// `storage` event covers other tabs.
-const storeListeners = new Set<() => void>()
+/** The pre-hydration script for the default key, "s7ui:appearance". */
+const APPEARANCE_SCRIPT = appearanceScript()
 
-function subscribeToStore(callback: () => void) {
-  storeListeners.add(callback)
-  window.addEventListener("storage", callback)
-  return () => {
-    storeListeners.delete(callback)
-    window.removeEventListener("storage", callback)
-  }
+type AppearanceScriptProps = Omit<React.ComponentProps<"script">, "children" | "dangerouslySetInnerHTML"> & {
+  /** The provider's storageKey, if you changed it. */
+  storageKey?: string
+}
+
+/** Renders the pre-hydration script (pass `nonce` under a strict CSP). */
+function AppearanceScript({ storageKey = DEFAULT_STORAGE_KEY, ...props }: AppearanceScriptProps) {
+  return <script {...props} dangerouslySetInnerHTML={{ __html: appearanceScript(storageKey) }} />
 }
 
 type AppearanceProviderProps = {
@@ -97,7 +100,7 @@ function AppearanceProvider({
   // The server (and hydration) render sees no stored value, so both agree;
   // the stored choice is picked up right after.
   const stored = React.useSyncExternalStore(
-    subscribeToStore,
+    subscribeToStoredValues,
     () => readStored(storageKey),
     () => null,
   )
@@ -109,18 +112,20 @@ function AppearanceProvider({
     if (target !== "document") return
     const root = document.documentElement
     const previous = root.getAttribute("data-s7-appearance")
-    root.setAttribute("data-s7-appearance", appearance)
+    // Read storage here too: the hydration render can't see it yet, and
+    // writing the default first would undo <AppearanceScript /> for a frame.
+    const effective = appearanceProp ?? readStored(storageKey) ?? appearance
+    root.setAttribute("data-s7-appearance", effective)
     return () => {
       if (previous === null) root.removeAttribute("data-s7-appearance")
       else root.setAttribute("data-s7-appearance", previous)
     }
-  }, [appearance, target])
+  }, [appearance, appearanceProp, storageKey, target])
 
   const setAppearance = React.useCallback(
     (next: Appearance) => {
       setLocal(next)
-      writeStored(storageKey, next)
-      storeListeners.forEach((listener) => listener())
+      if (storageKey) writeStoredValue(storageKey, next)
       onAppearanceChange?.(next)
     },
     [onAppearanceChange, storageKey],
@@ -207,10 +212,14 @@ function AppearanceToggle({ labels, className, ...props }: AppearanceToggleProps
 }
 
 export {
+  APPEARANCE_SCRIPT,
   AppearanceProvider,
+  AppearanceScript,
+  appearanceScript,
   AppearanceToggle,
   useAppearance,
   type Appearance,
   type AppearanceProviderProps,
+  type AppearanceScriptProps,
   type AppearanceToggleProps,
 }

@@ -10,6 +10,7 @@ import {
   type FileLabelNames,
 } from "@/components/retro/file-label"
 import { matchTypeahead, typeaheadInput, type FileViewLinkComponent, type FileViewLinkProps } from "@/lib/file-view"
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -220,11 +221,8 @@ function IconView({
           <>
             <span
               aria-hidden="true"
-              className={cn(
-                "grid size-8 place-items-center text-ink",
-                label && fileLabelClass(label),
-                "group-data-[selected=true]/item:brightness-50",
-              )}
+              data-s7-selected-icon=""
+              className={cn("grid size-8 place-items-center text-ink", label && fileLabelClass(label))}
             >
               {item.icon}
             </span>
@@ -235,11 +233,12 @@ function IconView({
                 // Tooltip for truncated names; the full name is the accessible name anyway.
                 title={item.name}
                 className={cn(
-                  "min-w-0 truncate px-1 text-center font-chrome type-chrome whitespace-nowrap",
+                  "min-w-0 truncate px-1 text-center font-text type-ui whitespace-nowrap",
                   "group-data-[selected=true]/item:bg-highlight group-data-[selected=true]/item:text-highlight-foreground",
                 )}
               >
                 {item.name}
+                <PixelSnap />
               </span>
               {label && <span className="sr-only">, {fileLabelName(label, labelNames)}</span>}
             </span>

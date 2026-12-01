@@ -3,6 +3,8 @@
 import * as React from "react"
 
 import { ScrollArrowGlyph } from "@/components/ui/pixel-glyphs"
+import { usePressRepeat } from "@/hooks/use-press-repeat"
+import { isEditableTarget } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
 
 /*
@@ -14,9 +16,12 @@ import { cn } from "@/lib/utils"
  * - A WAI-ARIA carousel: the book has aria-roledescription="carousel",
  *   the page is a "slide" group named "3 of 12", and the page area is a
  *   polite live region (there is no auto-rotation).
- * - ←/→ anywhere in the book turn the page (except in text fields). The
- *   scroll box is a slider: ←/→/↑/↓, Page Up/Down, Home/End. Click the
- *   track to jump there or drag the box; the arrows step one page.
+ * - ←/→ anywhere in the book turn the page (except in text fields and
+ *   widgets that use arrow keys themselves, and never from content in a
+ *   portal such as a popover). The scroll box is a slider: ←/→/↑/↓, Page
+ *   Up/Down, Home/End. Click the track to jump there or drag the box; the
+ *   arrows step one page and repeat while held.
+ * - The scroll bar follows the colour appearance (--s7-scroll-* tokens).
  * - Pages are data: `items` with a `content` node, or `renderItem` to draw
  *   them yourself. Only the current page is rendered.
  */
@@ -42,6 +47,10 @@ type ClipboardBookLabels = {
   scroller: string
   /** Shown when there are no items. */
   empty: string
+  /** aria-roledescription of the book. */
+  roleDescription: string
+  /** aria-roledescription of a page. */
+  pageRoleDescription: string
 }
 
 const DEFAULT_LABELS: ClipboardBookLabels = {
@@ -51,6 +60,8 @@ const DEFAULT_LABELS: ClipboardBookLabels = {
   next: "Next page",
   scroller: "Page",
   empty: "The clipboard book is empty.",
+  roleDescription: "carousel",
+  pageRoleDescription: "slide",
 }
 
 type ClipboardBookProps = Omit<React.ComponentProps<"section">, "children"> & {
@@ -77,11 +88,8 @@ const SLIDER_KEYS: Record<string, (page: number, last: number) => number> = {
   End: (_, last) => last,
 }
 
-function isEditable(element: EventTarget | null) {
-  return (
-    element instanceof HTMLElement && (element.isContentEditable || element.closest("input, textarea, select") !== null)
-  )
-}
+/* The arrows follow the theme's --s7-scroll-* tokens, as ScrollArea's do. */
+const ARROW_PALETTE = { o: "var(--s7-scroll-arrow-fill, var(--s7-white, #fff))" }
 
 function ScrollButton({
   direction,
@@ -92,29 +100,50 @@ function ScrollButton({
   direction: "left" | "right"
   label: string
   disabled: boolean
-  onStep: () => void
+  /** Steps one page; returns false at the end, which stops the repeat. */
+  onStep: () => boolean
 }) {
+  const [pressed, setPressed] = React.useState(false)
+  const repeat = usePressRepeat()
+  const release = (event: React.PointerEvent<HTMLButtonElement>) => {
+    repeat.stop()
+    setPressed(false)
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId)
+    }
+  }
+  const down = pressed && !disabled
   return (
     <button
       type="button"
       aria-label={label}
       aria-disabled={disabled || undefined}
       tabIndex={-1}
-      onClick={() => {
-        if (!disabled) onStep()
+      onPointerDown={(event) => {
+        if (event.button !== 0 || disabled) return
+        event.preventDefault()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        setPressed(true)
+        repeat.start(onStep)
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={() => {
+        repeat.stop()
+        setPressed(false)
+      }}
+      onClick={(event) => {
+        // Pointer presses step in onPointerDown; this is assistive-technology activation.
+        if (event.detail === 0 && !disabled) onStep()
       }}
       className={cn(
-        "group/arrow relative grid size-4 shrink-0 cursor-default place-items-center border-0 bg-paper p-0 text-ink",
+        "relative grid size-4 shrink-0 cursor-default place-items-center border-0 bg-(--s7-scroll-face) p-0 text-ink",
         "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
-        "aria-disabled:text-gray-mid",
+        down ? "[box-shadow:var(--s7-scroll-bevel-pressed)]" : "[box-shadow:var(--s7-scroll-bevel)]",
+        "group-data-[active=false]/window:invisible aria-disabled:text-gray-mid",
       )}
     >
-      <ScrollArrowGlyph direction={direction} className="group-active/arrow:group-not-aria-disabled/arrow:hidden" />
-      <ScrollArrowGlyph
-        direction={direction}
-        pressed
-        className="hidden group-active/arrow:group-not-aria-disabled/arrow:block"
-      />
+      <ScrollArrowGlyph direction={direction} pressed={down} palette={ARROW_PALETTE} />
     </button>
   )
 }
@@ -143,10 +172,16 @@ function ClipboardBook({
 
   const goTo = (next: number) => {
     const clamped = Math.min(Math.max(0, next), last)
-    if (clamped === page) return
+    if (clamped === page) return false
     setLocalPage(clamped)
     onPageChange?.(clamped)
+    return true
   }
+  // Held arrows repeat from the page shown by the latest render.
+  const stepRef = React.useRef((delta: number) => goTo(page + delta))
+  React.useEffect(() => {
+    stepRef.current = (delta: number) => goTo(page + delta)
+  })
 
   const pageAt = (clientX: number) => {
     const track = trackRef.current
@@ -161,13 +196,18 @@ function ClipboardBook({
 
   return (
     <section
-      aria-roledescription="carousel"
+      // A carousel may be a group or a region; a group, because the window around it is the landmark.
+      role="group"
+      aria-roledescription={labels.roleDescription}
       aria-label={labels.book}
       data-slot="clipboard-book"
       onKeyDown={(event) => {
         onKeyDown?.(event)
-        if (event.defaultPrevented || isEditable(event.target) || event.altKey || event.metaKey || event.ctrlKey) return
+        if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
+        // Keys from portalled content (a popover opened from a page) bubble here too.
+        if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
         const onSlider = event.target === thumbRef.current
+        if (!onSlider && isEditableTarget(event.target, { widgets: true })) return
         const step = onSlider
           ? SLIDER_KEYS[event.key]
           : event.key === "ArrowLeft" || event.key === "ArrowRight"
@@ -190,7 +230,7 @@ function ClipboardBook({
           <div
             key={item.id ?? page}
             role="group"
-            aria-roledescription="slide"
+            aria-roledescription={labels.pageRoleDescription}
             aria-label={position}
             className="flex max-w-full items-center justify-center"
           >
@@ -218,8 +258,16 @@ function ClipboardBook({
         )}
       </div>
 
-      <div data-slot="clipboard-book-scrollbar" className="flex h-[17px] border-t border-ink">
-        <ScrollButton direction="left" label={labels.previous} disabled={page === 0} onStep={() => goTo(page - 1)} />
+      <div
+        data-slot="clipboard-book-scrollbar"
+        className="flex h-[17px] border-t border-ink bg-(--s7-scroll-face) group-data-[active=false]/window:bg-paper"
+      >
+        <ScrollButton
+          direction="left"
+          label={labels.previous}
+          disabled={page === 0}
+          onStep={() => stepRef.current(-1)}
+        />
         <div
           ref={trackRef}
           onPointerDown={(event) => {
@@ -241,7 +289,9 @@ function ClipboardBook({
           }}
           className={cn(
             "relative min-w-0 flex-1 touch-none border-x border-ink",
-            total > 1 ? "s7-checker" : "bg-paper",
+            total > 1
+              ? "s7-scroll-track group-data-[active=false]/window:bg-paper group-data-[active=false]/window:bg-none"
+              : "bg-paper",
           )}
         >
           {total > 1 && (
@@ -257,7 +307,8 @@ function ClipboardBook({
               aria-orientation="horizontal"
               data-slot="clipboard-book-thumb"
               className={cn(
-                "absolute top-0 size-4 border-x border-ink bg-paper",
+                "absolute top-0 size-4 border-x border-ink bg-(--s7-scroll-thumb) [box-shadow:var(--s7-scroll-thumb-bevel)]",
+                "group-data-[active=false]/window:invisible",
                 "focus-visible:outline-hidden focus-visible:after:absolute focus-visible:after:inset-[2px] focus-visible:after:border focus-visible:after:border-dotted focus-visible:after:border-ink focus-visible:after:content-['']",
               )}
               // Overlaps the track's side lines at either end.
@@ -265,7 +316,7 @@ function ClipboardBook({
             />
           )}
         </div>
-        <ScrollButton direction="right" label={labels.next} disabled={page >= last} onStep={() => goTo(page + 1)} />
+        <ScrollButton direction="right" label={labels.next} disabled={page >= last} onStep={() => stepRef.current(1)} />
       </div>
     </section>
   )

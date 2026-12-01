@@ -3,7 +3,7 @@
 import { HoverCard as HoverCardPrimitive } from "radix-ui"
 import * as React from "react"
 
-import { BalloonTail } from "@/components/ui/tooltip"
+import { BALLOON_TAIL, BalloonTail, tailShadowBySide } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 /*
@@ -17,8 +17,6 @@ import { cn } from "@/lib/utils"
  * nothing in it that is only reachable from here.
  */
 
-const TAIL_SIZE = 8
-
 function HoverCard(props: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
   return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />
 }
@@ -30,7 +28,7 @@ function HoverCardTrigger(props: React.ComponentProps<typeof HoverCardPrimitive.
 function HoverCardContent({
   className,
   align = "center",
-  sideOffset = TAIL_SIZE,
+  sideOffset = BALLOON_TAIL.height,
   arrowPadding = 12,
   children,
   ...props
@@ -43,14 +41,15 @@ function HoverCardContent({
         sideOffset={sideOffset}
         arrowPadding={arrowPadding}
         className={cn(
-          "relative z-50 w-64 rounded-[10px] border border-ink bg-paper px-3 py-2.5 font-text type-ui text-ink shadow-s7 outline-hidden",
+          "relative z-50 w-64 rounded-[10px] border border-ink bg-paper px-3 py-2.5 font-text type-ui text-ink shadow-s7 focus-visible:outline-hidden",
           "origin-(--radix-hover-card-content-transform-origin)",
+          tailShadowBySide,
           className,
         )}
         {...props}
       >
         {children}
-        <HoverCardPrimitive.Arrow asChild width={TAIL_SIZE} height={TAIL_SIZE}>
+        <HoverCardPrimitive.Arrow asChild width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
           <BalloonTail />
         </HoverCardPrimitive.Arrow>
       </HoverCardPrimitive.Content>

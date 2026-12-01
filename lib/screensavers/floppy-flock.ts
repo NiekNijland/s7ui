@@ -172,4 +172,4 @@ const createFloppyFlock: ScreensaverFactory<FloppyFlockOptions> = (options = {})
 }
 
 export default createFloppyFlock
-export { FRAMES as FLOPPY_FRAMES, type FloppyFlockOptions }
+export { type FloppyFlockOptions }

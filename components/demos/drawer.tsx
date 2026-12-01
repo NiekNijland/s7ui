@@ -21,7 +21,7 @@ export default function DrawerDemo() {
   return (
     <Drawer>
       <DrawerTrigger asChild>
-        <Button variant="default">Sound…</Button>
+        <Button>Sound…</Button>
       </DrawerTrigger>
       <DrawerContent>
         <div className="mx-auto flex w-full max-w-sm flex-col">

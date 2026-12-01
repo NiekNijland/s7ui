@@ -312,7 +312,8 @@ function NumberStepper({
   const clamp = (next: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next))
 
   const set = (next: number) => {
-    const clamped = roundToStep(clamp(next), step)
+    // Round first, then clamp, so an off-grid min/max is never exceeded.
+    const clamped = clamp(roundToStep(next, step))
     setDraft(null)
     if (clamped === value) return
     if (valueProp === undefined) setInnerValue(clamped)

@@ -303,10 +303,44 @@ function Calculator({
     }
   }
 
+  /** Enters a pasted number; false when the text is not a number. */
+  const enterNumber = (text: string) => {
+    const trimmed = text.trim().replace(",", ".")
+    const value = Number(trimmed)
+    if (trimmed === "" || !Number.isFinite(value)) return false
+    const current = stateRef.current
+    setState({ ...(current.error ? INITIAL : current), entry: formatNumber(value, maxDigits), fresh: false })
+    return true
+  }
+
+  const copyText = () => (stateRef.current.error ? "" : stateRef.current.entry)
+
+  /*
+   * ⌘C / Ctrl+C and ⌘V / Ctrl+V. The calculator has no text selection, so
+   * browsers may send the native copy/paste events to <body> instead of
+   * here; the async Clipboard API does it directly when it is available,
+   * and the onCopy/onPaste handlers below cover the rest.
+   */
+  const handleClipboardKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.shiftKey) return
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard
+    const key = event.key.toLowerCase()
+    if (key === "c" && clipboard?.writeText && !window.getSelection()?.toString()) {
+      event.preventDefault()
+      void clipboard.writeText(copyText()).catch(() => {})
+    } else if (key === "v" && clipboard?.readText) {
+      event.preventDefault()
+      void clipboard
+        .readText()
+        .then(enterNumber)
+        .catch(() => {})
+    }
+  }
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
     if (event.defaultPrevented || event.altKey) return
-    if (event.metaKey || event.ctrlKey) return
+    if (event.metaKey || event.ctrlKey) return handleClipboardKey(event)
     const target = event.target as HTMLElement
     // Enter or Space on a focused key presses that key (native button behaviour).
     if ((event.key === "Enter" || event.key === " ") && target.closest("[data-slot=calculator-key]")) return
@@ -337,14 +371,10 @@ function Calculator({
         // Nothing selected: copy the display.
         if (window.getSelection()?.toString()) return
         event.preventDefault()
-        event.clipboardData.setData("text/plain", state.error ? "" : state.entry)
+        event.clipboardData.setData("text/plain", copyText())
       }}
       onPaste={(event) => {
-        const value = Number(event.clipboardData.getData("text/plain").trim().replace(",", "."))
-        if (!Number.isFinite(value)) return
-        event.preventDefault()
-        const current = stateRef.current
-        setState({ ...(current.error ? INITIAL : current), entry: formatNumber(value, maxDigits), fresh: false })
+        if (enterNumber(event.clipboardData.getData("text/plain"))) event.preventDefault()
       }}
       className={cn("inline-flex flex-col gap-2 bg-paper p-2 text-ink select-none", className)}
       {...props}

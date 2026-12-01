@@ -19,7 +19,7 @@ const GUIDES = [
 
 export default function NavigationMenuDemo() {
   return (
-    <div className="min-h-64">
+    <div className="min-h-48">
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>

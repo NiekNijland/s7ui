@@ -18,7 +18,7 @@ export default function TooltipDemo() {
       ))}
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="default">Long</Button>
+          <Button>Long</Button>
         </TooltipTrigger>
         <TooltipContent>
           Tooltips wrap at 16rem. Move the pointer onto the balloon to read it; Esc closes it.

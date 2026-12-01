@@ -28,7 +28,7 @@ export default function ContextMenuDemo() {
     <ContextMenu>
       <ContextMenuTrigger
         tabIndex={0}
-        className="grid h-48 w-full max-w-md place-items-center border border-dashed border-ink s7-desktop p-4 select-none"
+        className="grid h-48 w-full max-w-md place-items-center border border-ink s7-desktop p-4 select-none"
       >
         <span className="bg-paper px-2 py-1 font-text type-ui">
           Right-click, long-press or Shift+F10 here · label: {label}

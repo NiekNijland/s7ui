@@ -30,7 +30,8 @@ const badgeVariants = cva(
         default: "border-ink bg-ink text-paper [a&]:active:bg-paper [a&]:active:text-ink",
         secondary: "border-ink bg-paper text-ink shadow-s7 [a&]:active:bg-ink [a&]:active:text-paper",
         outline: "border-ink bg-transparent text-ink [a&]:active:bg-ink [a&]:active:text-paper",
-        destructive: "border-sys-red bg-sys-red text-paper [a&]:active:bg-paper [a&]:active:text-sys-red",
+        destructive:
+          "border-(--s7-destructive) bg-(--s7-destructive) text-paper [a&]:active:bg-paper [a&]:active:text-(--s7-destructive)",
         ghost: "border-transparent bg-transparent text-ink [a&]:active:bg-ink [a&]:active:text-paper",
         link: "border-transparent bg-transparent font-text type-ui text-ink underline underline-offset-2",
       },

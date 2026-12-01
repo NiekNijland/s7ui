@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
 
+import { TitleBar } from "@/components/ui/title-bar-box"
 import { cn } from "@/lib/utils"
 
 /*
@@ -18,8 +19,9 @@ import { cn } from "@/lib/utils"
  * vaul (on Radix Dialog) traps focus and closes on Esc.
  */
 
+/* vaul leaves focus on the trigger unless autoFocus is set; a modal drawer must take it (and trap it). */
 function Drawer(props: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />
+  return <DrawerPrimitive.Root data-slot="drawer" autoFocus {...props} />
 }
 
 function DrawerTrigger(props: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
@@ -39,7 +41,7 @@ function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof Draw
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-transparent [background-image:var(--s7-pattern-light)] [background-size:8px_8px] [image-rendering:pixelated]",
+        "fixed inset-x-0 top-(--s7-sheet-top,0px) bottom-0 z-50 bg-transparent [background-image:var(--s7-pattern-light)] [background-size:8px_8px] [image-rendering:pixelated]",
         // A dither cannot fade; it appears and goes at once.
         "[animation-name:none]!",
         "forced-colors:[background-image:none]",
@@ -57,7 +59,7 @@ function DrawerContent({ className, children, ...props }: React.ComponentProps<t
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col bg-paper text-ink outline-hidden",
+          "group/drawer-content fixed z-50 flex h-auto flex-col bg-paper text-ink focus-visible:outline-hidden",
           // vaul's slide, in five hard steps; none under reduced motion.
           "[animation-duration:240ms]! [animation-timing-function:steps(5,end)]! motion-reduce:[animation-name:none]!",
           "data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80dvh] data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=bottom]:border-ink",
@@ -68,19 +70,19 @@ function DrawerContent({ className, children, ...props }: React.ComponentProps<t
         )}
         {...props}
       >
-        <div
+        <TitleBar
           data-slot="drawer-titlebar"
           aria-hidden="true"
-          className="relative flex h-[19px] shrink-0 items-center justify-center border-b border-ink group-data-[vaul-drawer-direction=top]/drawer-content:order-last group-data-[vaul-drawer-direction=top]/drawer-content:border-t group-data-[vaul-drawer-direction=top]/drawer-content:border-b-0"
+          className="group-data-[vaul-drawer-direction=top]/drawer-content:order-last group-data-[vaul-drawer-direction=top]/drawer-content:border-t group-data-[vaul-drawer-direction=top]/drawer-content:border-b-0"
         >
-          <div className="absolute inset-x-[2px] top-[3px] h-[11px] s7-stripes" />
+          {/* 7px grip, 5px from the top of the 18px bar: whole pixels, not centred at 5.5. */}
           <div
             data-slot="drawer-grip"
-            className="relative hidden bg-paper px-2 group-data-[vaul-drawer-direction=bottom]/drawer-content:block group-data-[vaul-drawer-direction=top]/drawer-content:block"
+            className="relative mt-[5px] hidden self-start bg-(--s7-titlebar-face) px-2 group-data-[vaul-drawer-direction=bottom]/drawer-content:block group-data-[vaul-drawer-direction=top]/drawer-content:block"
           >
-            <div className="h-[7px] w-12 border border-ink s7-checker" />
+            <div className="h-[7px] w-12 border border-ink s7-checker bg-paper" />
           </div>
-        </div>
+        </TitleBar>
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>

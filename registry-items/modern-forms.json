@@ -30,7 +30,8 @@
       "class-variance-authority"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -53,7 +54,8 @@
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/toggle"
+      "@s7ui/toggle",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -122,7 +124,8 @@
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/bitmap"
+      "@s7ui/bitmap",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -132,7 +135,8 @@
     ],
     "categories": [
       "form"
-    ]
+    ],
+    "docs": "The caret blink ships inside the item (a hoisted <style>), so tw-animate-css is not needed."
   },
   {
     "name": "field",
@@ -162,7 +166,7 @@
     "name": "form",
     "type": "registry:ui",
     "title": "Form",
-    "description": "react-hook-form helpers (Form, FormField, FormItem, FormControl, FormMessage\u2026) wired for s7ui fields and error text.",
+    "description": "react-hook-form helpers (Form, FormField, FormItem, FormControl, FormMessage…) wired for s7ui fields and error text.",
     "dependencies": [
       "radix-ui",
       "react-hook-form",
@@ -229,7 +233,8 @@
     ],
     "categories": [
       "form"
-    ]
+    ],
+    "docs": "Diverges from shadcn on purpose: shadcn v4's combobox is a set of parts (ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxChips…); s7ui's Combobox is one options-driven component (options, value, onValueChange, placeholder…) built on Popover and Command, closer to shadcn's older Popover + Command combobox example. Code written against shadcn's parts needs adapting."
   },
   {
     "name": "calendar",
@@ -242,7 +247,8 @@
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/button",
-      "@s7ui/pixel-glyphs"
+      "@s7ui/pixel-glyphs",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -252,13 +258,14 @@
     ],
     "categories": [
       "form"
-    ]
+    ],
+    "docs": "With Next.js cacheComponents, pass `today` or wrap the Calendar in <Suspense>."
   },
   {
     "name": "date-picker",
     "type": "registry:ui",
     "title": "Date picker",
-    "description": "Date field that reads like a Get Info date and opens the desk calendar below it.",
+    "description": "Date field that reads like a date in an info window and opens the desk calendar below it.",
     "dependencies": [
       "react-day-picker"
     ],
@@ -276,6 +283,7 @@
     ],
     "categories": [
       "form"
-    ]
+    ],
+    "docs": "With Next.js cacheComponents, pass `today` (calendarProps={{ today }}) or wrap the DatePicker in <Suspense>. Pass timeZone to format the value the same on the server and the client."
   }
 ]

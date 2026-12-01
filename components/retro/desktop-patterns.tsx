@@ -10,6 +10,8 @@ import {
 } from "@/components/retro/desktop"
 import { Button } from "@/components/ui/button"
 import { Bitmap } from "@/components/ui/bitmap"
+import { PixelSnap } from "@/components/ui/pixel-snap"
+import { readStoredValue, subscribeToStoredValues, writeStoredValue } from "@/lib/stored-value"
 import { cn } from "@/lib/utils"
 
 /*
@@ -24,24 +26,9 @@ import { cn } from "@/lib/utils"
  */
 
 const DEFAULT_STORAGE_KEY = "s7ui:desktop-pattern"
-const CHANGE_EVENT = "s7ui:desktop-pattern-change"
-
-function subscribeStorage(onChange: () => void) {
-  window.addEventListener("storage", onChange)
-  window.addEventListener(CHANGE_EVENT, onChange)
-  return () => {
-    window.removeEventListener("storage", onChange)
-    window.removeEventListener(CHANGE_EVENT, onChange)
-  }
-}
-
 function readStored(key: string): DesktopPattern | null {
-  try {
-    const value = window.localStorage.getItem(key)
-    return isDesktopPattern(value) ? value : null
-  } catch {
-    return null
-  }
+  const value = readStoredValue(key)
+  return isDesktopPattern(value) ? value : null
 }
 
 /**
@@ -50,21 +37,12 @@ function readStored(key: string): DesktopPattern | null {
  */
 function useStoredDesktopPattern(key: string = DEFAULT_STORAGE_KEY) {
   const stored = React.useSyncExternalStore(
-    subscribeStorage,
+    subscribeToStoredValues,
     () => readStored(key),
     () => null,
   )
-  const save = React.useCallback(
-    (pattern: DesktopPattern) => {
-      try {
-        window.localStorage.setItem(key, pattern)
-      } catch {
-        // Storage unavailable: the choice lasts until reload via onChange.
-      }
-      window.dispatchEvent(new Event(CHANGE_EVENT))
-    },
-    [key],
-  )
+  // Blocked storage keeps the choice in memory for this page.
+  const save = React.useCallback((pattern: DesktopPattern) => writeStoredValue(key, pattern), [key])
   return [stored, save] as const
 }
 
@@ -165,7 +143,7 @@ function DesktopPatterns({
               tabIndex={-1}
               aria-hidden="true"
               onClick={() => step(-1)}
-              className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
+              className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
             >
               <Bitmap rows={ARROW_LEFT} />
             </button>
@@ -179,7 +157,7 @@ function DesktopPatterns({
               tabIndex={-1}
               aria-hidden="true"
               onClick={() => step(1)}
-              className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
+              className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
             >
               <Bitmap rows={ARROW_RIGHT} />
             </button>
@@ -191,7 +169,7 @@ function DesktopPatterns({
             className="relative rounded-none px-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-solid"
           >
             {patterns.map((pattern) => (
-              <label key={pattern} className={cn("block text-center", pattern !== current && "sr-only")}>
+              <label key={pattern} className={cn("block px-px text-center", pattern !== current && "sr-only")}>
                 <input
                   type="radio"
                   name={name}
@@ -205,6 +183,7 @@ function DesktopPatterns({
                   {" "}
                   {index + 1}/{patterns.length}
                 </span>
+                {pattern === current && <PixelSnap />}
               </label>
             ))}
           </div>

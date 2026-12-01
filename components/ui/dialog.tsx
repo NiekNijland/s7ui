@@ -3,8 +3,10 @@
 import { Dialog as DialogPrimitive } from "radix-ui"
 import * as React from "react"
 
-import { TitleBarBox } from "@/components/ui/title-bar-box"
 import { Button } from "@/components/ui/button"
+import { PixelSnap } from "@/components/ui/pixel-snap"
+import { TitleBar, TitleBarBox, titleBarTitleBwClass } from "@/components/ui/title-bar-box"
+import { isEditableTarget, rememberOpener, returnToOpener } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
 
 /*
@@ -83,13 +85,6 @@ function clampDelta(bounds: DOMRect, menubar: number, dx: number, dy: number): O
   }
 }
 
-function isTextEntry(element: EventTarget | null) {
-  return (
-    element instanceof HTMLElement &&
-    (element.isContentEditable || element.closest("input, textarea, select, [contenteditable='true']") !== null)
-  )
-}
-
 /**
  * Moving a movable dialog: drag the title bar; Esc while dragging puts it
  * back. Keyboard alternative: Alt+Arrow keys move it 8px at a time (except
@@ -138,7 +133,7 @@ function useMovable() {
   }
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (!event.altKey || event.ctrlKey || event.metaKey || isTextEntry(event.target)) return
+    if (!event.altKey || event.ctrlKey || event.metaKey || isEditableTarget(event.target)) return
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
     if (!step) return
     event.preventDefault()
@@ -182,9 +177,12 @@ function DialogContent({
   style,
   onEscapeKeyDown,
   onKeyDown,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: DialogContentProps) {
   const { offset, cancelDrag, onKeyDown: onMoveKeyDown, titleBarHandlers } = useMovable()
+  const opener = React.useRef<HTMLElement | null>(null)
   const movable = variant === "movable"
 
   return (
@@ -194,7 +192,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-variant={variant}
         className={cn(
-          "fixed top-1/3 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/3 flex-col text-ink outline-hidden",
+          "fixed top-[round(down,33.333dvh,1px)] left-[round(down,50%,1px)] z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md translate-x-[round(down,-50%,1px)] translate-y-[round(down,-33.333%,1px)] flex-col text-ink focus-visible:outline-hidden",
           movable ? "s7-frame" : "s7-modal-frame",
           className,
         )}
@@ -210,22 +208,27 @@ function DialogContent({
           onKeyDown?.(event)
           if (movable && !event.defaultPrevented) onMoveKeyDown(event)
         }}
+        onOpenAutoFocus={(event) => {
+          rememberOpener(opener)
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnToOpener(opener, event)
+        }}
         {...props}
       >
         {movable && (
-          <div
-            data-slot="dialog-titlebar"
-            {...titleBarHandlers}
-            className="relative flex h-[19px] shrink-0 touch-none items-center justify-center border-b border-ink select-none"
-          >
-            <div aria-hidden="true" className="absolute inset-x-[2px] top-[3px] h-[11px] s7-stripes" />
+          // Movable modal dialogs keep the 1-bit title bar in both appearances.
+          <TitleBar data-slot="dialog-titlebar" appearance="bw" {...titleBarHandlers} className="touch-none">
             {showCloseButton && <CloseBox label={closeLabel} />}
             {title != null && (
-              <DialogPrimitive.Title className="relative m-0 max-w-[calc(100%-64px)] truncate bg-paper px-2 font-chrome type-chrome leading-[18px]">
+              <DialogPrimitive.Title className={cn(titleBarTitleBwClass, "px-2")}>
                 {title}
+                <PixelSnap />
               </DialogPrimitive.Title>
             )}
-          </div>
+          </TitleBar>
         )}
         <div
           data-slot="dialog-body"

@@ -20,14 +20,14 @@ export default function PopoverDemo() {
   const [tool, setTool] = React.useState("Pencil")
 
   return (
-    <div className="flex flex-wrap items-start gap-4 pb-40">
+    <div className="flex flex-wrap items-start gap-4 pb-28">
       <Popover>
         <PopoverTrigger asChild>
           <Button>Dimensions…</Button>
         </PopoverTrigger>
-        <PopoverContent align="start">
+        <PopoverContent align="start" aria-labelledby="popover-dimensions-title">
           <PopoverHeader>
-            <PopoverTitle>Dimensions</PopoverTitle>
+            <PopoverTitle id="popover-dimensions-title">Dimensions</PopoverTitle>
             <PopoverDescription>Set the size of the picture.</PopoverDescription>
           </PopoverHeader>
           <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
@@ -43,7 +43,7 @@ export default function PopoverDemo() {
         <PopoverTrigger asChild>
           <Button>Tools: {tool}</Button>
         </PopoverTrigger>
-        <PopoverContent titleBar closeLabel="Close Tools" align="start" className="w-auto">
+        <PopoverContent titleBar closeLabel="Close Tools" aria-label="Tools" align="start" className="w-auto">
           <div role="group" aria-label="Tools" className="grid grid-cols-2 gap-px border border-ink bg-ink">
             {TOOLS.map((name) => (
               <button

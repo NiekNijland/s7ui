@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { ModifierGlyph, parseShortcut, speakShortcut } from "@/components/ui/modifier-glyphs"
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils"
  * names or `label` to replace the whole phrase.
  */
 
-function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
+function Kbd({ className, children, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       data-slot="kbd"
@@ -24,7 +25,10 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <PixelSnap />
+    </kbd>
   )
 }
 

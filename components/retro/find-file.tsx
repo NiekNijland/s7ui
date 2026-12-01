@@ -362,6 +362,7 @@ function FindFileDialog({
   ...props
 }: FindFileDialogProps) {
   const [openState, setOpenState] = React.useState(defaultOpen ?? false)
+  const titleId = React.useId()
   const isOpen = open ?? openState
   const setOpen = (next: boolean) => {
     setOpenState(next)
@@ -371,9 +372,12 @@ function FindFileDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent aria-describedby={undefined} className={cn("max-w-[480px]", className)}>
-        <DialogTitle className="sr-only">{title}</DialogTitle>
+        <DialogTitle id={titleId} className="sr-only">
+          {title}
+        </DialogTitle>
         <FindFile
           {...props}
+          titleId={titleId}
           onCancel={() => setOpen(false)}
           onFind={(criteria) => {
             onFind(criteria)

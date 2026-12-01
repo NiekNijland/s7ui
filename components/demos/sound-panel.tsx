@@ -16,11 +16,13 @@ export default function SoundPanelDemo() {
       <div
         data-highlighted={flashing ? "" : undefined}
         className={cn(
-          "flex h-5 items-center border border-ink px-2 font-chrome type-chrome",
+          "flex h-5 items-center gap-4 border border-ink px-3 font-chrome type-chrome",
           flashing && "bg-ink text-paper",
         )}
       >
-        Menu bar
+        <span>File</span>
+        <span>Edit</span>
+        <span>Sound</span>
       </div>
       <div className="flex flex-wrap items-start gap-6">
         <Window title="Sound" onClose={() => {}} className="w-fit max-w-full">

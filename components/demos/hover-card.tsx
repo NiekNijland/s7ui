@@ -3,7 +3,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 
 export default function HoverCardDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-8 px-4 py-16">
+    <div className="flex flex-wrap items-center gap-8 px-4 py-8">
       <HoverCard openDelay={200}>
         <HoverCardTrigger href="#" className="font-text type-ui text-ink underline underline-offset-2">
           Projects folder

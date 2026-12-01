@@ -17,11 +17,8 @@ export default function PatternEditorDemo() {
   return (
     <Desktop className="min-h-80" style={{ "--s7-desktop-pattern": pattern.css } as React.CSSProperties}>
       <Window title="Desktop Pattern" onClose={() => {}} className="w-fit">
-        <div className="flex flex-col gap-3 p-3">
+        <div className="p-3">
           <PatternEditor value={pattern} onChange={setPattern} />
-          <pre aria-label="Pattern bits" className="m-0 font-mono text-xs leading-tight">
-            {pattern.bits.join("\n")}
-          </pre>
         </div>
       </Window>
     </Desktop>

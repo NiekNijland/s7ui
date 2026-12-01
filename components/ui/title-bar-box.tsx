@@ -109,7 +109,71 @@ function TitleBarBox({
 }
 
 /* ---------------------------------------------------------------------------
- * Window
+ * TitleBar: the striped 18px bar with a 1px bottom line, shared by windows,
+ * sheets, drawers, cards and movable dialogs. `appearance="auto"` follows
+ * [data-s7-appearance=color] (bevelled gray face, gray stripes, bevelled
+ * boxes); `appearance="bw"` keeps the 1-bit bar (movable modal dialogs).
+ * Put a TitleBarBox and a TitleBarTitle inside.
  * ------------------------------------------------------------------------- */
 
-export { TitleBarBox, type TitleBarBoxProps }
+type TitleBarProps = React.ComponentProps<"div"> & {
+  /** "auto" follows the colour appearance; "bw" stays 1-bit. */
+  appearance?: "auto" | "bw"
+  /** Draw the stripes (default true). */
+  stripes?: boolean
+}
+
+function TitleBar({ appearance = "auto", stripes = true, className, children, ...props }: TitleBarProps) {
+  return (
+    <div
+      data-slot="title-bar"
+      data-appearance={appearance}
+      className={cn(
+        "relative flex h-[calc(var(--s7-titlebar-height)+1px)] shrink-0 items-center justify-center border-b border-ink select-none",
+        appearance === "auto" ? "s7-titlebar" : "bg-paper",
+        className,
+      )}
+      {...props}
+    >
+      {stripes && <TitleBarStripes appearance={appearance} />}
+      {children}
+    </div>
+  )
+}
+
+/** The stripes alone: 11px tall, 3px from the top, inset from the sides. */
+function TitleBarStripes({
+  appearance = "auto",
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { appearance?: "auto" | "bw" }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="title-bar-stripes"
+      className={cn(
+        "pointer-events-none absolute top-[3px] h-[11px]",
+        appearance === "auto" ? "inset-x-(--s7-titlebar-inset) s7-titlebar-stripes" : "inset-x-[2px] s7-stripes",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Classes for the title text: it cuts the stripes with the bar's face. */
+const titleBarTitleClass =
+  "relative m-0 max-w-[calc(100%-64px)] truncate bg-(--s7-titlebar-face) px-1.5 font-chrome type-chrome"
+
+/** Classes for a 1-bit title (inside `<TitleBar appearance="bw">`). */
+const titleBarTitleBwClass = "relative m-0 max-w-[calc(100%-64px)] truncate bg-paper px-1.5 font-chrome type-chrome"
+
+export {
+  TitleBar,
+  TitleBarBox,
+  TitleBarStripes,
+  titleBarTitleBwClass,
+  titleBarTitleClass,
+  type TitleBarBoxProps,
+  type TitleBarProps,
+}

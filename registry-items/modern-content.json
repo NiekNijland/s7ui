@@ -4,40 +4,86 @@
     "type": "registry:ui",
     "title": "Card",
     "description": "A white panel with a 1px black frame and a 1px hard shadow, with shadcn/ui's Card API (header, title, description, action, content, footer). variant=\"window\" turns the title into a striped title bar; size=\"sm\" tightens the spacing.",
-    "categories": ["layout"],
-    "registryDependencies": ["@s7ui/theme"],
-    "files": [{ "path": "components/ui/card.tsx", "type": "registry:ui" }]
+    "categories": [
+      "layout"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/card.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "accordion",
     "type": "registry:ui",
     "title": "Accordion",
-    "description": "Radix Accordion with Finder list-view disclosure triangles: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal=\"stepped\").",
+    "description": "Radix Accordion with list-view disclosure triangles in the Finder style: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal=\"stepped\").",
     "docs": "The in-between triangle frame and the stepped reveal are skipped under prefers-reduced-motion.",
-    "categories": ["layout"],
-    "dependencies": ["radix-ui"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/disclosure"],
-    "files": [{ "path": "components/ui/accordion.tsx", "type": "registry:ui" }]
+    "categories": [
+      "layout"
+    ],
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/disclosure",
+      "@s7ui/use-media-query"
+    ],
+    "files": [
+      {
+        "path": "components/ui/accordion.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "alert",
     "type": "registry:ui",
     "title": "Alert",
     "description": "Inline callout with shadcn/ui's Alert API: a framed box with the alert icon top-left. Variants default, info (note), warning (caution) and destructive (stop, in the heavy alert frame); size=\"sm\" uses original 16px icons.",
-    "categories": ["feedback"],
-    "dependencies": ["class-variance-authority"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/alert-icons"],
-    "files": [{ "path": "components/ui/alert.tsx", "type": "registry:ui" }]
+    "categories": [
+      "feedback"
+    ],
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/alert-icons"
+    ],
+    "files": [
+      {
+        "path": "components/ui/alert.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "aspect-ratio",
     "type": "registry:ui",
     "title": "Aspect ratio",
     "description": "Radix AspectRatio with shadcn/ui's API: keeps content at a fixed width-to-height ratio. It draws nothing itself; frame it with s7-frame and fill it with a checker or a dithered image.",
-    "categories": ["layout"],
-    "dependencies": ["radix-ui"],
-    "registryDependencies": ["@s7ui/theme"],
-    "files": [{ "path": "components/ui/aspect-ratio.tsx", "type": "registry:ui" }]
+    "categories": [
+      "layout"
+    ],
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/aspect-ratio.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "avatar",
@@ -45,57 +91,127 @@
     "title": "Avatar",
     "description": "Radix Avatar as a square 1-bit portrait frame (24, 32 or 40px) with shadcn/ui's API, badge and group. The fallback shows initials in the chrome face on a sparse dither; dither renders the photo as an Atkinson dither, dither=\"filter\" with a CSS grayscale filter.",
     "docs": "dither stretches the photo to the square, so crop portraits square. Cross-origin images need CORS headers and crossOrigin=\"anonymous\" for the canvas dither (see Dither image).",
-    "categories": ["data-display"],
-    "dependencies": ["radix-ui"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/dither-image"],
-    "files": [{ "path": "components/ui/avatar.tsx", "type": "registry:ui" }]
+    "categories": [
+      "data-display"
+    ],
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/dither-image",
+      "@s7ui/pixel-snap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/avatar.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "badge",
     "type": "registry:ui",
     "title": "Badge",
-    "description": "Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label=\"hot\" etc. adds a Finder label dot.",
-    "categories": ["data-display"],
-    "dependencies": ["radix-ui", "class-variance-authority"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/file-label"],
-    "files": [{ "path": "components/ui/badge.tsx", "type": "registry:ui" }]
+    "description": "Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label=\"hot\" etc. adds a file label dot.",
+    "categories": [
+      "data-display"
+    ],
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/file-label"
+    ],
+    "files": [
+      {
+        "path": "components/ui/badge.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "skeleton",
     "type": "registry:ui",
     "title": "Skeleton",
     "description": "Loading placeholder drawn as the 50% checker, with a lighter dithered band that marches across one pixel per step. Static under prefers-reduced-motion.",
-    "categories": ["feedback"],
-    "registryDependencies": ["@s7ui/theme"],
-    "files": [{ "path": "components/ui/skeleton.tsx", "type": "registry:ui" }]
+    "categories": [
+      "feedback"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/skeleton.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "spinner",
     "type": "registry:ui",
     "title": "Spinner",
     "description": "Busy indicator: a ring of eight dots with a solid head and a dithered tail, in eight 16×16 bitmap frames stepped by CSS. role=\"status\" with a visually hidden label; still under prefers-reduced-motion.",
-    "categories": ["feedback"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap"],
-    "files": [{ "path": "components/ui/spinner.tsx", "type": "registry:ui" }]
+    "categories": [
+      "feedback"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/spinner.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "empty",
     "type": "registry:ui",
     "title": "Empty",
     "description": "Empty state with shadcn/ui's API (header, media, title, description, content): a 32px icon in a dotted frame, the title in the chrome face and actions below.",
-    "categories": ["feedback"],
-    "dependencies": ["class-variance-authority"],
-    "registryDependencies": ["@s7ui/theme"],
-    "files": [{ "path": "components/ui/empty.tsx", "type": "registry:ui" }]
+    "categories": [
+      "feedback"
+    ],
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-snap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/empty.tsx",
+        "type": "registry:ui"
+      }
+    ]
   },
   {
     "name": "item",
     "type": "registry:ui",
     "title": "Item",
     "description": "List row with media, title, description and actions, with shadcn/ui's Item API (variants default, outline, muted; sizes default, sm, xs). As a link it inverts while pressed and when selected or current.",
-    "categories": ["data-display"],
-    "dependencies": ["radix-ui", "class-variance-authority"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/separator"],
-    "files": [{ "path": "components/ui/item.tsx", "type": "registry:ui" }]
+    "categories": [
+      "data-display"
+    ],
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/separator"
+    ],
+    "files": [
+      {
+        "path": "components/ui/item.tsx",
+        "type": "registry:ui"
+      }
+    ]
   }
 ]

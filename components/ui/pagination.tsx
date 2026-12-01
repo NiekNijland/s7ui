@@ -7,9 +7,10 @@ import { cn } from "@/lib/utils"
 
 /*
  * Page numbers as a row of push buttons: rounded 1px frames, the chrome
- * face, inverted while pressed. The current page stays inverted (it has
- * aria-current="page", and its label is mapped to Highlight in forced
- * colours). Previous and Next carry a small black triangle.
+ * face, inverted while pressed. The current page (aria-current="page")
+ * carries a 2px frame, like a default button's weight, so it does not read
+ * as held down; forced colours map it to Highlight. Previous and Next
+ * carry a small black triangle.
  *
  * Links are plain <a> elements; for router links pass `asChild` and put
  * your router's link inside.
@@ -51,8 +52,9 @@ function PaginationLink({ className, isActive, size = "icon", asChild = false, .
       size={size}
       className={cn(
         "min-w-(--s7-control-height) no-underline",
-        size === "icon" && "w-auto px-1.5",
-        "aria-[current=page]:bg-ink aria-[current=page]:text-paper",
+        size === "icon" && "w-auto px-1.5 aria-[current=page]:px-[5px]",
+        // The extra frame pixel comes out of the padding, so the row never shifts.
+        "aria-[current=page]:border-2",
         "forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none",
         className,
       )}
@@ -110,12 +112,11 @@ function PaginationEllipsis({
 }) {
   return (
     <span
-      aria-hidden
       data-slot="pagination-ellipsis"
       className={cn("flex size-(--s7-control-height) items-end justify-center pb-[5px] text-ink", className)}
       {...props}
     >
-      <Bitmap rows={ELLIPSIS} />
+      <Bitmap rows={ELLIPSIS} aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>
   )

@@ -42,13 +42,22 @@ type GetInfoProps = Omit<React.ComponentProps<"div">, "children"> & {
   onCommentsChange?: (comments: string) => void
   /** Comments become a text field. Locked items stay read-only. */
   editable?: boolean
+  /** Same as labels.comments. */
   commentsLabel?: string
   /** Hide the Locked check box with `showLocked={false}`. */
   showLocked?: boolean
   locked?: boolean
   defaultLocked?: boolean
   onLockedChange?: (locked: boolean) => void
+  /** Same as labels.locked. */
   lockedLabel?: string
+  /** Replace the English strings (commentsLabel/lockedLabel win when set). */
+  labels?: Partial<GetInfoLabels>
+}
+
+type GetInfoLabels = {
+  comments: string
+  locked: string
 }
 
 function withColon(label: string) {
@@ -64,15 +73,18 @@ function GetInfo({
   defaultComments,
   onCommentsChange,
   editable = false,
-  commentsLabel = "Comments",
+  commentsLabel: commentsLabelProp,
   showLocked = true,
   locked: lockedProp,
   defaultLocked = false,
   onLockedChange,
-  lockedLabel = "Locked",
+  lockedLabel: lockedLabelProp,
+  labels,
   className,
   ...props
 }: GetInfoProps) {
+  const commentsLabel = commentsLabelProp ?? labels?.comments ?? "Comments"
+  const lockedLabel = lockedLabelProp ?? labels?.locked ?? "Locked"
   const [innerLocked, setInnerLocked] = React.useState(defaultLocked)
   const locked = lockedProp ?? innerLocked
   const commentsId = React.useId()
@@ -154,4 +166,4 @@ function GetInfo({
   )
 }
 
-export { GetInfo, type GetInfoField, type GetInfoProps }
+export { GetInfo, type GetInfoField, type GetInfoLabels, type GetInfoProps }

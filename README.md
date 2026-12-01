@@ -20,7 +20,7 @@ s7ui recreates the look and feel of Apple's System 7, the classic Macintosh oper
 - **One pixel scale.** Every line is 1 CSS px, every icon and glyph is drawn on the pixel grid with a tiny `<Bitmap>` renderer, every pattern is an 8×8 tile.
 - **Original artwork.** No Apple icons, fonts or sounds. Two bitmap fonts, the icon set, the alert icons and the screensaver sprites are drawn from scratch for this project.
 - **Behaviour, not just looks.** Only the front window is active. Double-click a title bar to roll it up. Menus invert while open, buttons while pressed, and nothing has a hover state.
-- **Accessible.** Keyboard first, visible focus, Windows High Contrast, reduced motion, screen-reader names for every glyph. A `comfortable` density meets WCAG 2.5.8 target sizes everywhere.
+- **Accessible.** Keyboard first, visible focus, Windows High Contrast, reduced motion, screen-reader names for every glyph. The default density keeps the classic 18–20px sizes and does not meet WCAG 2.5.8 (Target Size, AA); `comfortable` density (and touch screens) does.
 - **Portable.** Works in any React 19 + Tailwind v4 app: Next.js, Vite, Inertia/Laravel. No `next/*` imports.
 
 ## Quick start
@@ -63,13 +63,13 @@ export default function Page() {
 
 <!-- components:start -->
 <!-- prettier-ignore-start -->
-117 items.
+122 items.
 
 ### Theme and fonts
 
 | Item | What it is |
 | --- | --- |
-| [`theme`](https://s7ui.nijland.cc/docs/theme) | 1-bit tokens, the 16-colour palette, Finder label colours, 8×8 desktop patterns, density tokens, forced-colours support and the chrome utilities (stripes, checker, dotted lines, frames, font-chrome, font-text). |
+| [`theme`](https://s7ui.nijland.cc/docs/theme) | 1-bit tokens, the 16-colour palette, file label colours, 8×8 desktop patterns, density tokens, forced-colours support, the colour appearance ([data-s7-appearance=color] role tokens) and the chrome utilities (stripes, checker, dotted lines, frames, s7-titlebar, s7-titlebar-stripes, s7-scroll-track, font-chrome, font-text). |
 | [`fonts`](https://s7ui.nijland.cc/docs/fonts) | s7 Chrome (bold) and s7 Text (regular): original 1-bit bitmap fonts drawn on a 12px grid, with @font-face rules and the woff2 inlined. SIL OFL 1.1. |
 
 ### Primitives
@@ -78,14 +78,15 @@ export default function Page() {
 | --- | --- |
 | [`bitmap`](https://s7ui.nijland.cc/docs/bitmap) | Draw crisp pixel art from rows of characters. |
 | [`pixel-glyphs`](https://s7ui.nijland.cc/docs/pixel-glyphs) | Close box, zoom box, grow box, scroll arrows, pop-up and submenu triangles, check X, menu check and radio dot. |
+| [`pixel-snap`](https://s7ui.nijland.cc/docs/pixel-snap) | Keeps bitmap labels on whole device pixels: &lt;PixelSnap /> (or the usePixelSnap ref) moves a centred label's text to the nearest whole pixel by trading up to half a pixel of padding, so the face never smears into gray at 1x. |
 | [`button`](https://s7ui.nijland.cc/docs/button) | Push button that inverts while pressed; the default button carries the thick ring. |
-| [`scroll-area`](https://s7ui.nijland.cc/docs/scroll-area) | System 7 scroll bars over native scrolling: arrows with a stem, checker track, square thumb, grow box. |
+| [`scroll-area`](https://s7ui.nijland.cc/docs/scroll-area) | Scroll bars in the System 7 style over native scrolling: arrows with a stem, checker track, square thumb, grow box. |
 | [`title-bar-box`](https://s7ui.nijland.cc/docs/title-bar-box) | The 11×11 close and zoom box with a pressed state and a 24px hit area, for windows, dialogs and notes. |
 | [`checkbox`](https://s7ui.nijland.cc/docs/checkbox) | 12×12 check box with an X when checked, a bar when indeterminate and a doubled frame while pressed. |
 | [`radio-group`](https://s7ui.nijland.cc/docs/radio-group) | Radio buttons drawn on the pixel grid: a 12px stepped circle with a 6px dot. |
 | [`label`](https://s7ui.nijland.cc/docs/label) | Control label in the chrome face that grays out next to a disabled control. |
 | [`input`](https://s7ui.nijland.cc/docs/input) | Text field with a 1px black frame that doubles while it has focus. |
-| [`textarea`](https://s7ui.nijland.cc/docs/textarea) | Multi-line text field with the System 7 frame and a 2px focus frame. |
+| [`textarea`](https://s7ui.nijland.cc/docs/textarea) | Multi-line text field with a System 7-style frame and a 2px focus frame. |
 | [`select`](https://s7ui.nijland.cc/docs/select) | Pop-up menu: framed box with a down triangle; the menu opens over it with a check mark and inverted highlight. |
 | [`native-select`](https://s7ui.nijland.cc/docs/native-select) | The pop-up menu look on a native &lt;select> for plain forms. |
 | [`slider`](https://s7ui.nijland.cc/docs/slider) | Control-panel slider: 1px line, optional tick marks and a pixel pointer thumb. |
@@ -104,20 +105,20 @@ export default function Page() {
 | [`command`](https://s7ui.nijland.cc/docs/command) | Command menu drawn as a Find dialog over a menu: framed search field with a magnifier, inverting items and glyph shortcuts. |
 | [`combobox`](https://s7ui.nijland.cc/docs/combobox) | Pop-up menu you can type into: the pop-up box opens a searchable menu with a check mark on the chosen item. |
 | [`calendar`](https://s7ui.nijland.cc/docs/calendar) | Desk calendar on the pixel grid: chrome-face month between little arrow boxes, 1px day grid, framed today, inverted selection, checkered ranges. |
-| [`date-picker`](https://s7ui.nijland.cc/docs/date-picker) | Date field that reads like a Get Info date and opens the desk calendar below it. |
+| [`date-picker`](https://s7ui.nijland.cc/docs/date-picker) | Date field that reads like a date in an info window and opens the desk calendar below it. |
 | [`modifier-glyphs`](https://s7ui.nijland.cc/docs/modifier-glyphs) | Pixel-drawn ⌘ ⌥ ⇧ ⌃ signs and &lt;Shortcut keys="⌥⌘W" /> with spoken text for screen readers. |
-| [`menubar`](https://s7ui.nijland.cc/docs/menubar) | System 7 menu bar: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock. |
-| [`dropdown-menu`](https://s7ui.nijland.cc/docs/dropdown-menu) | A System 7 menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus. |
-| [`context-menu`](https://s7ui.nijland.cc/docs/context-menu) | A System 7 menu at the pointer on right-click or long-press, with the same look as the menu bar. |
-| [`dialog`](https://s7ui.nijland.cc/docs/dialog) | Modal dialog in the System 7 modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag. |
-| [`alert-dialog`](https://s7ui.nijland.cc/docs/alert-dialog) | System 7 alert: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring. |
+| [`menubar`](https://s7ui.nijland.cc/docs/menubar) | A menu bar in the System 7 style: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock. |
+| [`dropdown-menu`](https://s7ui.nijland.cc/docs/dropdown-menu) | A System 7-style menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus. |
+| [`context-menu`](https://s7ui.nijland.cc/docs/context-menu) | A System 7-style menu at the pointer on right-click or long-press, with the same look as the menu bar. |
+| [`dialog`](https://s7ui.nijland.cc/docs/dialog) | Modal dialog in a System 7-style modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag. |
+| [`alert-dialog`](https://s7ui.nijland.cc/docs/alert-dialog) | An alert in the System 7 style: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring. |
 | [`tooltip`](https://s7ui.nijland.cc/docs/tooltip) | A small Balloon Help-style tooltip: rounded white balloon with a 1px frame, 1px shadow and a pixel tail. |
 | [`card`](https://s7ui.nijland.cc/docs/card) | A white panel with a 1px black frame and a 1px hard shadow, with shadcn/ui's Card API (header, title, description, action, content, footer). variant="window" turns the title into a striped title bar; size="sm" tightens the spacing. |
-| [`accordion`](https://s7ui.nijland.cc/docs/accordion) | Radix Accordion with Finder list-view disclosure triangles: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal="stepped"). |
+| [`accordion`](https://s7ui.nijland.cc/docs/accordion) | Radix Accordion with list-view disclosure triangles in the Finder style: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal="stepped"). |
 | [`alert`](https://s7ui.nijland.cc/docs/alert) | Inline callout with shadcn/ui's Alert API: a framed box with the alert icon top-left. Variants default, info (note), warning (caution) and destructive (stop, in the heavy alert frame); size="sm" uses original 16px icons. |
 | [`aspect-ratio`](https://s7ui.nijland.cc/docs/aspect-ratio) | Radix AspectRatio with shadcn/ui's API: keeps content at a fixed width-to-height ratio. It draws nothing itself; frame it with s7-frame and fill it with a checker or a dithered image. |
 | [`avatar`](https://s7ui.nijland.cc/docs/avatar) | Radix Avatar as a square 1-bit portrait frame (24, 32 or 40px) with shadcn/ui's API, badge and group. The fallback shows initials in the chrome face on a sparse dither; dither renders the photo as an Atkinson dither, dither="filter" with a CSS grayscale filter. |
-| [`badge`](https://s7ui.nijland.cc/docs/badge) | Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label="hot" etc. adds a Finder label dot. |
+| [`badge`](https://s7ui.nijland.cc/docs/badge) | Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label="hot" etc. adds a file label dot. |
 | [`skeleton`](https://s7ui.nijland.cc/docs/skeleton) | Loading placeholder drawn as the 50% checker, with a lighter dithered band that marches across one pixel per step. Static under prefers-reduced-motion. |
 | [`spinner`](https://s7ui.nijland.cc/docs/spinner) | Busy indicator: a ring of eight dots with a solid head and a dithered tail, in eight 16×16 bitmap frames stepped by CSS. role="status" with a visually hidden label; still under prefers-reduced-motion. |
 | [`empty`](https://s7ui.nijland.cc/docs/empty) | Empty state with shadcn/ui's API (header, media, title, description, content): a 32px icon in a dotted frame, the title in the chrome face and actions below. |
@@ -132,11 +133,11 @@ export default function Page() {
 | [`resizable`](https://s7ui.nijland.cc/docs/resizable) | Split panes with a classic splitter: a 1px double line, an optional framed grip with three ridges, filled in while dragged. Keyboard resizable. |
 | [`popover`](https://s7ui.nijland.cc/docs/popover) | A popover drawn as a floating palette: 1px frame, 1px hard shadow, square corners, no tail. `titleBar` adds a palette's short striped bar with a tiny close box. |
 | [`hover-card`](https://s7ui.nijland.cc/docs/hover-card) | A hover card drawn as a Balloon Help balloon: rounded 1px frame, 1px shadow and a pixel tail pointing at the trigger. |
-| [`table`](https://s7ui.nijland.cc/docs/table) | A table in the Finder list style: column titles in the chrome face over a 1px rule, the sorted column underlined via aria-sort, rows at the list row height with no lines, and a selected row that inverts only its first text cell. |
+| [`table`](https://s7ui.nijland.cc/docs/table) | A table in the style of a Finder list: column titles in the chrome face over a 1px rule, the sorted column underlined via aria-sort, rows at the list row height with no lines, and a selected row that inverts only its first text cell. |
 | [`chart`](https://s7ui.nijland.cc/docs/chart) | A dependency-free pixel chart kit: BarChart, LineChart, AreaChart, PieChart and Sparkline rasterised onto the 1px grid and filled with 8×8 one-bit patterns (or the 16-colour palette), with ticked axes, dotted grid lines, a pattern legend, a framed tooltip with selection handles, arrow-key reading and a hidden data table for screen readers. |
 | [`sonner`](https://s7ui.nijland.cc/docs/sonner) | Toasts as small notification windows: a modeless 1px frame with a striped mini title bar and close box, an original 16×16 icon per type, the title in the chrome face and action and cancel as push buttons. Top right and expanded by default. |
 | [`carousel`](https://s7ui.nijland.cc/docs/carousel) | shadcn's Embla carousel with scroll-bar arrows for previous and next (hollow, filled while pressed, empty at the ends) and a CarouselIndicator that reads "3 / 12". |
-| [`list-box`](https://s7ui.nijland.cc/docs/list-box) | The classic scrolling list: a 1px-framed box with a System 7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant. |
+| [`list-box`](https://s7ui.nijland.cc/docs/list-box) | The classic scrolling list: a 1px-framed box with an s7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant. |
 | [`little-arrows`](https://s7ui.nijland.cc/docs/little-arrows) | The up/down stepper drawn on the pixel grid: each half inverts while pressed and repeats while held. NumberStepper pairs it with a spinbutton field with min, max, step and keyboard stepping. |
 | [`disclosure`](https://s7ui.nijland.cc/docs/disclosure) | A hollow triangle that turns from ▸ to ▾ (with the in-between frame, skipped under reduced motion) to show or hide a section. Built on Radix Collapsible. |
 
@@ -144,20 +145,20 @@ export default function Page() {
 
 | Item | What it is |
 | --- | --- |
-| [`window`](https://s7ui.nijland.cc/docs/window) | Document window with active/inactive title bar, close and zoom boxes, WindowShade, Finder header, scroll bars and dragging. |
+| [`window`](https://s7ui.nijland.cc/docs/window) | Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars and dragging. |
 | [`alert-icons`](https://s7ui.nijland.cc/docs/alert-icons) | Original 32×32 Stop, Note, Caution and Bomb icons for alerts, and a 16×16 Balloon Help icon for the menu bar. |
 | [`help-balloons`](https://s7ui.nijland.cc/docs/help-balloons) | Show Balloons / Hide Balloons: a provider with a persisted on/off switch, a menu item to toggle it and speech balloons on hover or focus that are always linked with aria-describedby. |
-| [`icons`](https://s7ui.nijland.cc/docs/icons) | Original 32×32 Finder icons with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them. |
-| [`file-label`](https://s7ui.nijland.cc/docs/file-label) | The seven Finder labels with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour. |
+| [`icons`](https://s7ui.nijland.cc/docs/icons) | Original 32×32 desktop icons in the style of the classic Finder, with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them. |
+| [`file-label`](https://s7ui.nijland.cc/docs/file-label) | The seven file labels (in the style of the classic Finder's) with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour. |
 | [`icon-view`](https://s7ui.nijland.cc/docs/icon-view) | Grid of icons as links or buttons: one selection (icon darkened, name inverted), roving tabindex, arrow keys and type-ahead, label tints. Works with any router link via linkAs. |
 | [`list-view`](https://s7ui.nijland.cc/docs/list-view) | List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px. |
-| [`get-info`](https://s7ui.nijland.cc/docs/get-info) | Content of a Finder Get Info window: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box. |
+| [`get-info`](https://s7ui.nijland.cc/docs/get-info) | Content of an info window in the style of the classic Get Info: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box. |
 | [`desktop-icon`](https://s7ui.nijland.cc/docs/desktop-icon) | 32×32 icon over a name label in a 44px hit area. Selected darkens the icon and inverts the label; click selects, double-click or Enter opens, or use it as a plain link. |
 | [`trash`](https://s7ui.nijland.cc/docs/trash) | The Trash as a desktop icon, empty or full (bulging can, lid pushed up by paper). |
 | [`about-panel`](https://s7ui.nijland.cc/docs/about-panel) | Data-driven "About This Computer"-style panel: big icon, version, total memory and largest unused block, then rows with icon, name, size and a memory bar. Labels and number format are replaceable. |
-| [`sticky-note`](https://s7ui.nijland.cc/docs/sticky-note) | A pale yellow sticky note with a small close box; with pages it becomes a Note Pad with a page curl and a 2/4 indicator. |
+| [`sticky-note`](https://s7ui.nijland.cc/docs/sticky-note) | A pale yellow sticky note with a small close box; with pages it becomes a note pad with a page curl and a 2/4 indicator. |
 | [`startup-screen`](https://s7ui.nijland.cc/docs/startup-screen) | Welcome box with a mascot, progress bar and extension icons parading along the bottom. Once per session, at most a second, skippable, skipped under reduced motion, aria-hidden over the content. |
-| [`puzzle`](https://s7ui.nijland.cc/docs/puzzle) | The Puzzle desk accessory: a 4×4 sliding puzzle that is always solvable, with tiles as buttons, arrow-key moves and a "Solved in N moves" message. |
+| [`puzzle`](https://s7ui.nijland.cc/docs/puzzle) | A sliding-puzzle desk accessory in the spirit of the classic one: a 4×4 puzzle that is always solvable, with tiles as buttons, arrow-key moves and a "Solved in N moves" message. |
 | [`file-dialog`](https://s7ui.nijland.cc/docs/file-dialog) | The standard file dialogs: a folder pop-up with the path to the Desktop, a list box of the folder, the current disk, Eject, Desktop, Open/Save and Cancel; Save adds a name field and New Folder. Driven by a virtual file tree, with type-ahead, ⌘↑/⌘↓ and Tab between list and field. |
 | [`calculator`](https://s7ui.nijland.cc/docs/calculator) | A desk calculator in the spirit of the classic Calculator desk accessory: a display over a keypad of square, 1px-framed keys (C, E, =, *, /, -, +, ., 0–9) that invert while pressed. Immediate execution, repeated =, full keyboard input and results rounded for display, so 0.1 + 0.2 shows 0.3. |
 | [`alarm-clock`](https://s7ui.nijland.cc/docs/alarm-clock) | A compact clock strip in the spirit of the classic Alarm Clock desk accessory: the time with ticking seconds and a disclosure that opens the date and an alarm row with hour and minute spin buttons, little arrows and an alarm-clock toggle. When the alarm goes off, onAlarm is called and the clock icon flashes. |
@@ -168,7 +169,7 @@ export default function Page() {
 | [`pattern-editor`](https://s7ui.nijland.cc/docs/pattern-editor) | The desktop-pattern editor from a General Controls panel: an 8×8 fat-bits grid you click or drag to paint, a live preview tile, ◂ ▸ to step through the theme's patterns and "Set Desktop", which hands you { bits, css }: eight rows of "#"/"." and a ready 8×8 SVG data-URI tile. |
 | [`general-controls`](https://s7ui.nijland.cc/docs/general-controls) | A General Controls panel: the desktop-pattern editor, Rate of Insertion Point Blinking (Slow / Medium / Fast, with a blinking caret preview), Menu Blinking (Off / 1 / 2 / 3, with a sample item that blinks) and the time and date. One controlled value with onChange. |
 | [`sound-panel`](https://s7ui.nijland.cc/docs/sound-panel) | A Sound control panel: a vertical speaker-volume slider with ticks 0–7, the alert voices in a scrolling list that previews on select, and a "Play alert sounds" switch (off until the user turns it on). |
-| [`labels-panel`](https://s7ui.nijland.cc/docs/labels-panel) | A Labels control panel: the seven Finder label colours, each with an editable name. onChange hands you all seven names to pass to FinderLabelTag and finderLabelName(). |
+| [`labels-panel`](https://s7ui.nijland.cc/docs/labels-panel) | A Labels control panel: the seven file label colours, each with an editable name. onChange hands you all seven names to pass to FileLabelTag and fileLabelName(). |
 | [`device-picker`](https://s7ui.nijland.cc/docs/device-picker) | A device chooser in the spirit of the early-'90s Chooser: device types as a scrolling column of 32×32 icons, the named devices of the chosen type in a list ("Select a printer:"), Background Printing and Network Active / Inactive switches and a small version string. Data-driven, with original printer, network-printer and file-server icons. |
 | [`copy-progress`](https://s7ui.nijland.cc/docs/copy-progress) | The file copy progress dialog: items remaining, the item being copied, a progress bar (barber pole before it starts) and a Stop button in a title-less modal frame. Modeless; Esc and ⌘-period press Stop; a throttled polite live region keeps screen readers informed without flooding them. |
 | [`find-file`](https://s7ui.nijland.cc/docs/find-file) | The Find dialog: "Find: [name]" with More Choices for a criteria row (name, size, kind, label or date modified; contains, starts with, is…), a search scope pop-up and an "all at once" check box. Find is the default button and calls onFind(criteria). As a form or in a modal dialog, with an original magnifier icon. |
@@ -186,10 +187,10 @@ export default function Page() {
 
 | Item | What it is |
 | --- | --- |
-| [`file-window`](https://s7ui.nijland.cc/docs/file-window) | A Window with the Finder header (items on the left, details on the right) around an icon view or list view, with a single scroll area. |
+| [`file-window`](https://s7ui.nijland.cc/docs/file-window) | A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area. |
 | [`desktop`](https://s7ui.nijland.cc/docs/desktop) | Patterned desktop with a window manager, an icon column top-right, the Trash bottom-right, rounded screen corners and a dotted selection rectangle. Stacks windows-first on small screens. |
 | [`desktop-patterns`](https://s7ui.nijland.cc/docs/desktop-patterns) | Control panel to pick a desktop pattern: magnified tile, preview with arrows, a radio group for the keyboard and "Set Desktop Pattern". Optionally saved in localStorage. |
-| [`data-table`](https://s7ui.nijland.cc/docs/data-table) | A data table on TanStack Table v9 in the Finder list style: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading "12 items · page 1 of 3" with Previous and Next push buttons. |
+| [`data-table`](https://s7ui.nijland.cc/docs/data-table) | A data table on TanStack Table v9 in the style of a Finder list: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading "12 items · page 1 of 3" with Previous and Next push buttons. |
 | [`card-stack`](https://s7ui.nijland.cc/docs/card-stack) | A stack of cards for case studies and portfolios, in the spirit of late-'80s card-and-background stacks: one card at a time in a shared background with a "3 / 12" counter, card buttons, an arrow palette, #card-id deep links and visual effects (stepped dither dissolve, wipes, iris, barn door) via the View Transitions API. |
 | [`screensaver`](https://s7ui.nijland.cc/docs/screensaver) | A page screensaver with three original 1-bit modules: Floppy Flock (3.5" disks flocking with flapping shutters), Night Shift (drifting coffee mugs whose steam spells a word) and Cable Garden (cables and plugs growing like vines). Lazy-loaded modules, crisp integer-scaled canvas, hot corners, and a provider with start/stop for Test buttons. |
 
@@ -202,6 +203,10 @@ export default function Page() {
 | [`file-view-lib`](https://s7ui.nijland.cc/docs/file-view-lib) | Shared link type and type-ahead for the icon and list views. |
 | [`sound`](https://s7ui.nijland.cc/docs/sound) | An opt-in WebAudio synth for original alert sounds (no samples): Chirp, Clonk, Ping, Wood, Zap and Drip, a volume from 0 to 7, and useBeep() for a beep(voice?) that also fires a "s7ui:beep" window event, so an alert is never sound-only. Off by default. |
 | [`cursors`](https://s7ui.nijland.cc/docs/cursors) | Original 1-bit mouse pointers with white outlines and hotspots: arrow, I-beam, crosshair, open and closed hand, and an 8-frame pocket-watch busy cursor. cursorCss(name) gives a ready CSS cursor value with a built-in fallback; useBusyCursor(active) animates the watch on the page or one element, sets aria-busy and stands still under reduced motion. &lt;Cursor> previews a pointer. |
+| [`use-media-query`](https://s7ui.nijland.cc/docs/use-media-query) | useMediaQuery(query) and useReducedMotion() on useSyncExternalStore (false on the server and during hydration, so no mismatch), plus prefersReducedMotion() for one-off checks in handlers and plain modules. |
+| [`keyboard-utils`](https://s7ui.nijland.cc/docs/keyboard-utils) | isEditableTarget(target, { widgets }) and isInsideOrBehindModal(target) for page-wide shortcuts: skips fields, contenteditable, ARIA text boxes and (optionally) widgets that use arrow keys, and stays quiet while a modal layer is open. rememberOpener/returnToOpener put focus back where it was when a modal opened without a Trigger. |
+| [`stored-value`](https://s7ui.nijland.cc/docs/stored-value) | A tiny localStorage store for remembered settings: createStoredValue({ key, parse, serialize }) for useSyncExternalStore, synced across providers, bundles and tabs, with an in-memory fallback when storage is blocked. Keys follow s7ui:&lt;name>. |
+| [`use-press-repeat`](https://s7ui.nijland.cc/docs/use-press-repeat) | Press-and-hold auto-repeat for scroll arrows and steppers: start(action) runs the action at once, again after a short delay and then on a steady beat until stop() or unmount; return false from the action to stop at the end of the range. |
 | [`dither`](https://s7ui.nijland.cc/docs/dither) | Pure 1-bit dithering kernels with no DOM: Atkinson, Floyd–Steinberg, Bayer 4×4 and 8×8, and plain threshold. Rec. 601 luma with contrast, gamma and serpentine scanning; row-by-row so large images can be spread over idle time. |
 | [`use-throw-to-boundary`](https://s7ui.nijland.cc/docs/use-throw-to-boundary) | Hands errors from event handlers, effects, timers and promises to the nearest error boundary by re-throwing them on the next render. Returns a stable function. |
 | [`zoom-rects`](https://s7ui.nijland.cc/docs/zoom-rects) | The window-open animation: about twelve 1px outlines step from an icon to a window in ~180 ms, bunched near the source, XOR-drawn with mix-blend-mode: difference over any pattern. Promise-based, SSR-safe, instant under reduced motion; zoomRectsAnimate plugs into the window manager. |
@@ -219,7 +224,7 @@ The theme item installs:
 
 ### Density
 
-Menus, list rows and controls use their classic sizes on a mouse and grow on touch screens. Opt into larger targets everywhere with one attribute:
+Menus, list rows and controls use their classic sizes on a mouse and grow on touch screens. The classic sizes (18px rows and menu items, 20px controls) do **not** meet WCAG 2.2 success criterion 2.5.8 (Target Size (Minimum), AA). Opt into 24px targets everywhere, which meets 2.5.8, with one attribute:
 
 ```html
 <html data-s7-density="comfortable"></html>

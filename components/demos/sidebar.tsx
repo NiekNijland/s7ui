@@ -86,13 +86,16 @@ export default function SidebarDemo() {
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <SidebarInset className="min-h-0">
-        <header className="flex h-8 shrink-0 items-center gap-2 border-b border-ink px-2">
-          <SidebarTrigger />
-          <span className="font-chrome type-chrome">{selected}</span>
-        </header>
-        <div className="flex flex-1 items-center justify-center p-4 font-text type-ui text-gray-dark">
-          Press ⌘B or the button to fold the sidebar to icons.
+      {/* The docs page already has a <main>: render the inset as a <div>. */}
+      <SidebarInset asChild className="min-h-0">
+        <div>
+          <header className="flex h-8 shrink-0 items-center gap-2 border-b border-ink px-2">
+            <SidebarTrigger />
+            <span className="font-chrome type-chrome">{selected}</span>
+          </header>
+          <div className="flex flex-1 items-center justify-center p-4 font-text type-ui text-gray-dark">
+            Press ⌘B or the button to fold the sidebar to icons.
+          </div>
         </div>
       </SidebarInset>
     </SidebarProvider>

@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Tabs as TabsPrimitive } from "radix-ui"
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -41,7 +42,8 @@ const tabsListVariants = cva(
         /* Folder tabs: overlap the panel's top (or left) line by 1px. */
         default: [
           "gap-[2px]",
-          "data-[orientation=horizontal]:-mb-px data-[orientation=horizontal]:items-end data-[orientation=horizontal]:px-2",
+          // Too many tabs for the panel (a narrow screen): they wrap into rows instead of overflowing.
+          "data-[orientation=horizontal]:-mb-px data-[orientation=horizontal]:max-w-full data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:items-end data-[orientation=horizontal]:px-2",
           "data-[orientation=vertical]:-mr-px data-[orientation=vertical]:items-stretch data-[orientation=vertical]:py-2 data-[orientation=vertical]:pl-[2px]",
         ],
         line: "gap-4 data-[orientation=horizontal]:items-end data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-1",
@@ -68,7 +70,7 @@ function TabsList({
   )
 }
 
-function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+function TabsTrigger({ className, children, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
@@ -102,7 +104,10 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      <PixelSnap />
+    </TabsPrimitive.Trigger>
   )
 }
 
@@ -111,11 +116,11 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={cn(
-        "min-w-0 flex-1 font-text type-ui text-ink outline-hidden",
+        "min-w-0 flex-1 font-text type-ui text-ink",
         /* Panel under folder tabs: 1px frame and 1px shadow. */
         "[[data-slot=tabs-list][data-variant=default]~&]:s7-frame [[data-slot=tabs-list][data-variant=default]~&]:p-4",
         "[[data-slot=tabs-list][data-variant=line]~&]:pt-3 data-[orientation=vertical]:[[data-slot=tabs-list][data-variant=line]~&]:pt-0 data-[orientation=vertical]:[[data-slot=tabs-list][data-variant=line]~&]:pl-4",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid",
         className,
       )}
       {...props}

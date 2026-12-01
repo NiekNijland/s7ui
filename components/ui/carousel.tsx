@@ -4,6 +4,9 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import * as React from "react"
 
 import { ScrollArrowGlyph } from "@/components/ui/pixel-glyphs"
+import { PixelSnap } from "@/components/ui/pixel-snap"
+import { prefersReducedMotion } from "@/hooks/use-media-query"
+import { isEditableTarget } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
 
 /*
@@ -11,8 +14,11 @@ import { cn } from "@/lib/utils"
  * arrows (16×16, hollow, filled while pressed, empty when there is nowhere
  * to go), and <CarouselIndicator> reads "3 / 12".
  *
- * ←/→ (↑/↓ when vertical) move while focus is inside. Under
- * prefers-reduced-motion the slides jump instead of gliding.
+ * ←/→ (↑/↓ when vertical) move while focus is inside, except in fields
+ * and widgets that use arrow keys themselves (sliders, radio groups, menus…).
+ * Under prefers-reduced-motion the slides jump instead of gliding.
+ * Override the spoken role names with `aria-roledescription` on Carousel
+ * and CarouselItem ("carousel" and "slide" by default).
  */
 
 type CarouselApi = UseEmblaCarouselType[1]
@@ -48,10 +54,6 @@ function useCarousel() {
   return context
 }
 
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
 function Carousel({
   orientation = "horizontal",
   opts,
@@ -84,6 +86,11 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      // Keys from portalled content (a popover opened from a slide) bubble
+      // through React too; only keys from inside the region move it.
+      if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
+      if (isEditableTarget(event.target, { widgets: true })) return
       const back = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp"
       const forward = orientation === "horizontal" ? "ArrowRight" : "ArrowDown"
       if (event.key === back) {
@@ -127,7 +134,7 @@ function Carousel({
       }}
     >
       <div
-        onKeyDownCapture={handleKeyDown}
+        onKeyDown={handleKeyDown}
         className={cn("relative", className)}
         role="region"
         aria-roledescription="carousel"
@@ -162,40 +169,68 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * The arrow at the end disables itself; a focused button that turns
+ * disabled drops focus on <body>, so hand it to the other arrow first.
+ */
+function handOffFocus(button: HTMLElement, stillEnabled: boolean | undefined, other: "previous" | "next") {
+  if (stillEnabled !== false || document.activeElement !== button) return
+  button.closest('[data-slot="carousel"]')?.querySelector<HTMLButtonElement>(`[data-slot="carousel-${other}"]`)?.focus()
+}
+
 type CarouselButtonProps = React.ComponentProps<"button"> & {
   /** Accessible name (English by default). */
   label?: string
+  /** Accepted for shadcn compatibility (set as data-variant); the arrows have one look. */
+  variant?: string
+  /** Accepted for shadcn compatibility (set as data-size); the arrows are always 16×16. */
+  size?: string
 }
 
 const arrowButtonClass = [
   "group/arrow absolute grid size-4 cursor-default place-items-center border border-ink bg-paper p-0 text-ink touch-manipulation",
   "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
   "focus-visible:outline-offset-1",
-  "disabled:pointer-events-none",
+  // Disabled: the glyph and frame dim to gray, so the box never looks empty.
+  "disabled:pointer-events-none disabled:border-gray-mid disabled:text-gray-mid",
 ]
 
 function ArrowGlyphs({ direction }: { direction: "up" | "down" | "left" | "right" }) {
   return (
     <>
-      <ScrollArrowGlyph direction={direction} className="group-active/arrow:hidden group-disabled/arrow:hidden" />
+      <ScrollArrowGlyph direction={direction} className="group-active/arrow:hidden" />
       <ScrollArrowGlyph direction={direction} pressed className="hidden group-active/arrow:block" />
     </>
   )
 }
 
-function CarouselPrevious({ className, label = "Previous slide", ...props }: CarouselButtonProps) {
-  const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+function CarouselPrevious({
+  className,
+  label = "Previous slide",
+  variant,
+  size,
+  onClick,
+  ...props
+}: CarouselButtonProps) {
+  const { api, orientation, scrollPrev, canScrollPrev } = useCarousel()
   return (
     <button
       type="button"
       data-slot="carousel-previous"
+      data-variant={variant}
+      data-size={size}
       className={cn(
         arrowButtonClass,
         orientation === "horizontal" ? "inset-y-0 -left-8 my-auto" : "inset-x-0 -top-8 mx-auto",
         className,
       )}
       disabled={!canScrollPrev}
-      onClick={scrollPrev}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        scrollPrev()
+        handOffFocus(event.currentTarget, api?.canScrollPrev(), "next")
+      }}
       {...props}
     >
       <ArrowGlyphs direction={orientation === "horizontal" ? "left" : "up"} />
@@ -204,19 +239,26 @@ function CarouselPrevious({ className, label = "Previous slide", ...props }: Car
   )
 }
 
-function CarouselNext({ className, label = "Next slide", ...props }: CarouselButtonProps) {
-  const { orientation, scrollNext, canScrollNext } = useCarousel()
+function CarouselNext({ className, label = "Next slide", variant, size, onClick, ...props }: CarouselButtonProps) {
+  const { api, orientation, scrollNext, canScrollNext } = useCarousel()
   return (
     <button
       type="button"
       data-slot="carousel-next"
+      data-variant={variant}
+      data-size={size}
       className={cn(
         arrowButtonClass,
         orientation === "horizontal" ? "inset-y-0 -right-8 my-auto" : "inset-x-0 -bottom-8 mx-auto",
         className,
       )}
       disabled={!canScrollNext}
-      onClick={scrollNext}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        scrollNext()
+        handOffFocus(event.currentTarget, api?.canScrollNext(), "previous")
+      }}
       {...props}
     >
       <ArrowGlyphs direction={orientation === "horizontal" ? "right" : "down"} />
@@ -248,7 +290,10 @@ function CarouselIndicator({
       className={cn("m-0 font-text type-ui text-ink tabular-nums", className)}
       {...props}
     >
-      <span aria-hidden="true">{format(selectedIndex + 1, snapCount)}</span>
+      <span aria-hidden="true" className="px-px">
+        {format(selectedIndex + 1, snapCount)}
+        <PixelSnap />
+      </span>
       <span className="sr-only">{formatLabel(selectedIndex + 1, snapCount)}</span>
     </p>
   )

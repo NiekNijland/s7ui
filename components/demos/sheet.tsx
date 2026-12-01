@@ -22,7 +22,7 @@ export default function SheetDemo() {
     <div className="flex flex-wrap gap-4">
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="default">Get Info</Button>
+          <Button>Get Info</Button>
         </SheetTrigger>
         <SheetContent title="Newsletter Info">
           <SheetHeader>

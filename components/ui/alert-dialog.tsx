@@ -4,6 +4,7 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { rememberOpener, returnToOpener } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
 
 /*
@@ -52,8 +53,11 @@ function AlertDialogContent({
   className,
   children,
   size = "default",
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & { size?: "default" | "sm" }) {
+  const opener = React.useRef<HTMLElement | null>(null)
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -61,10 +65,18 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          "group/alert-dialog-content fixed top-1/3 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/3 flex-col s7-modal-frame text-ink outline-hidden",
+          "group/alert-dialog-content fixed top-[round(down,33.333dvh,1px)] left-[round(down,50%,1px)] z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] translate-x-[round(down,-50%,1px)] translate-y-[round(down,-33.333%,1px)] flex-col s7-modal-frame text-ink focus-visible:outline-hidden",
           "data-[size=default]:max-w-md data-[size=sm]:max-w-xs",
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          rememberOpener(opener)
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          returnToOpener(opener, event)
+        }}
         {...props}
       >
         <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)] content-start gap-y-4 overflow-y-auto border-2 border-ink p-4">

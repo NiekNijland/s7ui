@@ -49,12 +49,12 @@ const TYPES: DevicePickerDeviceType[] = [
   },
 ]
 
-export default function ChooserDemo() {
+export default function DevicePickerDemo() {
   const [chosen, setChosen] = React.useState("Nothing chosen yet.")
 
   return (
     <div className="flex flex-col gap-3">
-      <Window title="DevicePicker" onClose={() => {}} className="w-fit max-w-full">
+      <Window title="Device Picker" onClose={() => {}} className="w-fit max-w-full">
         <DevicePicker
           types={TYPES}
           defaultTypeId="network-printer"

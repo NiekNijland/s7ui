@@ -4,6 +4,7 @@ import { Accordion as AccordionPrimitive } from "radix-ui"
 import * as React from "react"
 
 import { DisclosureTriangle } from "@/components/ui/disclosure"
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 /*
@@ -84,7 +85,7 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         onClick={(event) => {
           onClick?.(event)
-          if (event.defaultPrevented || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+          if (event.defaultPrevented || prefersReducedMotion()) return
           if (timer.current !== null) window.clearTimeout(timer.current)
           setTurning(true)
           timer.current = window.setTimeout(() => {

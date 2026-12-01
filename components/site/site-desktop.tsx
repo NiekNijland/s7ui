@@ -9,7 +9,7 @@ import { HelpBalloonIcon, CautionIcon } from "@/components/retro/alert-icons"
 import { HelpBalloonsProvider, HelpBalloonsToggle } from "@/components/retro/help-balloons"
 import { Desktop } from "@/components/retro/desktop"
 import { DesktopIcon } from "@/components/retro/desktop-icon"
-import { DocumentIcon, FolderIcon, HardDiskIcon, MailIcon } from "@/components/retro/icons"
+import { ApplicationIcon, DocumentIcon, FolderIcon, HardDiskIcon, MailIcon } from "@/components/retro/icons"
 import { Puzzle } from "@/components/retro/puzzle"
 import { ScreensaverProvider, useScreensaver } from "@/components/retro/screensaver"
 import { StartupScreen } from "@/components/retro/startup-screen"
@@ -29,6 +29,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Bitmap } from "@/components/ui/bitmap"
+import { useWindowManager } from "@/hooks/use-window-manager"
 import {
   Menubar,
   MenubarClock,
@@ -62,6 +63,26 @@ const REPO = "https://github.com/NiekNijland/s7ui"
 /* Throws on purpose: Special → Crash shows the bomb. */
 function Crash(): React.ReactNode {
   throw new TypeError("Crash requested from the Special menu.")
+}
+
+/*
+ * A desk accessory opens frontmost: once its window has mounted (and the
+ * menu has handed focus back to its title), focus the new window, which
+ * activates it and scrolls it into view.
+ */
+function BringToFront({ id }: { id: string }) {
+  const manager = useWindowManager()
+  const activate = manager?.activate
+  const focus = manager?.focus
+  React.useEffect(() => {
+    activate?.(id)
+    // After the menu has put focus back on its title.
+    const timer = window.setTimeout(() => focus?.(id), 50)
+    return () => window.clearTimeout(timer)
+    // Only when the window opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+  return null
 }
 
 function ScreensaverItem() {
@@ -114,121 +135,138 @@ function SiteDesktop({ children, initialActiveId, about, closeHref }: SiteDeskto
           ]}
         >
           <div className="flex h-dvh flex-col overflow-hidden">
-            <Menubar aria-label="s7ui">
-              <MenubarMenu>
-                <MenubarIconTrigger label="s7ui menu">
-                  <Bitmap rows={LOGO} />
-                </MenubarIconTrigger>
-                <MenubarContent>
-                  <MenubarItem onSelect={() => setShowAbout(true)}>About s7ui…</MenubarItem>
-                  <MenubarSeparator />
-                  <MenubarItem onSelect={() => setShowPuzzle(true)}>Puzzle</MenubarItem>
-                  <MenubarItem onSelect={() => setShowNote(true)}>Note Pad</MenubarItem>
-                </MenubarContent>
-              </MenubarMenu>
-              <MenubarMenu>
-                <MenubarTrigger>File</MenubarTrigger>
-                <MenubarContent>
-                  <MenubarItem asChild>
-                    <Link href="/">Open Components</Link>
-                  </MenubarItem>
-                  <MenubarItem disabled={!closeHref} onSelect={() => closeHref && router.push(closeHref)}>
-                    Close Window
-                  </MenubarItem>
-                </MenubarContent>
-              </MenubarMenu>
-              <MenubarMenu>
-                <MenubarTrigger>Special</MenubarTrigger>
-                <MenubarContent>
-                  <MenubarItem disabled={!trashFull} onSelect={() => setConfirmTrash(true)}>
-                    Empty Trash…
-                  </MenubarItem>
-                  <ScreensaverItem />
-                  <MenubarItem onSelect={() => setCrash(true)}>Crash</MenubarItem>
-                  <MenubarSeparator />
-                  <MenubarItem onSelect={restart}>Restart</MenubarItem>
-                </MenubarContent>
-              </MenubarMenu>
-              <MenubarMenu>
-                <MenubarTrigger>Help</MenubarTrigger>
-                <MenubarContent>
-                  <HelpBalloonsToggle />
-                  <MenubarSeparator />
-                  <MenubarItem asChild>
-                    <a href={REPO}>s7ui on GitHub</a>
-                  </MenubarItem>
-                </MenubarContent>
-              </MenubarMenu>
-              <MenubarEnd>
-                <MenubarClock />
-                <span aria-hidden="true" className="grid place-items-center px-2">
-                  <HelpBalloonIcon />
-                </span>
-              </MenubarEnd>
-            </Menubar>
+            <header>
+              <Menubar aria-label="s7ui">
+                <MenubarMenu>
+                  <MenubarIconTrigger label="s7ui menu">
+                    <Bitmap rows={LOGO} />
+                  </MenubarIconTrigger>
+                  <MenubarContent>
+                    <MenubarItem onSelect={() => setShowAbout(true)} className="pl-[30px]">
+                      About s7ui…
+                    </MenubarItem>
+                    <MenubarSeparator />
+                    <MenubarItem onSelect={() => setShowPuzzle(true)} className="pl-1.5">
+                      <ApplicationIcon size={16} />
+                      Puzzle
+                    </MenubarItem>
+                    <MenubarItem onSelect={() => setShowNote(true)} className="pl-1.5">
+                      <DocumentIcon size={16} />
+                      Note Pad
+                    </MenubarItem>
+                  </MenubarContent>
+                </MenubarMenu>
+                <MenubarMenu>
+                  <MenubarTrigger>File</MenubarTrigger>
+                  <MenubarContent>
+                    <MenubarItem asChild>
+                      <Link href="/">Open Components</Link>
+                    </MenubarItem>
+                    <MenubarItem disabled={!closeHref} onSelect={() => closeHref && router.push(closeHref)}>
+                      Close Window
+                    </MenubarItem>
+                  </MenubarContent>
+                </MenubarMenu>
+                <MenubarMenu>
+                  <MenubarTrigger>Special</MenubarTrigger>
+                  <MenubarContent>
+                    <MenubarItem disabled={!trashFull} onSelect={() => setConfirmTrash(true)}>
+                      Empty Trash…
+                    </MenubarItem>
+                    <ScreensaverItem />
+                    <MenubarItem onSelect={() => setCrash(true)}>Crash</MenubarItem>
+                    <MenubarSeparator />
+                    <MenubarItem onSelect={restart}>Restart</MenubarItem>
+                  </MenubarContent>
+                </MenubarMenu>
+                <MenubarEnd>
+                  <MenubarClock />
+                  {/* The Help menu is the balloon at the right, as in System 7. */}
+                  <MenubarMenu>
+                    <MenubarIconTrigger label="Help">
+                      <HelpBalloonIcon />
+                    </MenubarIconTrigger>
+                    <MenubarContent align="end">
+                      <HelpBalloonsToggle />
+                      <MenubarSeparator />
+                      <MenubarItem asChild>
+                        <a href={REPO}>s7ui on GitHub</a>
+                      </MenubarItem>
+                    </MenubarContent>
+                  </MenubarMenu>
+                </MenubarEnd>
+              </Menubar>
+            </header>
 
-            <Desktop
-              className="min-h-0 flex-1 overflow-auto"
-              pattern="gray"
-              screenCorners
-              initialActiveId={initialActiveId}
-              iconsLabel="Desktop"
-              icons={
-                <>
-                  <DesktopIcon icon={<HardDiskIcon />} label="s7ui HD" asChild>
-                    <Link href="/" />
-                  </DesktopIcon>
-                  <DesktopIcon icon={<DocumentIcon />} label="Read Me" asChild>
-                    <Link href="/#read-me" />
-                  </DesktopIcon>
-                  <DesktopIcon icon={<FolderIcon />} label="GitHub" href={REPO} />
-                </>
-              }
-              trash={<Trash full={trashFull} onOpen={() => trashFull && setConfirmTrash(true)} />}
-            >
-              {children}
+            {/* Landmarks: the menu bar is the banner, the desktop (icons, windows, Trash) the main content. */}
+            <main className="flex min-h-0 flex-1 flex-col">
+              <Desktop
+                className="min-h-0 flex-1 overflow-auto"
+                pattern="gray"
+                screenCorners
+                initialActiveId={initialActiveId}
+                iconsLabel="Desktop"
+                icons={
+                  <>
+                    <DesktopIcon icon={<HardDiskIcon />} label="s7ui HD" asChild>
+                      <Link href="/" />
+                    </DesktopIcon>
+                    <DesktopIcon icon={<DocumentIcon />} label="Read Me" asChild>
+                      <Link href="/#read-me" />
+                    </DesktopIcon>
+                    <DesktopIcon icon={<FolderIcon />} label="GitHub" href={REPO} />
+                  </>
+                }
+                trash={<Trash full={trashFull} onOpen={() => trashFull && setConfirmTrash(true)} />}
+              >
+                {children}
 
-              {showAbout && (
-                <Window
-                  windowId="about"
-                  title="About s7ui"
-                  onClose={keepOpen(() => setShowAbout(false))}
-                  className="w-full max-w-xl"
-                >
-                  <AboutPanel
-                    icon={<Bitmap rows={LOGO} scale={4} />}
-                    title="s7ui"
-                    version={`${about.count} registry items · MIT · drawn pixel by pixel`}
-                    totalMemory={about.total}
-                    largestUnusedBlock={0}
-                    items={about.items}
-                    labels={{ totalMemory: "Source on disk:", largestUnusedBlock: "Apple artwork included:" }}
+                {showAbout && (
+                  <Window
+                    windowId="about"
+                    title="About s7ui"
+                    onClose={keepOpen(() => setShowAbout(false))}
+                    className="w-full max-w-xl md:absolute md:top-16 md:left-24"
+                  >
+                    <BringToFront id="about" />
+                    <AboutPanel
+                      icon={<Bitmap rows={LOGO} scale={4} />}
+                      title="s7ui"
+                      version={`${about.count} registry items · MIT · drawn pixel by pixel`}
+                      totalMemory={about.total}
+                      largestUnusedBlock={0}
+                      items={about.items}
+                      labels={{ totalMemory: "Source on disk:", largestUnusedBlock: "Apple artwork included:" }}
+                    />
+                  </Window>
+                )}
+                {showPuzzle && (
+                  <Window
+                    windowId="puzzle"
+                    title="Puzzle"
+                    onClose={keepOpen(() => setShowPuzzle(false))}
+                    className="w-fit md:absolute md:top-24 md:left-40"
+                  >
+                    <BringToFront id="puzzle" />
+                    <Puzzle />
+                  </Window>
+                )}
+                {showNote && (
+                  <StickyNote
+                    title="Note Pad"
+                    onClose={() => setShowNote(false)}
+                    // The Note Pad desk accessory: a white pad with a page curl.
+                    color="var(--s7-white, #fff)"
+                    className="w-72 md:absolute md:top-20 md:left-56 md:z-40"
+                    pages={[
+                      <p key="1">Every pixel in this kit was drawn from scratch. No Apple artwork inside.</p>,
+                      <p key="2">Press Alt and an arrow key on a title bar to move a window without a mouse.</p>,
+                      <p key="3">Double-click a title bar to roll the window up.</p>,
+                    ]}
                   />
-                </Window>
-              )}
-              {showPuzzle && (
-                <Window
-                  windowId="puzzle"
-                  title="Puzzle"
-                  onClose={keepOpen(() => setShowPuzzle(false))}
-                  className="w-fit"
-                >
-                  <Puzzle />
-                </Window>
-              )}
-              {showNote && (
-                <StickyNote
-                  title="Note Pad"
-                  onClose={() => setShowNote(false)}
-                  className="w-72"
-                  pages={[
-                    <p key="1">Every pixel in this kit was drawn from scratch. No Apple artwork inside.</p>,
-                    <p key="2">Press Alt and an arrow key on a title bar to move a window without a mouse.</p>,
-                    <p key="3">Double-click a title bar to roll the window up.</p>,
-                  ]}
-                />
-              )}
-            </Desktop>
+                )}
+              </Desktop>
+            </main>
           </div>
 
           <AlertDialog open={confirmTrash} onOpenChange={setConfirmTrash}>
@@ -248,7 +286,7 @@ function SiteDesktop({ children, initialActiveId, about, closeHref }: SiteDeskto
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <SystemErrorBoundary variant="screen" resetKeys={[crash]} onReset={() => setCrash(false)}>
+          <SystemErrorBoundary variant="screen" backdrop="none" resetKeys={[crash]} onReset={() => setCrash(false)}>
             {crash && <Crash />}
           </SystemErrorBoundary>
         </StartupScreen>

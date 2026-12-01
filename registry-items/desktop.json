@@ -8,7 +8,8 @@
       "radix-ui"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -46,6 +47,7 @@
     "title": "Trash",
     "description": "The Trash as a desktop icon, empty or full (bulging can, lid pushed up by paper).",
     "registryDependencies": [
+      "@s7ui/theme",
       "@s7ui/desktop-icon",
       "@s7ui/icons"
     ],
@@ -82,10 +84,11 @@
     "name": "sticky-note",
     "type": "registry:component",
     "title": "Sticky note",
-    "description": "A pale yellow sticky note with a small close box; with pages it becomes a Note Pad with a page curl and a 2/4 indicator.",
+    "description": "A pale yellow sticky note with a small close box; with pages it becomes a note pad with a page curl and a 2/4 indicator.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/bitmap"
+      "@s7ui/bitmap",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -105,7 +108,8 @@
     "description": "Welcome box with a mascot, progress bar and extension icons parading along the bottom. Once per session, at most a second, skippable, skipped under reduced motion, aria-hidden over the content.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/icons"
+      "@s7ui/icons",
+      "@s7ui/use-media-query"
     ],
     "files": [
       {
@@ -121,13 +125,15 @@
   {
     "name": "desktop-patterns",
     "type": "registry:block",
-    "title": "Desktop Patterns",
+    "title": "Desktop patterns",
     "description": "Control panel to pick a desktop pattern: magnified tile, preview with arrows, a radio group for the keyboard and \"Set Desktop Pattern\". Optionally saved in localStorage.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/bitmap",
       "@s7ui/button",
-      "@s7ui/desktop"
+      "@s7ui/desktop",
+      "@s7ui/stored-value",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -144,7 +150,7 @@
     "name": "puzzle",
     "type": "registry:component",
     "title": "Puzzle",
-    "description": "The Puzzle desk accessory: a 4×4 sliding puzzle that is always solvable, with tiles as buttons, arrow-key moves and a \"Solved in N moves\" message.",
+    "description": "A sliding-puzzle desk accessory in the spirit of the classic one: a 4×4 puzzle that is always solvable, with tiles as buttons, arrow-key moves and a \"Solved in N moves\" message.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/button"

@@ -51,7 +51,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable} h-full`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrains.variable} h-full [--s7-sheet-top:calc(var(--s7-menubar-height)+1px)]`}
+    >
       <head>
         <link rel="preload" href="/fonts/s7-chrome.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/s7-text.woff2" as="font" type="font/woff2" crossOrigin="" />

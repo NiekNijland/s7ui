@@ -37,6 +37,22 @@
     ]
   },
   {
+    "name": "pixel-snap",
+    "type": "registry:ui",
+    "title": "Pixel snap",
+    "description": "Keeps bitmap labels on whole device pixels: <PixelSnap /> (or the usePixelSnap ref) moves a centred label's text to the nearest whole pixel by trading up to half a pixel of padding, so the face never smears into gray at 1x.",
+    "categories": [
+      "theme"
+    ],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "components/ui/pixel-snap.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
     "name": "button",
     "type": "registry:ui",
     "title": "Button",
@@ -46,7 +62,8 @@
       "class-variance-authority"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -62,10 +79,11 @@
     "name": "scroll-area",
     "type": "registry:ui",
     "title": "Scroll area",
-    "description": "System 7 scroll bars over native scrolling: arrows with a stem, checker track, square thumb, grow box.",
+    "description": "Scroll bars in the System 7 style over native scrolling: arrows with a stem, checker track, square thumb, grow box.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/pixel-glyphs"
+      "@s7ui/pixel-glyphs",
+      "@s7ui/use-press-repeat"
     ],
     "files": [
       {
@@ -90,19 +108,22 @@
     ],
     "categories": [
       "window"
+    ],
+    "registryDependencies": [
+      "@s7ui/use-media-query"
     ]
   },
   {
     "name": "window",
     "type": "registry:component",
     "title": "Window",
-    "description": "Document window with active/inactive title bar, close and zoom boxes, WindowShade, Finder header, scroll bars and dragging.",
+    "description": "Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars and dragging.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/pixel-glyphs",
       "@s7ui/scroll-area",
       "@s7ui/window-manager",
-      "@s7ui/title-bar-box"
+      "@s7ui/title-bar-box",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -118,7 +139,7 @@
     "name": "title-bar-box",
     "type": "registry:ui",
     "title": "Title bar box",
-    "description": "The 11\u00d711 close and zoom box with a pressed state and a 24px hit area, for windows, dialogs and notes.",
+    "description": "The 11×11 close and zoom box with a pressed state and a 24px hit area, for windows, dialogs and notes.",
     "categories": [
       "window"
     ],

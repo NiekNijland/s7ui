@@ -2,7 +2,14 @@
 
 import * as React from "react"
 
-import { TitleBarBox, type TitleBarBoxProps } from "@/components/ui/title-bar-box"
+import {
+  TitleBar,
+  TitleBarBox,
+  TitleBarStripes,
+  titleBarTitleClass,
+  type TitleBarBoxProps,
+} from "@/components/ui/title-bar-box"
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { ScrollArea, type ScrollAreaProps } from "@/components/ui/scroll-area"
 import { useManagedWindow, useWindowManager, type Offset } from "@/hooks/use-window-manager"
 import { cn } from "@/lib/utils"
@@ -27,6 +34,37 @@ import { cn } from "@/lib/utils"
  */
 
 const SMALL_SCREEN_QUERY = "(min-width: 900px)"
+
+/*
+ * A modal dialog makes the front window inactive, as on a real Mac: while
+ * an open dialog or alert dialog has hidden the rest of the page from
+ * assistive tech (Radix sets aria-hidden on everything outside it), a
+ * window outside the dialog draws itself inactive. Menus also hide the
+ * page but are not dialogs, so they leave the stripes alone.
+ */
+const OPEN_MODAL = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [data-s7-modal]'
+
+function useBehindModal(ref: React.RefObject<HTMLElement | null>) {
+  const [behind, setBehind] = React.useState(false)
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const check = () =>
+      setBehind(
+        element.closest('[aria-hidden="true"], [inert]') !== null && document.querySelector(OPEN_MODAL) !== null,
+      )
+    const observer = new MutationObserver(check)
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["aria-hidden", "inert", "data-state"],
+    })
+    check()
+    return () => observer.disconnect()
+  }, [ref])
+  return behind
+}
 
 function canDrag() {
   return typeof window !== "undefined" && window.matchMedia(`(pointer: fine) and ${SMALL_SCREEN_QUERY}`).matches
@@ -61,6 +99,11 @@ type WindowCloseEvent = {
   readonly defaultPrevented: boolean
 }
 
+type WindowLabels = {
+  close: string
+  zoom: string
+}
+
 type TitleTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div" | "p" | "span"
 
 type WindowProps = Omit<React.ComponentProps<"section">, "title"> & {
@@ -81,9 +124,12 @@ type WindowProps = Omit<React.ComponentProps<"section">, "title"> & {
   returnFocusRef?: React.RefObject<HTMLElement | null>
   /** Where the close animation goes (an icon), with a provider `animate`. */
   closeTo?: DOMRect | Element | null
-  /** Accessible names for the title bar boxes (English by default). */
+  /** Accessible name of the close box. Same as labels.close. */
   closeLabel?: string
+  /** Accessible name of the zoom box. Same as labels.zoom. */
   zoomLabel?: string
+  /** Replace the English strings (closeLabel/zoomLabel win when set). */
+  labels?: Partial<WindowLabels>
   /** Show the zoom box. Zooming adds data-zoomed for the layout to act on. */
   zoomable?: boolean
   /** Allow WindowShade. */
@@ -119,8 +165,9 @@ function Window({
   closable,
   returnFocusRef,
   closeTo,
-  closeLabel = "Close",
-  zoomLabel = "Zoom",
+  closeLabel: closeLabelProp,
+  zoomLabel: zoomLabelProp,
+  labels,
   zoomable = false,
   shadeable = true,
   draggable = false,
@@ -135,12 +182,15 @@ function Window({
   onFocusCapture,
   ...props
 }: WindowProps) {
+  const closeLabel = closeLabelProp ?? labels?.close ?? "Close"
+  const zoomLabel = zoomLabelProp ?? labels?.zoom ?? "Zoom"
   const sectionRef = React.useRef<HTMLElement>(null)
   const titleRef = React.useRef<HTMLElement>(null)
   const managed = useManagedWindow(windowId, { element: sectionRef, focusTarget: titleRef })
   const manager = useWindowManager()
   const playOpen = windowId ? manager?.playOpen : undefined
   const active = activeProp ?? managed.active
+  const behindModal = useBehindModal(sectionRef)
   const [ghost, setGhost] = React.useState<Offset | null>(null)
   const drag = React.useRef<DragState | null>(null)
   // Was the window inactive when this pointer went down? Then the click only activates.
@@ -257,7 +307,7 @@ function Window({
     <section
       ref={sectionRef}
       data-slot="window"
-      data-active={active}
+      data-active={active && !behindModal}
       data-shaded={shaded}
       data-zoomed={managed.zoomed}
       aria-labelledby={titleId}
@@ -278,8 +328,9 @@ function Window({
       }}
       {...props}
     >
-      <div
+      <TitleBar
         data-slot="window-titlebar"
+        stripes={false}
         onPointerDown={onTitlePointerDown}
         onDoubleClick={(event) => {
           // The title button already toggled on the first click.
@@ -288,21 +339,18 @@ function Window({
         }}
         className={cn(
           // s7-titlebar: white, or the bevelled gray face in the colour appearance.
-          "relative flex shrink-0 touch-none items-center justify-center s7-titlebar select-none",
+          "touch-none",
           "group-data-[active=false]/window:bg-paper group-data-[active=false]/window:shadow-none",
-          shaded ? "h-(--s7-titlebar-height)" : "h-[calc(var(--s7-titlebar-height)+1px)] border-b border-ink",
+          shaded && "h-(--s7-titlebar-height) border-b-0",
         )}
       >
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-(--s7-titlebar-inset) top-[3px] h-[11px] s7-titlebar-stripes group-data-[active=false]/window:hidden"
-        />
+        <TitleBarStripes className="group-data-[active=false]/window:hidden" />
         {showClose && (
           <TitleBarBox
             label={closeLabel}
             side="left"
             onClick={close}
-            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0"
+            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0 group-data-[active=false]/window:focus-visible:opacity-100"
           />
         )}
         <TitleElement
@@ -310,7 +358,10 @@ function Window({
           ref={shadeable ? undefined : (titleRef as React.Ref<never>)}
           tabIndex={shadeable ? undefined : -1}
           data-slot="window-title"
-          className="relative m-0 max-w-[calc(100%-64px)] truncate bg-(--s7-titlebar-face) px-1.5 font-chrome type-chrome group-data-[active=false]/window:bg-paper group-data-[active=false]/window:text-gray-dark focus-visible:outline-hidden"
+          className={cn(
+            titleBarTitleClass,
+            "group-data-[active=false]/window:bg-paper group-data-[active=false]/window:text-gray-dark focus-visible:outline-hidden",
+          )}
         >
           {shadeable ? (
             <button
@@ -341,6 +392,7 @@ function Window({
           ) : (
             title
           )}
+          <PixelSnap />
         </TitleElement>
         {zoomable && (
           <TitleBarBox
@@ -349,10 +401,10 @@ function Window({
             side="right"
             aria-pressed={managed.zoomed}
             onClick={managed.toggleZoom}
-            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0"
+            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0 group-data-[active=false]/window:focus-visible:opacity-100"
           />
         )}
-      </div>
+      </TitleBar>
 
       <div id={bodyId} hidden={shaded} className={cn("flex min-h-0 flex-1 flex-col", bodyClassName)}>
         {header && (
@@ -384,4 +436,4 @@ function Window({
   )
 }
 
-export { Window, TitleBarBox, type WindowProps, type WindowCloseEvent, type TitleBarBoxProps }
+export { Window, TitleBarBox, type WindowLabels, type WindowProps, type WindowCloseEvent, type TitleBarBoxProps }

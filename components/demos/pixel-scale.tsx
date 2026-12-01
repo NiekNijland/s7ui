@@ -12,7 +12,7 @@ export default function PixelScaleDemo() {
       <p className="m-0 font-text type-ui text-gray-dark">
         Drag the bottom-right corner of the frame to resize it. The 160×100 scene below only ever grows by whole steps.
       </p>
-      <div className="w-full max-w-[720px] min-w-[200px] resize-x overflow-hidden border border-dashed border-gray-dark p-2">
+      <div className="w-full max-w-[720px] min-w-[200px] resize-x overflow-hidden border border-ink p-2">
         <PixelScale width={160} height={100} onScaleChange={setScale}>
           <div className="flex h-full flex-col s7-desktop">
             <div className="flex h-4 items-center border-b border-ink bg-paper px-1 font-chrome type-chrome">Scene</div>

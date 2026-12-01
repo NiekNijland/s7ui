@@ -25,7 +25,8 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       className={cn(
         inputBase,
         "h-(--s7-control-height) py-0",
-        "file:mr-2 file:h-full file:border-0 file:bg-transparent file:font-chrome file:type-chrome file:text-ink",
+        // The file chooser's button is a small push button: 1px frame, rounded, inverts while pressed.
+        "file:mr-2 file:-ml-1 file:h-[calc(var(--s7-control-height)-4px)] file:rounded-(--s7-radius-button) file:border file:border-solid file:border-ink file:bg-paper file:px-2 file:font-chrome file:type-chrome file:text-ink file:active:bg-ink file:active:text-paper",
         className,
       )}
       {...props}

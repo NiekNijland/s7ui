@@ -78,10 +78,13 @@ function Bitmap({ rows, palette, scale = 1, title, className, ...props }: Bitmap
   const width = bitmapWidth(rows)
   const height = rows.length
   const paths = bitmapPaths(rows, palette ? { ...DEFAULT_PALETTE, ...palette } : DEFAULT_PALETTE)
+  // Drawn only in currentColor: forced colours let it take the control's text colour (globals.css).
+  const inkOnly = paths.size === 1 && paths.has("currentColor")
 
   return (
     <svg
       data-slot="bitmap"
+      data-ink-only={inkOnly ? "" : undefined}
       width={width * scale}
       height={height * scale}
       viewBox={`0 0 ${width} ${height}`}

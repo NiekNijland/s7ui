@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { bayerMatrix } from "@/lib/dither"
 import { cn } from "@/lib/utils"
 
 /*
@@ -48,30 +49,9 @@ type OneBitProps = React.ComponentProps<"div"> & {
 
 type Rgb = [number, number, number]
 
-/* 8×8 Bayer matrix, row-major, 0…63. */
-function bayer8() {
-  let size = 1
-  let matrix = [0]
-  while (size < 8) {
-    const next: number[] = []
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const v = matrix[y * size + x] * 4
-        next[y * size * 2 + x] = v
-        next[y * size * 2 + x + size] = v + 2
-        next[(y + size) * size * 2 + x] = v + 3
-        next[(y + size) * size * 2 + x + size] = v + 1
-      }
-    }
-    matrix = next
-    size *= 2
-  }
-  return matrix
-}
-
 /** The threshold tile: 8×8 gray cells, each (index + 0.5) / 64 bright. */
 const BAYER_TILE = (() => {
-  const cells = bayer8()
+  const cells = bayerMatrix(8)
     .map((value, index) => {
       const gray = Math.round(((value + 0.5) / 64) * 255)
       return `<rect x='${index % 8}' y='${Math.floor(index / 8)}' width='1' height='1' fill='rgb(${gray},${gray},${gray})'/>`

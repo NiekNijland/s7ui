@@ -267,8 +267,15 @@
     --s7-grow-line: initial;
     --s7-grow-light: initial;
     --s7-grow-face: initial;
-    /* Selected desktop icons. */
-    --s7-selected-icon-filter: brightness(50%);
+    /* Selected icons: inverted inside their mask, as on a 1-bit screen. */
+    --s7-selected-icon-filter: grayscale(1) invert(1);
+    /* Colour that only exists on a colour screen: ink (or paper) in 1-bit. */
+    --s7-destructive: var(--s7-black);
+    --s7-progress-fill: var(--s7-black);
+    --s7-icon-led: var(--s7-white);
+    --s7-icon-seal: var(--s7-black);
+    --s7-note-paper: var(--s7-white);
+    --s7-note-bar-mix: 100%;
     /* Desktop (repeated so a "bw" subtree inside a colour one resets it). */
     --s7-desktop: var(--s7-white);
     --s7-desktop-pattern: var(--s7-pattern-gray);
@@ -320,6 +327,13 @@
 
       --s7-selected-icon-filter: brightness(35%) sepia(100%) hue-rotate(200deg) saturate(200%);
 
+      --s7-destructive: var(--s7-red);
+      --s7-progress-fill: var(--s7-gray-dark);
+      --s7-icon-led: var(--s7-green);
+      --s7-icon-seal: var(--s7-red);
+      --s7-note-paper: #fefe9c;
+      --s7-note-bar-mix: 82%;
+
       /*
        * The default desktop becomes a soft gray dither (gray bits on white);
        * a pattern picked on the Desktop keeps its black bits.
@@ -328,7 +342,7 @@
     }
   }
 
-  /* Bigger targets: meets WCAG 2.5.8 everywhere. Set on <html> or any subtree. */
+  /* Bigger targets: meets WCAG 2.5.8 (the default density does not). Set on <html> or any subtree. */
   [data-s7-density="comfortable"] {
     --s7-menubar-height: 24px;
     --s7-menu-item-height: 24px;
@@ -387,6 +401,7 @@
  */
 @media (forced-colors: active) {
   [data-highlighted],
+  [data-pressed]:not([data-slot="title-bar-box"]),
   [aria-pressed="true"],
   [aria-selected="true"],
   [aria-current]:not([aria-current="false"]) [data-slot$="-label"],
@@ -399,16 +414,24 @@
   [data-slot="bitmap"] {
     forced-color-adjust: none;
   }
+  /*
+   * Ink-only glyphs (check marks, triangles, ⌘) and chrome drawings marked
+   * data-glyph (the radio ring) take the control's forced text colour, and
+   * their white becomes Canvas: otherwise un-forced black ink lands on a
+   * black Canvas in dark high-contrast themes.
+   */
+  [data-slot="bitmap"]:is([data-ink-only], [data-glyph]) {
+    forced-color-adjust: preserve-parent-color;
+    --s7-white: Canvas;
+  }
 }
 
 /*
- * Selected icons darken: 50% in the 1-bit look, a navy tint in colour.
- * Matches the `…:brightness-50` selected-state class of desktop icons,
- * Finder views and the Chooser. Only inside an explicit appearance, so the
- * default is untouched.
+ * Selected icons: inverted inside their mask in the 1-bit look, a navy tint
+ * in colour. Icons opt in with `data-s7-selected-icon`.
  */
-[data-s7-appearance] :is([data-selected="true"], [aria-selected="true"]) [class*=":brightness-50"] {
-  filter: var(--s7-selected-icon-filter);
+:is([data-selected="true"], [aria-selected="true"]) [data-s7-selected-icon] {
+  filter: var(--s7-selected-icon-filter, grayscale(1) invert(1));
 }
 
 /* Chrome text: the bitmap face, without kerning, ligatures or fake styles. */

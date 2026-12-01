@@ -5,8 +5,12 @@
     "title": "Calculator",
     "description": "A desk calculator in the spirit of the classic Calculator desk accessory: a display over a keypad of square, 1px-framed keys (C, E, =, *, /, -, +, ., 0–9) that invert while pressed. Immediate execution, repeated =, full keyboard input and results rounded for display, so 0.1 + 0.2 shows 0.3.",
     "docs": "Keyboard: digits, . or ,, + - * x /, Enter or = for equals, Esc or C to clear, E or Delete to clear the entry, Backspace to erase a digit. Clicking a key keeps focus on the display so typing carries on; Tab reaches every key. Results are announced politely. ⌘C/Ctrl+C copies the display and pasting a number enters it. Rename any key's spoken name through labels.keys.",
-    "categories": ["desk-accessory"],
-    "registryDependencies": ["@s7ui/theme"],
+    "categories": [
+      "desk-accessory"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
     "files": [
       {
         "path": "components/retro/calculator.tsx",
@@ -17,11 +21,19 @@
   {
     "name": "alarm-clock",
     "type": "registry:component",
-    "title": "Alarm Clock",
+    "title": "Alarm clock",
     "description": "A compact clock strip in the spirit of the classic Alarm Clock desk accessory: the time with ticking seconds and a disclosure that opens the date and an alarm row with hour and minute spin buttons, little arrows and an alarm-clock toggle. When the alarm goes off, onAlarm is called and the clock icon flashes.",
     "docs": "Client-only time (the server renders an empty strip, so no hydration mismatch). The alarm is a 24-hour \"HH:MM\" string, controlled or not, as are alarmOn and expanded. The component never makes a sound: play one in onAlarm. The flashing icon stops when clicked or when the alarm is switched off, and stays still under prefers-reduced-motion. AlarmClockIcon (with ringing and flashing) is exported for your menu bar.",
-    "categories": ["desk-accessory"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/little-arrows"],
+    "categories": [
+      "desk-accessory"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/little-arrows",
+      "@s7ui/disclosure",
+      "@s7ui/use-media-query"
+    ],
     "files": [
       {
         "path": "components/retro/alarm-clock.tsx",
@@ -32,11 +44,19 @@
   {
     "name": "keyboard-viewer",
     "type": "registry:component",
-    "title": "Keyboard Viewer",
+    "title": "Keyboard viewer",
     "description": "An on-screen keyboard in the spirit of the Key Caps desk accessory: a compact ANSI keyboard with square keycaps that invert while the physical keys are held, Shift and Option layers, a text field that shows what you type, and highlighted shortcuts.",
-    "docs": "Listens on window keydown/keyup by KeyboardEvent.code only while mounted and listening (default true). highlight={[\"⌘K\", { keys: \"⇧⌘P\", label: \"Command palette\" }]} marks keys with a heavy frame and lists the shortcuts as text; the drawn keyboard itself is aria-hidden. With typeAnywhere (default) keys typed while nothing else has focus go into the field. Legends follow a US layout; override any of them per layer through layout.",
-    "categories": ["desk-accessory"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/input", "@s7ui/modifier-glyphs"],
+    "docs": "Listens on window keydown/keyup by KeyboardEvent.code only while mounted and listening (default true). highlight={[\"⌘K\", { keys: \"⇧⌘P\", label: \"Command palette\" }]} marks keys with a heavy frame and lists the shortcuts as text; the drawn keyboard itself is aria-hidden. With typeAnywhere (default) keys typed while nothing else has focus go into the field. Legends follow a US layout; override any of them per layer through layout. typeAnywhere (off by default) routes typing on the page body into the field; Space, IME composition and keys while a modal is open are never taken.",
+    "categories": [
+      "desk-accessory"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/input",
+      "@s7ui/modifier-glyphs",
+      "@s7ui/keyboard-utils"
+    ],
     "files": [
       {
         "path": "components/retro/keyboard-viewer.tsx",
@@ -47,11 +67,18 @@
   {
     "name": "clipboard-book",
     "type": "registry:component",
-    "title": "Clipboard Book",
+    "title": "Clipboard book",
     "description": "A page viewer in the spirit of the Scrapbook desk accessory: one clipping per page, a \"3 of 12\" counter with a type badge (\"Picture\", \"Text\") and a horizontal scroll bar to leaf through the pages.",
     "docs": "A WAI-ARIA carousel (aria-roledescription=\"carousel\" with \"slide\" pages in a polite live region). ←/→ turn pages anywhere in the book; the scroll box is a slider (arrows, Page Up/Down, Home/End) that you can also click or drag. Pass items with content, or renderItem to draw pages yourself.",
-    "categories": ["desk-accessory"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/pixel-glyphs"],
+    "categories": [
+      "desk-accessory"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/keyboard-utils",
+      "@s7ui/use-press-repeat"
+    ],
     "files": [
       {
         "path": "components/retro/clipboard-book.tsx",
@@ -65,8 +92,14 @@
     "title": "Application menu",
     "description": "The application menu at the right end of the menu bar: the active application's small icon as the title, then Hide <app>, Hide Others, Show All and the running applications with a check on the active one and dimmed icons for hidden ones.",
     "docs": "Put it in MenubarEnd. Data-driven: pass apps (id, name, 16×16 icon, hidden), activeId and the onActivate, onHide, onHideOthers and onShowAll callbacks; you keep the state. Applications are radio items, so screen readers hear which one is active. Every label can be replaced.",
-    "categories": ["menus"],
-    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/menubar"],
+    "categories": [
+      "menus"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/menubar"
+    ],
     "files": [
       {
         "path": "components/retro/application-menu.tsx",

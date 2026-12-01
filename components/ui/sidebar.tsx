@@ -11,6 +11,8 @@ import { Separator } from "@/components/ui/separator"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useIsMobile } from "@/hooks/use-is-mobile"
+import { isEditableTarget, isInsideOrBehindModal } from "@/lib/keyboard"
+import { readStoredValue, subscribeToStoredValues, writeStoredValue } from "@/lib/stored-value"
 import { cn } from "@/lib/utils"
 
 /*
@@ -23,7 +25,13 @@ import { cn } from "@/lib/utils"
  *   screen readers, and show in a balloon with `tooltip`).
  * - `collapsible="offcanvas"` slides it away; `"none"` keeps it fixed.
  * - Below 768px it becomes a sheet: a window sliding in from the edge.
- * - ⌘B / Ctrl+B toggles it; the state is kept in a cookie.
+ * - ⌘B / Ctrl+B toggles it (not while typing in a field or while a modal
+ *   layer is open).
+ * - The state is written to the `sidebar_state` cookie, as in shadcn, so a
+ *   server can read it into `defaultOpen` (the name stays shadcn's: a
+ *   colon is not allowed in a cookie name, so it can't be `s7ui:`). In a
+ *   client-only app (Vite, Inertia) pass `storageKey="s7ui:sidebar"` to
+ *   remember it in localStorage instead.
  *
  * The panel is `fixed` to the viewport, as in shadcn. To place it inside
  * a box, give SidebarProvider a height and Sidebar `className="absolute h-full"`.
@@ -56,10 +64,17 @@ function useSidebar() {
   return context
 }
 
+function parseStoredOpen(raw: string | null) {
+  return raw === "true" ? true : raw === "false" ? false : null
+}
+
+const nothingStoredOnServer = () => null
+
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  storageKey,
   className,
   style,
   children,
@@ -68,24 +83,45 @@ function SidebarProvider({
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * localStorage key (e.g. "s7ui:sidebar") to remember the state in
+   * client-only apps. Off by default: the cookie is always written.
+   */
+  storageKey?: string
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
+  // The stored state (storageKey only); null on the server and in hydration.
+  const stored = React.useSyncExternalStore(
+    subscribeToStoredValues,
+    () => (storageKey ? parseStoredOpen(readStoredValue(storageKey)) : null),
+    nothingStoredOnServer,
+  )
+
   // The sidebar's state, internal unless `open` is given.
   const [_open, _setOpen] = React.useState(defaultOpen)
-  const open = openProp ?? _open
+  const open = openProp ?? stored ?? _open
+
+  // The latest state for setOpen, so setOpen (and the shortcut) stay stable.
+  const openRef = React.useRef(open)
+  React.useLayoutEffect(() => {
+    openRef.current = open
+  })
+
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value
+      const openState = typeof value === "function" ? value(openRef.current) : value
+      openRef.current = openState
       if (setOpenProp) {
         setOpenProp(openState)
       } else {
         _setOpen(openState)
       }
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      if (storageKey) writeStoredValue(storageKey, String(openState))
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax`
     },
-    [setOpenProp, open],
+    [setOpenProp, storageKey],
   )
 
   const toggleSidebar = React.useCallback(() => {
@@ -94,10 +130,12 @@ function SidebarProvider({
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        toggleSidebar()
-      }
+      if (event.key.toLowerCase() !== SIDEBAR_KEYBOARD_SHORTCUT || !(event.metaKey || event.ctrlKey)) return
+      if (event.defaultPrevented || event.repeat || event.altKey || event.shiftKey) return
+      // Leave ⌘B to editors (Bold) and to the modal layer above the page.
+      if (isEditableTarget(event.target) || isInsideOrBehindModal(event.target)) return
+      event.preventDefault()
+      toggleSidebar()
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
@@ -317,9 +355,11 @@ function SidebarRail({
   )
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+/** The page beside the sidebar: a <main>; pass asChild (e.g. a <div>) when the page already has one. */
+function SidebarInset({ className, asChild = false, ...props }: React.ComponentProps<"main"> & { asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "main"
   return (
-    <main
+    <Comp
       data-slot="sidebar-inset"
       className={cn(
         "relative flex w-full min-w-0 flex-1 flex-col bg-paper",
@@ -412,7 +452,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "flex h-(--s7-row-height) shrink-0 items-center gap-1.5 px-2 font-text type-ui text-gray-dark outline-hidden",
+        "flex h-(--s7-row-height) shrink-0 items-center gap-1.5 px-2 font-text type-ui text-gray-dark",
         "group-data-[collapsible=icon]:hidden",
         "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink focus-visible:outline-dotted",
         "[&>svg]:shrink-0",
@@ -435,7 +475,7 @@ function SidebarGroupAction({
       data-slot="sidebar-group-action"
       data-sidebar="group-action"
       className={cn(
-        "absolute top-2 right-2 flex size-(--s7-row-height) cursor-default items-center justify-center border-0 bg-transparent p-0 text-ink outline-hidden",
+        "absolute top-2 right-2 flex size-(--s7-row-height) cursor-default items-center justify-center border-0 bg-transparent p-0 text-ink",
         "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
         "active:bg-highlight active:text-highlight-foreground",
         "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink focus-visible:outline-dotted",
@@ -491,7 +531,7 @@ const rowInvertClass = [
 
 const sidebarMenuButtonVariants = cva(
   [
-    "peer/menu-button relative flex w-full min-w-0 cursor-default items-center gap-1.5 overflow-hidden border-0 bg-paper px-2 text-left font-text type-ui text-ink no-underline outline-hidden select-none",
+    "peer/menu-button relative flex w-full min-w-0 cursor-default items-center gap-1.5 overflow-hidden border-0 bg-paper px-2 text-left font-text type-ui text-ink no-underline select-none",
     "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink focus-visible:outline-dotted data-[active=true]:focus-visible:outline-paper",
     rowInvertClass,
     "disabled:pointer-events-none disabled:text-gray-mid aria-disabled:pointer-events-none aria-disabled:text-gray-mid",
@@ -574,7 +614,7 @@ function SidebarMenuAction({
       data-slot="sidebar-menu-action"
       data-sidebar="menu-action"
       className={cn(
-        "absolute top-0 right-1 flex size-(--s7-row-height) cursor-default items-center justify-center border-0 bg-transparent p-0 text-ink outline-hidden",
+        "absolute top-0 right-1 flex size-(--s7-row-height) cursor-default items-center justify-center border-0 bg-transparent p-0 text-ink",
         "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
         "peer-data-[active=true]/menu-button:text-highlight-foreground active:bg-highlight active:text-highlight-foreground",
         "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink focus-visible:outline-dotted",
@@ -676,7 +716,7 @@ function SidebarMenuSubButton({
       data-size={size}
       data-active={isActive}
       className={cn(
-        "flex h-(--s7-row-height) min-w-0 cursor-default items-center gap-1.5 overflow-hidden px-2 font-text type-ui text-ink no-underline outline-hidden select-none",
+        "flex h-(--s7-row-height) min-w-0 cursor-default items-center gap-1.5 overflow-hidden px-2 font-text type-ui text-ink no-underline select-none",
         "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ink focus-visible:outline-dotted data-[active=true]:focus-visible:outline-paper",
         rowInvertClass,
         "aria-disabled:pointer-events-none aria-disabled:text-gray-mid",

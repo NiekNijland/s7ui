@@ -4,6 +4,7 @@ import { type VariantProps } from "class-variance-authority"
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { toggleVariants } from "@/components/ui/toggle"
 import { cn } from "@/lib/utils"
 
@@ -61,6 +62,7 @@ function ToggleGroup({
     >
       <ToggleGroupContext.Provider value={{ variant, size, spacing, orientation }}>
         {children}
+        <PixelSnap />
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
   )

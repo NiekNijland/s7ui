@@ -2,16 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-01
+## [0.1.0] - 2026-12-02
 
-First public release.
+First public release: 122 registry items.
 
 ### Added
 
-- A shadcn registry of classic-desktop components: windows with a window manager, menus, form controls, file browser views, dialogs and alerts, desk accessories and control panels.
-- Two original bitmap fonts, s7 Chrome and s7 Text, drawn on a 12px grid and released under the SIL OFL 1.1.
-- Effects: 1-bit image dithering, a live 1-bit filter, zoom rectangles, a screensaver with three original modules and a compact-computer bezel.
+- Classic-desktop components in the style of Apple's System 7: windows with a window manager, menus, file browser views (icon and list), standard Open/Save dialogs, alerts, help balloons, desk accessories (calculator, alarm clock, keyboard viewer, clipboard book, puzzle, note pad) and control panels (general controls with an 8×8 pattern editor, sound with synthesized alert sounds, labels, device picker).
+- Modern web components redrawn for the era with shadcn-compatible APIs: card, accordion, alert, avatar, badge, tabs, breadcrumb, pagination, navigation menu, sidebar, sheet, drawer, resizable, popover, hover card, switch, toggle, input group, OTP, field and form, command, combobox, calendar, date picker, table, data table, pixel charts, toasts, carousel and more.
+- Two original bitmap fonts, s7 Chrome and s7 Text, drawn on a 12px grid and released under the SIL OFL 1.1, plus `pixel-snap` to keep bitmap text on whole device pixels.
+- A colour appearance next to the default black-and-white one.
+- Effects: 1-bit image dithering, a live 1-bit filter, zoom rectangles, a screensaver with three original modules, a compact-computer bezel, a shut-down sequence and original cursors.
 - A React error boundary that shows a system error alert with a bomb.
-- Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, forced-colors and reduced-motion support.
+- Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
 [0.1.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.0

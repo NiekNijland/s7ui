@@ -7,7 +7,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "s7ui theme",
-      "description": "1-bit tokens, the 16-colour palette, Finder label colours, 8×8 desktop patterns, density tokens, forced-colours support and the chrome utilities (stripes, checker, dotted lines, frames, font-chrome, font-text).",
+      "description": "1-bit tokens, the 16-colour palette, file label colours, 8×8 desktop patterns, density tokens, forced-colours support, the colour appearance ([data-s7-appearance=color] role tokens) and the chrome utilities (stripes, checker, dotted lines, frames, s7-titlebar, s7-titlebar-stripes, s7-scroll-track, font-chrome, font-text).",
       "categories": [
         "theme"
       ],
@@ -86,77 +86,77 @@
           "radius-button": "var(--s7-radius-button)",
           "shadow-s7": "1px 1px 0 0 var(--s7-black)",
           "shadow-s7-menu": "1px 1px 0 0 var(--s7-black)"
-        },
-        "light": {
-          "background": "var(--s7-white)",
-          "foreground": "var(--s7-black)",
-          "card": "var(--s7-white)",
-          "card-foreground": "var(--s7-black)",
-          "popover": "var(--s7-white)",
-          "popover-foreground": "var(--s7-black)",
-          "primary": "var(--s7-black)",
-          "primary-foreground": "var(--s7-white)",
-          "secondary": "var(--s7-white)",
-          "secondary-foreground": "var(--s7-black)",
-          "muted": "var(--s7-gray-light)",
-          "muted-foreground": "var(--s7-gray-dark)",
-          "accent": "var(--s7-highlight)",
-          "accent-foreground": "var(--s7-highlight-foreground)",
-          "destructive": "var(--s7-red)",
-          "border": "var(--s7-black)",
-          "input": "var(--s7-black)",
-          "ring": "var(--s7-black)",
-          "radius": "0px",
-          "chart-1": "var(--s7-blue)",
-          "chart-2": "var(--s7-red)",
-          "chart-3": "var(--s7-dark-green)",
-          "chart-4": "var(--s7-orange)",
-          "chart-5": "var(--s7-purple)",
-          "sidebar": "var(--s7-white)",
-          "sidebar-foreground": "var(--s7-black)",
-          "sidebar-primary": "var(--s7-black)",
-          "sidebar-primary-foreground": "var(--s7-white)",
-          "sidebar-accent": "var(--s7-highlight)",
-          "sidebar-accent-foreground": "var(--s7-highlight-foreground)",
-          "sidebar-border": "var(--s7-black)",
-          "sidebar-ring": "var(--s7-black)"
-        },
-        "dark": {
-          "background": "var(--s7-white)",
-          "foreground": "var(--s7-black)",
-          "card": "var(--s7-white)",
-          "card-foreground": "var(--s7-black)",
-          "popover": "var(--s7-white)",
-          "popover-foreground": "var(--s7-black)",
-          "primary": "var(--s7-black)",
-          "primary-foreground": "var(--s7-white)",
-          "secondary": "var(--s7-white)",
-          "secondary-foreground": "var(--s7-black)",
-          "muted": "var(--s7-gray-light)",
-          "muted-foreground": "var(--s7-gray-dark)",
-          "accent": "var(--s7-highlight)",
-          "accent-foreground": "var(--s7-highlight-foreground)",
-          "destructive": "var(--s7-red)",
-          "border": "var(--s7-black)",
-          "input": "var(--s7-black)",
-          "ring": "var(--s7-black)",
-          "radius": "0px",
-          "chart-1": "var(--s7-blue)",
-          "chart-2": "var(--s7-red)",
-          "chart-3": "var(--s7-dark-green)",
-          "chart-4": "var(--s7-orange)",
-          "chart-5": "var(--s7-purple)",
-          "sidebar": "var(--s7-white)",
-          "sidebar-foreground": "var(--s7-black)",
-          "sidebar-primary": "var(--s7-black)",
-          "sidebar-primary-foreground": "var(--s7-white)",
-          "sidebar-accent": "var(--s7-highlight)",
-          "sidebar-accent-foreground": "var(--s7-highlight-foreground)",
-          "sidebar-border": "var(--s7-black)",
-          "sidebar-ring": "var(--s7-black)"
         }
       },
       "css": {
+        ":root": {
+          "--background": "var(--s7-white)",
+          "--foreground": "var(--s7-black)",
+          "--card": "var(--s7-white)",
+          "--card-foreground": "var(--s7-black)",
+          "--popover": "var(--s7-white)",
+          "--popover-foreground": "var(--s7-black)",
+          "--primary": "var(--s7-black)",
+          "--primary-foreground": "var(--s7-white)",
+          "--secondary": "var(--s7-white)",
+          "--secondary-foreground": "var(--s7-black)",
+          "--muted": "var(--s7-gray-light)",
+          "--muted-foreground": "var(--s7-gray-dark)",
+          "--accent": "var(--s7-highlight)",
+          "--accent-foreground": "var(--s7-highlight-foreground)",
+          "--destructive": "var(--s7-red)",
+          "--border": "var(--s7-black)",
+          "--input": "var(--s7-black)",
+          "--ring": "var(--s7-black)",
+          "--radius": "0px",
+          "--chart-1": "var(--s7-blue)",
+          "--chart-2": "var(--s7-red)",
+          "--chart-3": "var(--s7-dark-green)",
+          "--chart-4": "var(--s7-orange)",
+          "--chart-5": "var(--s7-purple)",
+          "--sidebar": "var(--s7-white)",
+          "--sidebar-foreground": "var(--s7-black)",
+          "--sidebar-primary": "var(--s7-black)",
+          "--sidebar-primary-foreground": "var(--s7-white)",
+          "--sidebar-accent": "var(--s7-highlight)",
+          "--sidebar-accent-foreground": "var(--s7-highlight-foreground)",
+          "--sidebar-border": "var(--s7-black)",
+          "--sidebar-ring": "var(--s7-black)"
+        },
+        ".dark": {
+          "--background": "var(--s7-white)",
+          "--foreground": "var(--s7-black)",
+          "--card": "var(--s7-white)",
+          "--card-foreground": "var(--s7-black)",
+          "--popover": "var(--s7-white)",
+          "--popover-foreground": "var(--s7-black)",
+          "--primary": "var(--s7-black)",
+          "--primary-foreground": "var(--s7-white)",
+          "--secondary": "var(--s7-white)",
+          "--secondary-foreground": "var(--s7-black)",
+          "--muted": "var(--s7-gray-light)",
+          "--muted-foreground": "var(--s7-gray-dark)",
+          "--accent": "var(--s7-highlight)",
+          "--accent-foreground": "var(--s7-highlight-foreground)",
+          "--destructive": "var(--s7-red)",
+          "--border": "var(--s7-black)",
+          "--input": "var(--s7-black)",
+          "--ring": "var(--s7-black)",
+          "--radius": "0px",
+          "--chart-1": "var(--s7-blue)",
+          "--chart-2": "var(--s7-red)",
+          "--chart-3": "var(--s7-dark-green)",
+          "--chart-4": "var(--s7-orange)",
+          "--chart-5": "var(--s7-purple)",
+          "--sidebar": "var(--s7-white)",
+          "--sidebar-foreground": "var(--s7-black)",
+          "--sidebar-primary": "var(--s7-black)",
+          "--sidebar-primary-foreground": "var(--s7-white)",
+          "--sidebar-accent": "var(--s7-highlight)",
+          "--sidebar-accent-foreground": "var(--s7-highlight-foreground)",
+          "--sidebar-border": "var(--s7-black)",
+          "--sidebar-ring": "var(--s7-black)"
+        },
         "@layer base": {
           ":root": {
             "--s7-black": "#000000",
@@ -229,7 +229,13 @@
             "--s7-grow-line": "initial",
             "--s7-grow-light": "initial",
             "--s7-grow-face": "initial",
-            "--s7-selected-icon-filter": "brightness(50%)",
+            "--s7-selected-icon-filter": "grayscale(1) invert(1)",
+            "--s7-destructive": "var(--s7-black)",
+            "--s7-progress-fill": "var(--s7-black)",
+            "--s7-icon-led": "var(--s7-white)",
+            "--s7-icon-seal": "var(--s7-black)",
+            "--s7-note-paper": "var(--s7-white)",
+            "--s7-note-bar-mix": "100%",
             "--s7-desktop": "var(--s7-white)",
             "--s7-desktop-pattern": "var(--s7-pattern-gray)"
           },
@@ -266,6 +272,12 @@
               "--s7-grow-light": "var(--s7-chrome-light)",
               "--s7-grow-face": "var(--s7-chrome-box)",
               "--s7-selected-icon-filter": "brightness(35%) sepia(100%) hue-rotate(200deg) saturate(200%)",
+              "--s7-destructive": "var(--s7-red)",
+              "--s7-progress-fill": "var(--s7-gray-dark)",
+              "--s7-icon-led": "var(--s7-green)",
+              "--s7-icon-seal": "var(--s7-red)",
+              "--s7-note-paper": "#fefe9c",
+              "--s7-note-bar-mix": "82%",
               "--s7-desktop-pattern": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%23808080'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E\")"
             }
           },
@@ -314,17 +326,21 @@
           }
         },
         "@media (forced-colors: active)": {
-          "[data-highlighted], [aria-pressed=\"true\"], [aria-selected=\"true\"], [aria-current]:not([aria-current=\"false\"]) [data-slot$=\"-label\"], [data-selected=\"true\"] [data-slot$=\"-label\"], [data-state=\"open\"][data-slot$=\"trigger\"]": {
+          "[data-highlighted], [data-pressed]:not([data-slot=\"title-bar-box\"]), [aria-pressed=\"true\"], [aria-selected=\"true\"], [aria-current]:not([aria-current=\"false\"]) [data-slot$=\"-label\"], [data-selected=\"true\"] [data-slot$=\"-label\"], [data-state=\"open\"][data-slot$=\"trigger\"]": {
             "forced-color-adjust": "none",
             "background": "Highlight",
             "color": "HighlightText"
           },
           "[data-slot=\"bitmap\"]": {
             "forced-color-adjust": "none"
+          },
+          "[data-slot=\"bitmap\"]:is([data-ink-only], [data-glyph])": {
+            "forced-color-adjust": "preserve-parent-color",
+            "--s7-white": "Canvas"
           }
         },
-        "[data-s7-appearance] :is([data-selected=\"true\"], [aria-selected=\"true\"]) [class*=\":brightness-50\"]": {
-          "filter": "var(--s7-selected-icon-filter)"
+        ":is([data-selected=\"true\"], [aria-selected=\"true\"]) [data-s7-selected-icon]": {
+          "filter": "var(--s7-selected-icon-filter, grayscale(1) invert(1))"
         },
         "@utility font-chrome": {
           "font-family": "var(--s7-font-chrome)",
@@ -485,6 +501,22 @@
       ]
     },
     {
+      "name": "pixel-snap",
+      "type": "registry:ui",
+      "title": "Pixel snap",
+      "description": "Keeps bitmap labels on whole device pixels: <PixelSnap /> (or the usePixelSnap ref) moves a centred label's text to the nearest whole pixel by trading up to half a pixel of padding, so the face never smears into gray at 1x.",
+      "categories": [
+        "theme"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/pixel-snap.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -494,7 +526,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -510,10 +543,11 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll area",
-      "description": "System 7 scroll bars over native scrolling: arrows with a stem, checker track, square thumb, grow box.",
+      "description": "Scroll bars in the System 7 style over native scrolling: arrows with a stem, checker track, square thumb, grow box.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-glyphs"
+        "@s7ui/pixel-glyphs",
+        "@s7ui/use-press-repeat"
       ],
       "files": [
         {
@@ -538,19 +572,22 @@
       ],
       "categories": [
         "window"
+      ],
+      "registryDependencies": [
+        "@s7ui/use-media-query"
       ]
     },
     {
       "name": "window",
       "type": "registry:component",
       "title": "Window",
-      "description": "Document window with active/inactive title bar, close and zoom boxes, WindowShade, Finder header, scroll bars and dragging.",
+      "description": "Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars and dragging.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-glyphs",
         "@s7ui/scroll-area",
         "@s7ui/window-manager",
-        "@s7ui/title-bar-box"
+        "@s7ui/title-bar-box",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -670,7 +707,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Multi-line text field with the System 7 frame and a 2px focus frame.",
+      "description": "Multi-line text field with a System 7-style frame and a 2px focus frame.",
       "registryDependencies": [
         "@s7ui/theme"
       ],
@@ -818,8 +855,8 @@
       "description": "Key caps and menu-style shortcuts (⌘K) with pixel-drawn modifier signs.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/bitmap",
-        "@s7ui/modifier-glyphs"
+        "@s7ui/modifier-glyphs",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -862,7 +899,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -885,7 +923,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/toggle"
+        "@s7ui/toggle",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -954,7 +993,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/bitmap"
+        "@s7ui/bitmap",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -964,7 +1004,8 @@
       ],
       "categories": [
         "form"
-      ]
+      ],
+      "docs": "The caret blink ships inside the item (a hoisted <style>), so tw-animate-css is not needed."
     },
     {
       "name": "field",
@@ -1061,7 +1102,8 @@
       ],
       "categories": [
         "form"
-      ]
+      ],
+      "docs": "Diverges from shadcn on purpose: shadcn v4's combobox is a set of parts (ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxChips…); s7ui's Combobox is one options-driven component (options, value, onValueChange, placeholder…) built on Popover and Command, closer to shadcn's older Popover + Command combobox example. Code written against shadcn's parts needs adapting."
     },
     {
       "name": "calendar",
@@ -1074,7 +1116,8 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/button",
-        "@s7ui/pixel-glyphs"
+        "@s7ui/pixel-glyphs",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1084,13 +1127,14 @@
       ],
       "categories": [
         "form"
-      ]
+      ],
+      "docs": "With Next.js cacheComponents, pass `today` or wrap the Calendar in <Suspense>."
     },
     {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date picker",
-      "description": "Date field that reads like a Get Info date and opens the desk calendar below it.",
+      "description": "Date field that reads like a date in an info window and opens the desk calendar below it.",
       "dependencies": [
         "react-day-picker"
       ],
@@ -1108,7 +1152,8 @@
       ],
       "categories": [
         "form"
-      ]
+      ],
+      "docs": "With Next.js cacheComponents, pass `today` (calendarProps={{ today }}) or wrap the DatePicker in <Suspense>. Pass timeZone to format the value the same on the server and the client."
     },
     {
       "name": "menu-styles",
@@ -1151,7 +1196,7 @@
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menu bar",
-      "description": "System 7 menu bar: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock.",
+      "description": "A menu bar in the System 7 style: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock.",
       "docs": "Put your own glyph in MenubarIconTrigger for the logo menu (s7ui ships no Apple logo). MenubarEnd holds the right-hand side: MenubarClock, the Balloon Help menu and the application menu.",
       "dependencies": [
         "radix-ui"
@@ -1176,7 +1221,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
-      "description": "A System 7 menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus.",
+      "description": "A System 7-style menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus.",
       "dependencies": [
         "radix-ui"
       ],
@@ -1200,7 +1245,7 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context menu",
-      "description": "A System 7 menu at the pointer on right-click or long-press, with the same look as the menu bar.",
+      "description": "A System 7-style menu at the pointer on right-click or long-press, with the same look as the menu bar.",
       "dependencies": [
         "radix-ui"
       ],
@@ -1224,16 +1269,17 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal dialog in the System 7 modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag.",
-      "docs": "System 7 dialogs had no close box, so showCloseButton defaults to false. Pass variant=\"movable\" and title for a movable modal dialog.",
+      "description": "Modal dialog in a System 7-style modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag.",
+      "docs": "Classic modal dialogs had no close box, so showCloseButton defaults to false. Pass variant=\"movable\" and title for a movable modal dialog.",
       "dependencies": [
         "radix-ui"
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-glyphs",
         "@s7ui/button",
-        "@s7ui/title-bar-box"
+        "@s7ui/title-bar-box",
+        "@s7ui/keyboard-utils",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1249,14 +1295,15 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert dialog",
-      "description": "System 7 alert: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring.",
+      "description": "An alert in the System 7 style: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring.",
       "docs": "Put an icon from @s7ui/alert-icons in AlertDialogMedia. AlertDialogAction is the default button; place it last.",
       "dependencies": [
         "radix-ui"
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/button"
+        "@s7ui/button",
+        "@s7ui/keyboard-utils"
       ],
       "files": [
         {
@@ -1296,6 +1343,7 @@
       "title": "Alert icons",
       "description": "Original 32×32 Stop, Note, Caution and Bomb icons for alerts, and a 16×16 Balloon Help icon for the menu bar.",
       "registryDependencies": [
+        "@s7ui/theme",
         "@s7ui/bitmap"
       ],
       "files": [
@@ -1317,7 +1365,8 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/menubar",
-        "@s7ui/tooltip"
+        "@s7ui/tooltip",
+        "@s7ui/stored-value"
       ],
       "files": [
         {
@@ -1348,7 +1397,7 @@
       "name": "icons",
       "type": "registry:component",
       "title": "Icons",
-      "description": "Original 32×32 Finder icons with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them.",
+      "description": "Original 32×32 desktop icons in the style of the classic Finder, with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them.",
       "registryDependencies": [
         "@s7ui/bitmap",
         "@s7ui/theme"
@@ -1367,7 +1416,7 @@
       "name": "file-label",
       "type": "registry:component",
       "title": "File labels",
-      "description": "The seven Finder labels with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour.",
+      "description": "The seven file labels (in the style of the classic Finder's) with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/bitmap"
@@ -1390,7 +1439,8 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/file-label",
-        "@s7ui/file-view-lib"
+        "@s7ui/file-view-lib",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1409,9 +1459,9 @@
       "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/bitmap",
         "@s7ui/file-label",
-        "@s7ui/file-view-lib"
+        "@s7ui/file-view-lib",
+        "@s7ui/disclosure"
       ],
       "files": [
         {
@@ -1426,8 +1476,8 @@
     {
       "name": "get-info",
       "type": "registry:component",
-      "title": "Get Info",
-      "description": "Content of a Finder Get Info window: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box.",
+      "title": "Info window",
+      "description": "Content of an info window in the style of the classic Get Info: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/checkbox",
@@ -1448,8 +1498,9 @@
       "name": "file-window",
       "type": "registry:block",
       "title": "File window",
-      "description": "A Window with the Finder header (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
+      "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
       "registryDependencies": [
+        "@s7ui/theme",
         "@s7ui/window",
         "@s7ui/icon-view",
         "@s7ui/list-view"
@@ -1473,7 +1524,8 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1511,6 +1563,7 @@
       "title": "Trash",
       "description": "The Trash as a desktop icon, empty or full (bulging can, lid pushed up by paper).",
       "registryDependencies": [
+        "@s7ui/theme",
         "@s7ui/desktop-icon",
         "@s7ui/icons"
       ],
@@ -1547,10 +1600,11 @@
       "name": "sticky-note",
       "type": "registry:component",
       "title": "Sticky note",
-      "description": "A pale yellow sticky note with a small close box; with pages it becomes a Note Pad with a page curl and a 2/4 indicator.",
+      "description": "A pale yellow sticky note with a small close box; with pages it becomes a note pad with a page curl and a 2/4 indicator.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/bitmap"
+        "@s7ui/bitmap",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1570,7 +1624,8 @@
       "description": "Welcome box with a mascot, progress bar and extension icons parading along the bottom. Once per session, at most a second, skippable, skipped under reduced motion, aria-hidden over the content.",
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/icons"
+        "@s7ui/icons",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -1586,13 +1641,15 @@
     {
       "name": "desktop-patterns",
       "type": "registry:block",
-      "title": "Desktop Patterns",
+      "title": "Desktop patterns",
       "description": "Control panel to pick a desktop pattern: magnified tile, preview with arrows, a radio group for the keyboard and \"Set Desktop Pattern\". Optionally saved in localStorage.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/bitmap",
         "@s7ui/button",
-        "@s7ui/desktop"
+        "@s7ui/desktop",
+        "@s7ui/stored-value",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1609,7 +1666,7 @@
       "name": "puzzle",
       "type": "registry:component",
       "title": "Puzzle",
-      "description": "The Puzzle desk accessory: a 4×4 sliding puzzle that is always solvable, with tiles as buttons, arrow-key moves and a \"Solved in N moves\" message.",
+      "description": "A sliding-puzzle desk accessory in the spirit of the classic one: a 4×4 puzzle that is always solvable, with tiles as buttons, arrow-key moves and a \"Solved in N moves\" message.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/button"
@@ -1647,7 +1704,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Radix Accordion with Finder list-view disclosure triangles: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal=\"stepped\").",
+      "description": "Radix Accordion with list-view disclosure triangles in the Finder style: hollow ▸ and ▾ with the in-between frame after a click, filled while pressed. Content appears at once or unrolls in four hard steps (reveal=\"stepped\").",
       "docs": "The in-between triangle frame and the stepped reveal are skipped under prefers-reduced-motion.",
       "categories": [
         "layout"
@@ -1657,7 +1714,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/disclosure"
+        "@s7ui/disclosure",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -1724,7 +1782,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/dither-image"
+        "@s7ui/dither-image",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1737,7 +1796,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label=\"hot\" etc. adds a Finder label dot.",
+      "description": "Small square tag in the chrome face with a 1px frame, with shadcn/ui's variants (default inverted, secondary, outline, destructive, ghost, link) and asChild. label=\"hot\" etc. adds a file label dot.",
       "categories": [
         "data-display"
       ],
@@ -1805,7 +1864,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1847,7 +1907,8 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1935,7 +1996,7 @@
       "type": "registry:ui",
       "title": "Sidebar",
       "description": "shadcn's sidebar system as a source list: a white panel with a 1px divider, rows of 16px icons and names, the selected row inverted. Folds to an icon rail with balloon tooltips, becomes a sheet on small screens, ⌘B toggles it.",
-      "docs": "The panel is fixed to the viewport, as in shadcn. To place it inside a box, give SidebarProvider a height and pass className=\"absolute h-full\" to Sidebar.",
+      "docs": "The panel is fixed to the viewport, as in shadcn. To place it inside a box, give SidebarProvider a height and pass className=\"absolute h-full\" to Sidebar. Like shadcn, the open state is written to the sidebar_state cookie (read it on the server into defaultOpen); a colon is not allowed in cookie names, so it does not use the s7ui: prefix. In client-only apps pass storageKey=\"s7ui:sidebar\" to remember it in localStorage. ⌘B / Ctrl+B is ignored in text fields and while a modal is open.",
       "dependencies": [
         "radix-ui",
         "class-variance-authority"
@@ -1947,7 +2008,10 @@
         "@s7ui/input",
         "@s7ui/separator",
         "@s7ui/sheet",
-        "@s7ui/tooltip"
+        "@s7ui/tooltip",
+        "@s7ui/use-media-query",
+        "@s7ui/keyboard-utils",
+        "@s7ui/stored-value"
       ],
       "files": [
         {
@@ -1975,7 +2039,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/title-bar-box"
+        "@s7ui/title-bar-box",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -1996,7 +2061,8 @@
         "vaul"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/title-bar-box"
       ],
       "files": [
         {
@@ -2078,7 +2144,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A table in the Finder list style: column titles in the chrome face over a 1px rule, the sorted column underlined via aria-sort, rows at the list row height with no lines, and a selected row that inverts only its first text cell.",
+      "description": "A table in the style of a Finder list: column titles in the chrome face over a 1px rule, the sorted column underlined via aria-sort, rows at the list row height with no lines, and a selected row that inverts only its first text cell.",
       "docs": "Same parts and data-slot attributes as shadcn/ui's Table. Set data-state=\"selected\" on a TableRow to select it. Bare strings and numbers in a TableCell are wrapped in a data-slot=\"table-cell-text\" span so only the text inverts; wrap your own text in such a span when a cell holds an icon or other elements.",
       "categories": [
         "data-display"
@@ -2097,7 +2163,7 @@
       "name": "data-table",
       "type": "registry:block",
       "title": "Data table",
-      "description": "A data table on TanStack Table v9 in the Finder list style: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading \"12 items · page 1 of 3\" with Previous and Next push buttons.",
+      "description": "A data table on TanStack Table v9 in the style of a Finder list: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading \"12 items · page 1 of 3\" with Previous and Next push buttons.",
       "docs": "Build columns with createDataTableColumnHelper<Row>(), which is TanStack's createColumnHelper bound to the exported dataTableFeatures. meta.label names a column in the Columns menu; meta.align \"end\" right-aligns it. Pass getRowId for a selection that survives sorting and paging. Every string is in the labels prop.",
       "categories": [
         "data-display"
@@ -2127,7 +2193,7 @@
       "type": "registry:ui",
       "title": "Chart",
       "description": "A dependency-free pixel chart kit: BarChart, LineChart, AreaChart, PieChart and Sparkline rasterised onto the 1px grid and filled with 8×8 one-bit patterns (or the 16-colour palette), with ticked axes, dotted grid lines, a pattern legend, a framed tooltip with selection handles, arrow-key reading and a hidden data table for screen readers.",
-      "docs": "Pass data, xKey and series [{ key, label, pattern?, color? }], or wrap charts in a ChartContainer with a shadcn-style config keyed by series (or pie slice name). Patterns: solid, dark, gray, light, dots, diagonal, diagonal-reverse, horizontal, vertical, grid, weave, bricks, white. color takes a palette name (\"red\", \"dark-green\"…) or any CSS colour. Charts take the container's width and a fixed height in px; there is no viewBox scaling, so every line stays one pixel. Not recharts: shadcn chart examples need porting.",
+      "docs": "Pass data, xKey and series [{ key, label, pattern?, color? }], or wrap charts in a ChartContainer with a shadcn-style config keyed by series (or pie slice name). Patterns: solid, dark, gray, light, dots, diagonal, diagonal-reverse, horizontal, vertical, grid, weave, bricks, white. color takes a palette name (\"red\", \"dark-green\"…) or any CSS colour. Charts take the container's width and a fixed height in px; there is no viewBox scaling, so every line stays one pixel. Not recharts: shadcn chart examples need porting. Not a recharts drop-in: shadcn's chart wraps recharts, s7ui draws its own 1-bit charts. ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent and ChartStyle keep shadcn's names so layouts and config objects carry over; the charts themselves are BarChart, LineChart, AreaChart, PieChart and Sparkline with built-in tooltips and legends.",
       "categories": [
         "chart"
       ],
@@ -2139,6 +2205,18 @@
         {
           "path": "components/ui/chart.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/chart-core.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/chart-cartesian.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/chart-pie.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -2147,7 +2225,7 @@
       "type": "registry:ui",
       "title": "Sonner",
       "description": "Toasts as small notification windows: a modeless 1px frame with a striped mini title bar and close box, an original 16×16 icon per type, the title in the chrome face and action and cancel as push buttons. Top right and expanded by default.",
-      "docs": "Render <Toaster /> once and call toast() (re-exported from sonner). Toasts are unstyled Sonner toasts with s7 class names; your toastOptions.classNames are added to ours. expand defaults to true because a stacked toast is scaled and a scaled 1px line is no longer crisp.",
+      "docs": "Render <Toaster /> once and call toast() (re-exported from sonner). Toasts are unstyled Sonner toasts with s7 class names; your toastOptions.classNames are added to ours. expand defaults to true because a stacked toast is scaled and a scaled 1px line is no longer crisp. Toaster takes closeLabel for the close box's name (toastOptions.closeButtonAriaLabel still wins). The mini title bar follows the colour appearance.",
       "categories": [
         "feedback"
       ],
@@ -2180,7 +2258,10 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-glyphs"
+        "@s7ui/pixel-glyphs",
+        "@s7ui/keyboard-utils",
+        "@s7ui/use-media-query",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -2193,11 +2274,12 @@
       "name": "list-box",
       "type": "registry:ui",
       "title": "List box",
-      "description": "The classic scrolling list: a 1px-framed box with a System 7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant.",
+      "description": "The classic scrolling list: a 1px-framed box with an s7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/scroll-area",
-        "@s7ui/file-view-lib"
+        "@s7ui/file-view-lib",
+        "@s7ui/pixel-snap"
       ],
       "files": [
         {
@@ -2239,7 +2321,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/bitmap"
+        "@s7ui/bitmap",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2254,7 +2337,7 @@
     {
       "name": "file-dialog",
       "type": "registry:component",
-      "title": "Open and Save dialogs",
+      "title": "Open and save dialogs",
       "description": "The standard file dialogs: a folder pop-up with the path to the Desktop, a list box of the folder, the current disk, Eject, Desktop, Open/Save and Cancel; Save adds a name field and New Folder. Driven by a virtual file tree, with type-ahead, ⌘↑/⌘↓ and Tab between list and field.",
       "registryDependencies": [
         "@s7ui/theme",
@@ -2300,7 +2383,7 @@
     {
       "name": "alarm-clock",
       "type": "registry:component",
-      "title": "Alarm Clock",
+      "title": "Alarm clock",
       "description": "A compact clock strip in the spirit of the classic Alarm Clock desk accessory: the time with ticking seconds and a disclosure that opens the date and an alarm row with hour and minute spin buttons, little arrows and an alarm-clock toggle. When the alarm goes off, onAlarm is called and the clock icon flashes.",
       "docs": "Client-only time (the server renders an empty strip, so no hydration mismatch). The alarm is a 24-hour \"HH:MM\" string, controlled or not, as are alarmOn and expanded. The component never makes a sound: play one in onAlarm. The flashing icon stops when clicked or when the alarm is switched off, and stays still under prefers-reduced-motion. AlarmClockIcon (with ringing and flashing) is exported for your menu bar.",
       "categories": [
@@ -2309,7 +2392,9 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/bitmap",
-        "@s7ui/little-arrows"
+        "@s7ui/little-arrows",
+        "@s7ui/disclosure",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2321,9 +2406,9 @@
     {
       "name": "keyboard-viewer",
       "type": "registry:component",
-      "title": "Keyboard Viewer",
+      "title": "Keyboard viewer",
       "description": "An on-screen keyboard in the spirit of the Key Caps desk accessory: a compact ANSI keyboard with square keycaps that invert while the physical keys are held, Shift and Option layers, a text field that shows what you type, and highlighted shortcuts.",
-      "docs": "Listens on window keydown/keyup by KeyboardEvent.code only while mounted and listening (default true). highlight={[\"⌘K\", { keys: \"⇧⌘P\", label: \"Command palette\" }]} marks keys with a heavy frame and lists the shortcuts as text; the drawn keyboard itself is aria-hidden. With typeAnywhere (default) keys typed while nothing else has focus go into the field. Legends follow a US layout; override any of them per layer through layout.",
+      "docs": "Listens on window keydown/keyup by KeyboardEvent.code only while mounted and listening (default true). highlight={[\"⌘K\", { keys: \"⇧⌘P\", label: \"Command palette\" }]} marks keys with a heavy frame and lists the shortcuts as text; the drawn keyboard itself is aria-hidden. With typeAnywhere (default) keys typed while nothing else has focus go into the field. Legends follow a US layout; override any of them per layer through layout. typeAnywhere (off by default) routes typing on the page body into the field; Space, IME composition and keys while a modal is open are never taken.",
       "categories": [
         "desk-accessory"
       ],
@@ -2331,7 +2416,8 @@
         "@s7ui/theme",
         "@s7ui/bitmap",
         "@s7ui/input",
-        "@s7ui/modifier-glyphs"
+        "@s7ui/modifier-glyphs",
+        "@s7ui/keyboard-utils"
       ],
       "files": [
         {
@@ -2343,7 +2429,7 @@
     {
       "name": "clipboard-book",
       "type": "registry:component",
-      "title": "Clipboard Book",
+      "title": "Clipboard book",
       "description": "A page viewer in the spirit of the Scrapbook desk accessory: one clipping per page, a \"3 of 12\" counter with a type badge (\"Picture\", \"Text\") and a horizontal scroll bar to leaf through the pages.",
       "docs": "A WAI-ARIA carousel (aria-roledescription=\"carousel\" with \"slide\" pages in a polite live region). ←/→ turn pages anywhere in the book; the scroll box is a slider (arrows, Page Up/Down, Home/End) that you can also click or drag. Pass items with content, or renderItem to draw pages yourself.",
       "categories": [
@@ -2351,7 +2437,9 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-glyphs"
+        "@s7ui/pixel-glyphs",
+        "@s7ui/keyboard-utils",
+        "@s7ui/use-press-repeat"
       ],
       "files": [
         {
@@ -2424,7 +2512,7 @@
     {
       "name": "general-controls",
       "type": "registry:component",
-      "title": "General Controls",
+      "title": "General controls",
       "description": "A General Controls panel: the desktop-pattern editor, Rate of Insertion Point Blinking (Slow / Medium / Fast, with a blinking caret preview), Menu Blinking (Off / 1 / 2 / 3, with a sample item that blinks) and the time and date. One controlled value with onChange.",
       "docs": "The pattern changes on \"Set Desktop\"; the radio groups change at once. Time and date are display only, rendered on the client (empty on the server, so no hydration mismatch) in the browser's locale; pass `locale`, `hour12` or a fixed `now`. The caret and menu previews are decorative and stay still under prefers-reduced-motion. INSERTION_POINT_BLINK_MS gives the half-period for each rate if you want your own fields to follow it.",
       "categories": [
@@ -2436,7 +2524,8 @@
         "@s7ui/pattern-editor",
         "@s7ui/bitmap",
         "@s7ui/label",
-        "@s7ui/radio-group"
+        "@s7ui/radio-group",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2463,6 +2552,9 @@
           "path": "hooks/use-beep.ts",
           "type": "registry:hook"
         }
+      ],
+      "registryDependencies": [
+        "@s7ui/stored-value"
       ]
     },
     {
@@ -2495,7 +2587,7 @@
       "name": "labels-panel",
       "type": "registry:component",
       "title": "Labels panel",
-      "description": "A Labels control panel: the seven Finder label colours, each with an editable name. onChange hands you all seven names to pass to FinderLabelTag and finderLabelName().",
+      "description": "A Labels control panel: the seven file label colours, each with an editable name. onChange hands you all seven names to pass to FileLabelTag and fileLabelName().",
       "docs": "Each field is named \"Label 1 name (orange)\" and so on, since the swatch itself is not text; override with labels.field and labels.colors. A name left empty returns to its default when the field loses focus. Swatches keep their colour in forced colours.",
       "categories": [
         "control-panel"
@@ -2528,9 +2620,7 @@
         "@s7ui/bitmap",
         "@s7ui/label",
         "@s7ui/list-box",
-        "@s7ui/radio-group",
-        "@s7ui/scroll-area",
-        "@s7ui/file-view-lib"
+        "@s7ui/radio-group"
       ],
       "files": [
         {
@@ -2556,7 +2646,11 @@
       ],
       "categories": [
         "cursor"
-      ]
+      ],
+      "registryDependencies": [
+        "@s7ui/use-media-query"
+      ],
+      "docs": "useBusyCursor only sets aria-busy when you pass an explicit target; overlapping busy regions on one element are counted, so the first to finish doesn't clear the others."
     },
     {
       "name": "copy-progress",
@@ -2584,9 +2678,6 @@
       "type": "registry:component",
       "title": "Find dialog",
       "description": "The Find dialog: \"Find: [name]\" with More Choices for a criteria row (name, size, kind, label or date modified; contains, starts with, is…), a search scope pop-up and an \"all at once\" check box. Find is the default button and calls onFind(criteria). As a form or in a modal dialog, with an original magnifier icon.",
-      "dependencies": [
-        "radix-ui"
-      ],
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/bitmap",
@@ -2612,9 +2703,6 @@
       "type": "registry:component",
       "title": "Title path menu",
       "description": "⌘-click (or Ctrl+click, right-click, Alt+↑) a window title to pop up the folder hierarchy as a menu with 16px icons, from the folder up to the disk; choosing one calls onNavigate(id). Wraps the title without taking over its own click.",
-      "dependencies": [
-        "radix-ui"
-      ],
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/dropdown-menu",
@@ -2639,7 +2727,8 @@
         "@s7ui/theme",
         "@s7ui/button",
         "@s7ui/window-manager",
-        "@s7ui/cursors"
+        "@s7ui/cursors",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2649,6 +2738,9 @@
       ],
       "categories": [
         "system"
+      ],
+      "dependencies": [
+        "react-dom"
       ]
     },
     {
@@ -2662,13 +2754,76 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/radio-group",
-        "@s7ui/label"
+        "@s7ui/label",
+        "@s7ui/stored-value"
       ],
-      "docs": "The theme draws both looks; the provider only sets data-s7-appearance=\"bw\" | \"color\" on <html> (or on a wrapper with target=\"wrapper\") and stores the choice in localStorage under \"s7ui:appearance\". You can also set the attribute by hand on any subtree. Forced colours always get the 1-bit look.",
+      "docs": "The theme draws both looks; the provider only sets data-s7-appearance=\"bw\" | \"color\" on <html> (or on a wrapper with target=\"wrapper\") and stores the choice in localStorage under \"s7ui:appearance\". You can also set the attribute by hand on any subtree. Forced colours always get the 1-bit look. Add <AppearanceScript /> (or the APPEARANCE_SCRIPT string) to <head> and suppressHydrationWarning to <html>, so a stored colour choice applies before hydration instead of flashing. target=\"wrapper\" only reaches content inside the wrapper: portalled overlays (dialogs, menus, popovers, tooltips, toasts) render in <body> and keep the 1-bit look; use target=\"document\" for those.",
       "files": [
         {
           "path": "components/retro/appearance.tsx",
           "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "title": "useMediaQuery",
+      "description": "useMediaQuery(query) and useReducedMotion() on useSyncExternalStore (false on the server and during hydration, so no mismatch), plus prefersReducedMotion() for one-off checks in handlers and plain modules.",
+      "categories": [
+        "hooks",
+        "accessibility"
+      ],
+      "files": [
+        {
+          "path": "hooks/use-media-query.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "keyboard-utils",
+      "type": "registry:lib",
+      "title": "Keyboard target checks",
+      "description": "isEditableTarget(target, { widgets }) and isInsideOrBehindModal(target) for page-wide shortcuts: skips fields, contenteditable, ARIA text boxes and (optionally) widgets that use arrow keys, and stays quiet while a modal layer is open. rememberOpener/returnToOpener put focus back where it was when a modal opened without a Trigger.",
+      "categories": [
+        "lib",
+        "accessibility"
+      ],
+      "files": [
+        {
+          "path": "lib/keyboard.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "stored-value",
+      "type": "registry:lib",
+      "title": "Stored value",
+      "description": "A tiny localStorage store for remembered settings: createStoredValue({ key, parse, serialize }) for useSyncExternalStore, synced across providers, bundles and tabs, with an in-memory fallback when storage is blocked. Keys follow s7ui:<name>.",
+      "categories": [
+        "lib"
+      ],
+      "files": [
+        {
+          "path": "lib/stored-value.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "use-press-repeat",
+      "type": "registry:hook",
+      "title": "usePressRepeat",
+      "description": "Press-and-hold auto-repeat for scroll arrows and steppers: start(action) runs the action at once, again after a short delay and then on a steady beat until stop() or unmount; return false from the action to stop at the end of the range.",
+      "categories": [
+        "hooks"
+      ],
+      "files": [
+        {
+          "path": "hooks/use-press-repeat.ts",
+          "type": "registry:hook"
         }
       ]
     },
@@ -2701,7 +2856,8 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/button",
-        "@s7ui/dither"
+        "@s7ui/dither",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2720,7 +2876,8 @@
         "effects"
       ],
       "registryDependencies": [
-        "@s7ui/theme"
+        "@s7ui/theme",
+        "@s7ui/dither"
       ],
       "files": [
         {
@@ -2783,6 +2940,9 @@
           "path": "lib/zoom-rects.ts",
           "type": "registry:lib"
         }
+      ],
+      "registryDependencies": [
+        "@s7ui/use-media-query"
       ]
     },
     {
@@ -2790,7 +2950,7 @@
       "type": "registry:block",
       "title": "Card stack",
       "description": "A stack of cards for case studies and portfolios, in the spirit of late-'80s card-and-background stacks: one card at a time in a shared background with a \"3 / 12\" counter, card buttons, an arrow palette, #card-id deep links and visual effects (stepped dither dissolve, wipes, iris, barn door) via the View Transitions API.",
-      "docs": "Cards must be direct children of <CardStack> (fragments are fine). Every card stays in the DOM, hidden unless current. Effects need document.startViewTransition (Chrome, Edge, Safari 18+); elsewhere, under prefers-reduced-motion and in hidden tabs the card swaps instantly. Going backward mirrors wipes and closes the iris and barn door. Keys: ←/→, Home/End, ⌘←/⌘→ (Ctrl elsewhere) inside the stack, or page-wide with keyboard=\"document\". The effect keyframes are injected once with a React 19 hoisted <style href precedence>. The export Card shares a name with shadcn's Card; alias it on import if you use both.",
+      "docs": "Cards must be direct children of <CardStack> (fragments are fine). Every card stays in the DOM, hidden unless current. Effects need document.startViewTransition (Chrome, Edge, Safari 18+); elsewhere, under prefers-reduced-motion and in hidden tabs the card swaps instantly. Going backward mirrors wipes and closes the iris and barn door. Keys: ←/→, Home/End, ⌘←/⌘→ (Ctrl elsewhere) inside the stack, or page-wide with keyboard=\"document\". The effect keyframes are injected once with a React 19 hoisted <style href precedence>. Cards are StackCard elements, so the name never clashes with shadcn's Card.",
       "categories": [
         "navigation",
         "content"
@@ -2801,7 +2961,10 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/bitmap",
-        "@s7ui/button"
+        "@s7ui/button",
+        "@s7ui/dither",
+        "@s7ui/keyboard-utils",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2811,6 +2974,10 @@
         {
           "path": "hooks/use-card-stack.ts",
           "type": "registry:hook"
+        },
+        {
+          "path": "lib/card-transitions.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -2841,7 +3008,9 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/use-idle"
+        "@s7ui/use-idle",
+        "@s7ui/dither",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
@@ -2872,6 +3041,9 @@
           "path": "lib/screensavers/cable-garden.ts",
           "type": "registry:lib"
         }
+      ],
+      "dependencies": [
+        "react-dom"
       ]
     },
     {
@@ -2886,17 +3058,20 @@
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/screensaver",
+        "@s7ui/control-panel",
         "@s7ui/button",
         "@s7ui/label",
         "@s7ui/native-select",
-        "@s7ui/radio-group"
+        "@s7ui/radio-group",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {
           "path": "components/retro/screensaver-panel.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "docs": "The Test button is disabled while the provider is off. headingLevel sets the heading element."
     },
     {
       "name": "pixel-scale",
@@ -2913,6 +3088,9 @@
           "path": "components/retro/pixel-scale.tsx",
           "type": "registry:component"
         }
+      ],
+      "registryDependencies": [
+        "@s7ui/theme"
       ]
     },
     {
@@ -2927,7 +3105,8 @@
       ],
       "registryDependencies": [
         "@s7ui/theme",
-        "@s7ui/pixel-scale"
+        "@s7ui/pixel-scale",
+        "@s7ui/use-media-query"
       ],
       "files": [
         {

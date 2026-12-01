@@ -5,7 +5,7 @@ const ITEMS = [
   { id: "sharing", label: "File Sharing", defaultChecked: true },
   { id: "balloons", label: "Show Balloons" },
   { id: "invalid", label: "Accept terms (required)", invalid: true },
-  { id: "disabled", label: "AppleTalk (disabled)", disabled: true },
+  { id: "disabled", label: "Network (disabled)", disabled: true },
   { id: "disabled-on", label: "Disabled, on", disabled: true, defaultChecked: true },
 ]
 

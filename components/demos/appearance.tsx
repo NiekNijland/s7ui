@@ -19,7 +19,8 @@ const ITEMS: IconViewItem[] = [
   { id: "archive", name: "Archive", icon: <FolderIcon /> },
 ]
 
-function Scene() {
+/** The same scene twice: `look` keeps the two copies of each window apart for screen readers. */
+function Scene({ look }: { look: string }) {
   // Controlled: inside a desktop the selection would otherwise be the desktop's.
   const [selected, setSelected] = React.useState("hard-disk")
 
@@ -27,6 +28,8 @@ function Scene() {
     <div className="flex flex-col gap-3 s7-desktop p-3">
       <FileWindow
         title="Hard Disk"
+        aria-labelledby={undefined}
+        aria-label={`Hard Disk (${look})`}
         active
         closable
         zoomable
@@ -40,6 +43,8 @@ function Scene() {
       <div className="flex items-start gap-3">
         <Window
           title="Notes"
+          aria-labelledby={undefined}
+          aria-label={`Notes (${look})`}
           active={false}
           closable
           shadeable={false}
@@ -75,7 +80,7 @@ export default function AppearanceDemo() {
           <h3 id="appearance-demo-bw" className="m-0 font-chrome type-chrome">
             Black &amp; White
           </h3>
-          <Scene />
+          <Scene look="black & white" />
         </section>
         <section
           aria-labelledby="appearance-demo-color"
@@ -85,7 +90,7 @@ export default function AppearanceDemo() {
           <h3 id="appearance-demo-color" className="m-0 font-chrome type-chrome">
             Colors
           </h3>
-          <Scene />
+          <Scene look="colors" />
         </section>
       </div>
 

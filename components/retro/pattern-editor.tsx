@@ -249,15 +249,19 @@ function PatternEditor({
   const count = key.split("#").length - 1
   const dirty = key !== applied.join("/")
 
-  // Report drafts after render, so onDraftChange never runs inside a state updater.
-  const reported = React.useRef(key)
+  // Report drafts after render, so onDraftChange never runs inside a state
+  // updater. A new controlled `value` (with no draft) is not an edit.
+  const appliedKey = applied.join("/")
+  const reported = React.useRef({ key, applied: appliedKey })
   React.useEffect(() => {
-    if (reported.current === key) return
-    reported.current = key
+    const last = reported.current
+    reported.current = { key, applied: appliedKey }
+    if (last.key === key) return
+    if (draft === null && last.applied !== appliedKey) return
     onDraftChange?.(toPatternValue(bits, color))
-    // Only edits matter here; bits is derived from key.
+    // Only edits matter here; bits and draft are derived alongside key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, appliedKey])
 
   const setBit = (row: number, col: number, next: string) => {
     setDraft((previous) => {

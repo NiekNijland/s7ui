@@ -9,7 +9,8 @@
       "class-variance-authority"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -97,7 +98,7 @@
     "type": "registry:ui",
     "title": "Sidebar",
     "description": "shadcn's sidebar system as a source list: a white panel with a 1px divider, rows of 16px icons and names, the selected row inverted. Folds to an icon rail with balloon tooltips, becomes a sheet on small screens, ⌘B toggles it.",
-    "docs": "The panel is fixed to the viewport, as in shadcn. To place it inside a box, give SidebarProvider a height and pass className=\"absolute h-full\" to Sidebar.",
+    "docs": "The panel is fixed to the viewport, as in shadcn. To place it inside a box, give SidebarProvider a height and pass className=\"absolute h-full\" to Sidebar. Like shadcn, the open state is written to the sidebar_state cookie (read it on the server into defaultOpen); a colon is not allowed in cookie names, so it does not use the s7ui: prefix. In client-only apps pass storageKey=\"s7ui:sidebar\" to remember it in localStorage. ⌘B / Ctrl+B is ignored in text fields and while a modal is open.",
     "dependencies": [
       "radix-ui",
       "class-variance-authority"
@@ -109,7 +110,10 @@
       "@s7ui/input",
       "@s7ui/separator",
       "@s7ui/sheet",
-      "@s7ui/tooltip"
+      "@s7ui/tooltip",
+      "@s7ui/use-media-query",
+      "@s7ui/keyboard-utils",
+      "@s7ui/stored-value"
     ],
     "files": [
       {
@@ -137,7 +141,8 @@
     ],
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/title-bar-box"
+      "@s7ui/title-bar-box",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -158,7 +163,8 @@
       "vaul"
     ],
     "registryDependencies": [
-      "@s7ui/theme"
+      "@s7ui/theme",
+      "@s7ui/title-bar-box"
     ],
     "files": [
       {

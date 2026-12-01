@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { GrowBoxGlyph, ScrollArrowGlyph } from "@/components/ui/pixel-glyphs"
+import { usePressRepeat } from "@/hooks/use-press-repeat"
 import { cn } from "@/lib/utils"
 
 /*
@@ -87,27 +88,7 @@ function ScrollBar({ orientation = "vertical", className }: { orientation?: Axis
 
 /** Pointer-captured press that repeats while held, like the arrows. */
 function useRepeat() {
-  const timer = React.useRef<number | null>(null)
-  const stop = React.useCallback(() => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    timer.current = null
-  }, [])
-  const start = React.useCallback(
-    (action: () => void) => {
-      stop()
-      action()
-      const tick = (delay: number) => {
-        timer.current = window.setTimeout(() => {
-          action()
-          tick(REPEAT_INTERVAL)
-        }, delay)
-      }
-      tick(REPEAT_DELAY)
-    },
-    [stop],
-  )
-  React.useEffect(() => stop, [stop])
-  return { start, stop }
+  return usePressRepeat({ delay: REPEAT_DELAY, interval: REPEAT_INTERVAL })
 }
 
 /*
@@ -195,14 +176,14 @@ function Bar({
           const page = Math.max(STEP, client - STEP)
           repeat.start(() => {
             const element = viewport.current
-            if (!element) return
+            if (!element) return false
             // Page towards the pointer, and stop once the thumb is under it.
             const current = vertical ? element.scrollTop : element.scrollLeft
             const max = (vertical ? element.scrollHeight : element.scrollWidth) - client
             const thumbAt = max > 0 ? (current / max) * travel : 0
             if (position < thumbAt) scrollBy(-page)
             else if (position > thumbAt + THUMB) scrollBy(page)
-            else repeat.stop()
+            else return false
           })
         },
         onPointerUp: release,
@@ -385,13 +366,14 @@ function ScrollArea({
 
   return (
     <ScrollAreaContext.Provider value={register}>
-      <div data-slot="scroll-area" className={cn("relative flex min-h-0 flex-col", className)} {...props}>
+      <div data-slot="scroll-area" className={cn("relative flex min-h-0 min-w-0 flex-col", className)} {...props}>
         <div className="flex min-h-0 flex-1">
           <div
             ref={viewport}
             data-slot="scroll-area-viewport"
             tabIndex={focusable ? 0 : undefined}
-            role={focusable ? "region" : undefined}
+            // Inside a window (labelledBy) a group: the window is already the landmark with that name.
+            role={focusable ? (labelledBy ? "group" : "region") : undefined}
             aria-label={focusable && !labelledBy ? label : undefined}
             aria-labelledby={focusable ? labelledBy : undefined}
             className={cn(

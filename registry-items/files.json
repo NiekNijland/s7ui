@@ -18,7 +18,7 @@
     "name": "icons",
     "type": "registry:component",
     "title": "Icons",
-    "description": "Original 32×32 Finder icons with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them.",
+    "description": "Original 32×32 desktop icons in the style of the classic Finder, with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them.",
     "registryDependencies": [
       "@s7ui/bitmap",
       "@s7ui/theme"
@@ -37,7 +37,7 @@
     "name": "file-label",
     "type": "registry:component",
     "title": "File labels",
-    "description": "The seven Finder labels with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour.",
+    "description": "The seven file labels (in the style of the classic Finder's) with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/bitmap"
@@ -60,7 +60,8 @@
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/file-label",
-      "@s7ui/file-view-lib"
+      "@s7ui/file-view-lib",
+      "@s7ui/pixel-snap"
     ],
     "files": [
       {
@@ -79,9 +80,9 @@
     "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px.",
     "registryDependencies": [
       "@s7ui/theme",
-      "@s7ui/bitmap",
       "@s7ui/file-label",
-      "@s7ui/file-view-lib"
+      "@s7ui/file-view-lib",
+      "@s7ui/disclosure"
     ],
     "files": [
       {
@@ -96,8 +97,8 @@
   {
     "name": "get-info",
     "type": "registry:component",
-    "title": "Get Info",
-    "description": "Content of a Finder Get Info window: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box.",
+    "title": "Info window",
+    "description": "Content of an info window in the style of the classic Get Info: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/checkbox",
@@ -118,8 +119,9 @@
     "name": "file-window",
     "type": "registry:block",
     "title": "File window",
-    "description": "A Window with the Finder header (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
+    "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
     "registryDependencies": [
+      "@s7ui/theme",
       "@s7ui/window",
       "@s7ui/icon-view",
       "@s7ui/list-view"

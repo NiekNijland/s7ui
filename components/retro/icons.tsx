@@ -22,8 +22,9 @@ type IconProps = Omit<BitmapProps, "rows" | "name"> & {
 }
 
 const ICON_PALETTE: Record<string, string> = {
-  g: "var(--s7-green, #1fb714)",
-  r: "var(--s7-red, #dd0806)",
+  // The disk light and the mail seal are coloured on a colour screen only.
+  g: "var(--s7-icon-led, #fff)",
+  r: "var(--s7-icon-seal, #000)",
 }
 
 const FOLDER_32 = [

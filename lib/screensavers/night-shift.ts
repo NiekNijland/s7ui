@@ -332,4 +332,4 @@ const createNightShift: ScreensaverFactory<NightShiftOptions> = (options = {}) =
 }
 
 export default createNightShift
-export { MUGS as NIGHT_SHIFT_MUGS, wordPixels, type NightShiftOptions }
+export { type NightShiftOptions }

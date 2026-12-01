@@ -8,7 +8,7 @@ const ROW = "min-h-(--s7-control-height) pointer-coarse:min-h-11"
 
 export default function GroupBoxDemo() {
   return (
-    <div className="flex flex-wrap items-start gap-6">
+    <div className="flex flex-wrap items-stretch gap-6">
       <GroupBox title="Startup Disk" className="w-60">
         <RadioGroup defaultValue="hd" className="gap-0">
           <div className="flex items-center gap-2">

@@ -6,12 +6,10 @@ import { Bitmap, type BitmapProps } from "@/components/ui/bitmap"
 import { Label } from "@/components/ui/label"
 import { ListBox } from "@/components/ui/list-box"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { matchTypeahead, typeaheadInput } from "@/lib/file-view"
 import { cn } from "@/lib/utils"
 
 /*
- * A device chooser in the spirit of the early-'90s DevicePicker: device types
+ * A device picker in the spirit of the early-'90s device chooser: device types
  * as a scrolling column of 32×32 icons on the left, the named devices of
  * the chosen type on the right ("Select a printer:"), and a row of
  * switches underneath (background printing, network on/off) with a small
@@ -20,14 +18,18 @@ import { cn } from "@/lib/utils"
  *   <DevicePicker types={types} onSelect={(device, type) => …} />
  *
  * Everything is data: pass your own types, devices, icons and prompts.
- * Both lists are ARIA listboxes (one Tab stop each, arrow keys, Home/End,
- * type-ahead). Background printing only shows for types that set
+ * Both lists are ListBoxes (ARIA listboxes: one Tab stop each, arrow keys,
+ * Page Up/Down, Home/End, type-ahead; the type column uses its icon
+ * layout). Types and devices can be `disabled`. Background printing only shows for types that set
  * `backgroundPrinting: true`.
  */
 
 /* ---------------------------------------------------------------- icons */
 
-type ChooserIconProps = Omit<BitmapProps, "rows">
+type DevicePickerIconProps = Omit<BitmapProps, "rows">
+
+/** @deprecated Use DevicePickerIconProps. */
+type ChooserIconProps = DevicePickerIconProps
 
 const PRINTER_ROWS = [
   "................................",
@@ -135,17 +137,17 @@ const FILE_SERVER_ROWS = [
 ]
 
 /** A desktop printer with a sheet in the feeder. 32×32. */
-function PrinterIcon(props: ChooserIconProps) {
+function PrinterIcon(props: DevicePickerIconProps) {
   return <Bitmap rows={PRINTER_ROWS} {...props} />
 }
 
 /** A printer on a network cable. 32×32. */
-function NetworkPrinterIcon(props: ChooserIconProps) {
+function NetworkPrinterIcon(props: DevicePickerIconProps) {
   return <Bitmap rows={NETWORK_PRINTER_ROWS} {...props} />
 }
 
 /** A tower file server on a network cable. 32×32. */
-function FileServerIcon(props: ChooserIconProps) {
+function FileServerIcon(props: DevicePickerIconProps) {
   return <Bitmap rows={FILE_SERVER_ROWS} {...props} />
 }
 
@@ -165,6 +167,7 @@ type DevicePickerDeviceType = {
   /** Heading of the device list, e.g. "Select a printer:". */
   prompt?: string
   devices: readonly DevicePickerDevice[]
+  disabled?: boolean
   /** Show the Background Printing switch for this type. */
   backgroundPrinting?: boolean
 }
@@ -207,107 +210,27 @@ function TypeList({
   onValueChange: (id: string) => void
   label: string
 }) {
-  const baseId = React.useId()
-  const listRef = React.useRef<HTMLDivElement>(null)
-  const typeahead = React.useRef({ text: "", time: 0 })
-  const index = types.findIndex((type) => type.id === value)
-  const optionId = (at: number) => `${baseId}-type-${at}`
-
-  React.useEffect(() => {
-    const list = listRef.current
-    const option = list?.querySelector<HTMLElement>(`[data-index="${index}"]`)
-    const viewport = list?.closest<HTMLElement>("[data-slot=scroll-area-viewport]")
-    if (!option || !viewport) return
-    const row = option.getBoundingClientRect()
-    const view = viewport.getBoundingClientRect()
-    if (row.top < view.top) viewport.scrollTop -= view.top - row.top
-    else if (row.bottom > view.bottom) viewport.scrollTop += row.bottom - view.bottom
-  }, [index])
-
-  const move = (to: number) => {
-    const type = types[Math.max(0, Math.min(types.length - 1, to))]
-    if (type) onValueChange(type.id)
-  }
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const steps: Record<string, () => void> = {
-      ArrowDown: () => move(index + 1),
-      ArrowRight: () => move(index + 1),
-      ArrowUp: () => move(index < 0 ? types.length - 1 : index - 1),
-      ArrowLeft: () => move(index < 0 ? types.length - 1 : index - 1),
-      Home: () => move(0),
-      End: () => move(types.length - 1),
-    }
-    const action = steps[event.key]
-    if (action) {
-      event.preventDefault()
-      return action()
-    }
-    const text = typeaheadInput(typeahead.current, event)
-    if (text === null) return
-    event.preventDefault()
-    const match = matchTypeahead(types, text)
-    if (match) onValueChange(match.id)
-  }
-
+  const items = types.map((type) => ({
+    id: type.id,
+    name: type.name,
+    icon: type.icon ?? <PrinterIcon />,
+    disabled: type.disabled,
+  }))
   return (
-    <div
-      data-slot="chooser-types"
-      className="flex h-full min-h-0 flex-col border border-ink bg-paper has-[[role=listbox]:focus]:outline-2 has-[[role=listbox]:focus]:outline-offset-2 has-[[role=listbox]:focus]:outline-ink has-[[role=listbox]:focus]:outline-solid"
-    >
-      <ScrollArea className="h-full min-h-0 flex-1">
-        <div
-          ref={listRef}
-          role="listbox"
-          tabIndex={0}
-          aria-label={label}
-          aria-activedescendant={index >= 0 ? optionId(index) : undefined}
-          onKeyDown={onKeyDown}
-          onFocus={() => {
-            if (index < 0) move(0)
-          }}
-          className="group/list flex min-h-full cursor-default flex-col gap-2 px-1 py-2 font-text type-ui outline-hidden select-none"
-        >
-          {types.map((type, at) => {
-            const selected = at === index
-            return (
-              <div
-                key={type.id}
-                id={optionId(at)}
-                role="option"
-                data-index={at}
-                aria-selected={selected}
-                onPointerDown={(event) => {
-                  if (event.button === 0) onValueChange(type.id)
-                }}
-                className="group/option flex flex-col items-center gap-0.5 text-center"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-8 place-items-center group-aria-selected/option:brightness-50"
-                >
-                  {type.icon ?? <PrinterIcon />}
-                </span>
-                <span
-                  data-slot="chooser-type-label"
-                  className={cn(
-                    "max-w-full truncate px-0.5",
-                    selected && "bg-highlight text-highlight-foreground",
-                    "group-focus-visible/list:group-aria-selected/option:outline-1 group-focus-visible/list:group-aria-selected/option:outline-offset-1 group-focus-visible/list:group-aria-selected/option:outline-ink group-focus-visible/list:group-aria-selected/option:outline-dotted",
-                  )}
-                >
-                  {type.name}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </ScrollArea>
-    </div>
+    <ListBox
+      aria-label={label}
+      layout="icons"
+      items={items}
+      value={value ? [value] : []}
+      onValueChange={([id]) => {
+        if (id) onValueChange(id)
+      }}
+      style={{ height: "100%" }}
+    />
   )
 }
 
-/* -------------------------------------------------------------- chooser */
+/* -------------------------------------------------------- device picker */
 
 type DevicePickerProps = Omit<React.ComponentProps<"div">, "onSelect" | "defaultValue"> & {
   types: readonly DevicePickerDeviceType[]
@@ -386,7 +309,7 @@ function DevicePicker({
 
   return (
     <div
-      data-slot="chooser"
+      data-slot="device-picker"
       className={cn("flex w-[480px] max-w-full flex-col gap-3 bg-paper p-3 font-text type-ui text-ink", className)}
       {...props}
     >
@@ -479,6 +402,8 @@ export {
   NetworkPrinterIcon,
   FileServerIcon,
   type DevicePickerProps,
+  type DevicePickerIconProps,
+  type ChooserIconProps,
   type DevicePickerLabels,
   type DevicePickerDevice,
   type DevicePickerDeviceType,

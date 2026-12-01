@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { computePixelScale, PixelScale, useDevicePixelRatio } from "@/components/retro/pixel-scale"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 /*
@@ -58,20 +59,16 @@ const BEZEL_CSS = `
 @keyframes s7-bezel-flicker{0%,100%{opacity:0}17%{opacity:.035}19%{opacity:0}53%{opacity:.025}57%{opacity:0}83%{opacity:.04}86%{opacity:0}}
 `
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+const SAFARI = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i
+const noSubscribe = () => () => {}
 
-function useClientFlags() {
-  const [flags, setFlags] = React.useState({ reduced: false, safari: false })
-  React.useEffect(() => {
-    const query = window.matchMedia(REDUCED_MOTION)
-    const ua = navigator.userAgent
-    const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(ua)
-    const update = () => setFlags({ reduced: query.matches, safari })
-    update()
-    query.addEventListener("change", update)
-    return () => query.removeEventListener("change", update)
-  }, [])
-  return flags
+/** Safari renders the curvature filter differently; false on the server. */
+function useIsSafari() {
+  return React.useSyncExternalStore(
+    noSubscribe,
+    () => SAFARI.test(navigator.userAgent),
+    () => false,
+  )
 }
 
 function gradientImage(width: number, height: number, axis: "x" | "y") {
@@ -97,6 +94,11 @@ function neutralCenterImage(width: number, height: number) {
 
 type PowerPhase = "on" | "off" | "turning-on" | "turning-off"
 
+type CompactBezelLabels = {
+  /** Accessible name for the screen region; unnamed by default. */
+  screen: string
+}
+
 type CompactBezelProps = Omit<React.ComponentProps<"div">, "children"> & {
   children?: React.ReactNode
   /** Logical screen resolution in CSS px. */
@@ -114,8 +116,10 @@ type CompactBezelProps = Omit<React.ComponentProps<"div">, "children"> & {
   glow?: boolean
   curvature?: boolean
   flicker?: boolean
-  /** Accessible name for the screen region (optional). */
+  /** Accessible name for the screen region (optional). Same as labels.screen. */
   screenLabel?: string
+  /** Replace any of the strings (the individual props above win when set). */
+  labels?: Partial<CompactBezelLabels>
   screenClassName?: string
 }
 
@@ -132,22 +136,29 @@ function CompactBezel({
   glow = false,
   curvature = false,
   flicker = false,
-  screenLabel,
+  screenLabel: screenLabelProp,
+  labels,
   className,
   screenClassName,
   style,
   ...props
 }: CompactBezelProps) {
+  const screenLabel = screenLabelProp ?? labels?.screen
   const { width: logicalWidth, height: logicalHeight } = resolution
   const rootRef = React.useRef<HTMLDivElement>(null)
   const dpr = useDevicePixelRatio()
-  const { reduced, safari } = useClientFlags()
+  const reduced = useReducedMotion()
+  const safari = useIsSafari()
   const [available, setAvailable] = React.useState<number | null>(null)
   const filterId = `s7-bezel-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
 
   React.useEffect(() => {
     const node = rootRef.current
     if (!node) return
+    if (typeof ResizeObserver === "undefined") {
+      setAvailable(node.getBoundingClientRect().width)
+      return
+    }
     const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width))
     observer.observe(node)
     return () => observer.disconnect()
@@ -441,4 +452,4 @@ function CompactBezel({
   )
 }
 
-export { CompactBezel, type BezelFinish, type CompactBezelProps }
+export { CompactBezel, type BezelFinish, type CompactBezelLabels, type CompactBezelProps }

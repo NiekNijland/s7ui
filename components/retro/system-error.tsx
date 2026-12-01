@@ -24,7 +24,9 @@ import { cn } from "@/lib/utils"
  *   only enabled when `resetKeys` are given, i.e. when the app has a way to
  *   change the state that crashed. Changing a reset key also resets.
  * - `variant="inline"` puts the alert where the content was (say, inside
- *   a window); "screen" covers the viewport over the desktop pattern.
+ *   a window); "screen" covers the viewport over the desktop pattern, or,
+ *   with `backdrop="none"`, over the frozen screen (the page stays visible
+ *   behind the bomb, as on a real crash, but takes no input).
  * - Errors from event handlers, effects and promises are not caught by
  *   React; pass them to `useThrowToBoundary()` from
  *   hooks/use-throw-to-boundary.
@@ -73,6 +75,8 @@ type SystemErrorAlertProps = Omit<React.ComponentProps<"div">, "title"> & {
   resumeDisabled?: boolean
   /** "inline" (default) sits in the flow; "screen" covers the viewport. */
   variant?: "inline" | "screen"
+  /** Screen variant: the desktop pattern behind the alert (default) or "none" to keep the frozen page visible. */
+  backdrop?: "pattern" | "none"
   /** Move focus to Restart when the alert appears. Default true. */
   autoFocus?: boolean
   labels?: SystemErrorLabels
@@ -125,17 +129,36 @@ function systemErrorId(error: unknown): number {
 }
 
 // Typed locally so the file compiles without @types/node (Vite's tsconfig).
-declare const process: { env: { NODE_ENV?: string } } | undefined
+declare const process: { env: { NODE_ENV?: string } }
 
 function isDevelopment() {
   try {
-    // Vite exposes import.meta.env.DEV; Next and webpack replace process.env.NODE_ENV.
-    const viteEnv = (import.meta as { env?: { DEV?: boolean } }).env
-    if (viteEnv && typeof viteEnv.DEV === "boolean") return viteEnv.DEV
-    return typeof process !== "undefined" && process.env.NODE_ENV !== "production"
+    // Next, webpack and Vite replace process.env.NODE_ENV at build time;
+    // where nothing does and there is no `process`, this throws: no details.
+    // (No import.meta, so the file also parses in CommonJS test runners.)
+    return process.env.NODE_ENV !== "production"
   } catch {
     return false
   }
+}
+
+function subscribeNothing() {
+  return () => {}
+}
+
+/**
+ * Makes every other child of <body> inert while the full-screen alert is
+ * up, so focus and clicks cannot reach the page (or a dialog) under it.
+ */
+function inertOutside(keep: Element) {
+  const changed: Element[] = []
+  for (const child of Array.from(document.body.children)) {
+    if (child === keep || child.contains(keep) || child.hasAttribute("inert")) continue
+    if (child instanceof HTMLScriptElement || child instanceof HTMLStyleElement) continue
+    child.setAttribute("inert", "")
+    changed.push(child)
+  }
+  return () => changed.forEach((child) => child.removeAttribute("inert"))
 }
 
 /* ------------------------------------------------------------------ */
@@ -151,6 +174,7 @@ function SystemErrorAlert({
   onResume,
   resumeDisabled = false,
   variant = "inline",
+  backdrop = "pattern",
   autoFocus = true,
   labels: labelsProp,
   className,
@@ -162,12 +186,40 @@ function SystemErrorAlert({
   const descriptionId = React.useId()
   const detailsId = React.useId()
   const restartRef = React.useRef<HTMLButtonElement>(null)
+  const screenRef = React.useRef<HTMLDivElement>(null)
   const [open, setOpen] = React.useState(false)
   const hasDetails = showDetails && Boolean(message || componentStack)
+  // The screen variant portals to <body>, which the server cannot do: render
+  // nothing until hydrated, so server and client agree.
+  const mounted = React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  )
+  const shown = variant === "inline" || mounted
 
   React.useEffect(() => {
-    if (autoFocus) restartRef.current?.focus({ preventScroll: variant === "inline" })
-  }, [autoFocus, variant])
+    if (!shown) return
+    const screen = variant === "screen" ? screenRef.current : null
+    const restoreInert = screen ? inertOutside(screen) : undefined
+    let timer: number | undefined
+    if (autoFocus) {
+      const focus = () => restartRef.current?.focus({ preventScroll: variant === "inline" })
+      focus()
+      // A menu or dialog that just closed may put focus back on its trigger.
+      if (screen) timer = window.setTimeout(() => !screen.contains(document.activeElement) && focus(), 0)
+    }
+    // Escape must not close a dialog underneath (Radix listens on document).
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") event.stopPropagation()
+    }
+    if (screen) window.addEventListener("keydown", onKeyDown, true)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener("keydown", onKeyDown, true)
+      restoreInert?.()
+    }
+  }, [autoFocus, variant, shown])
 
   // The full-screen alert is modal: keep Tab inside it.
   const trapFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -256,11 +308,18 @@ function SystemErrorAlert({
 
   if (variant === "inline") return alert
 
+  if (!mounted) return null
+
   const screen = (
     <div
+      ref={screenRef}
       data-slot="system-error-screen"
+      data-s7-modal=""
       className={cn(
-        "fixed inset-0 z-[1000] flex items-start justify-center overflow-auto s7-desktop px-4 pt-[20vh]",
+        // Above toasts (sonner uses 999999999); pointer events on even when
+        // a Radix modal turned them off on <body>.
+        "pointer-events-auto fixed inset-0 z-[2147483100] flex items-start justify-center overflow-auto px-4 pt-[20vh]",
+        backdrop === "pattern" && "s7-desktop",
         className,
       )}
     >
@@ -268,7 +327,7 @@ function SystemErrorAlert({
     </div>
   )
   // Portal to <body>, so a transformed ancestor (a dragged window) cannot trap position: fixed.
-  return typeof document === "undefined" ? screen : createPortal(screen, document.body)
+  return createPortal(screen, document.body)
 }
 
 /* ------------------------------------------------------------------ */
@@ -291,6 +350,8 @@ type SystemErrorBoundaryProps = {
   onReset?: (details: SystemErrorResetDetails) => void
   onError?: (error: unknown, info: React.ErrorInfo) => void
   variant?: "inline" | "screen"
+  /** Screen variant: "pattern" (default) or "none" to show the frozen page behind the alert. */
+  backdrop?: "pattern" | "none"
   /** Offer the message and component stack. Default: only outside production builds. */
   showDetails?: boolean
   labels?: SystemErrorLabels
@@ -305,6 +366,8 @@ type SystemErrorBoundaryState = {
   hasError: boolean
   componentStack?: string
   returnFocus: HTMLElement | null
+  /** The focused element's ancestors when the error hit, to find its re-rendered copy. */
+  returnAncestors: HTMLElement[]
 }
 
 function keysChanged(previous: readonly unknown[] = [], next: readonly unknown[] = []) {
@@ -312,16 +375,15 @@ function keysChanged(previous: readonly unknown[] = [], next: readonly unknown[]
 }
 
 class SystemErrorBoundary extends React.Component<SystemErrorBoundaryProps, SystemErrorBoundaryState> {
-  state: SystemErrorBoundaryState = { error: null, hasError: false, returnFocus: null }
+  state: SystemErrorBoundaryState = { error: null, hasError: false, returnFocus: null, returnAncestors: [] }
 
   static getDerivedStateFromError(error: unknown): Partial<SystemErrorBoundaryState> {
     // Still the old DOM: remember what had focus so we can go back to it.
     const active = typeof document !== "undefined" ? document.activeElement : null
-    return {
-      error,
-      hasError: true,
-      returnFocus: active instanceof HTMLElement && active !== document.body ? active : null,
-    }
+    const returnFocus = active instanceof HTMLElement && active !== document.body ? active : null
+    const returnAncestors: HTMLElement[] = []
+    for (let node = returnFocus?.parentElement; node; node = node.parentElement) returnAncestors.push(node)
+    return { error, hasError: true, returnFocus, returnAncestors }
   }
 
   componentDidCatch(error: unknown, info: React.ErrorInfo) {
@@ -334,7 +396,11 @@ class SystemErrorBoundary extends React.Component<SystemErrorBoundaryProps, Syst
       this.reset("keys")
       return
     }
-    if (previousState.hasError && !this.state.hasError) this.restoreFocus(previousState.returnFocus)
+    if (previousState.hasError && !this.state.hasError) {
+      // After the alert's effects are cleaned up: until then the page behind it is still inert.
+      const { returnFocus, returnAncestors } = previousState
+      window.setTimeout(() => this.restoreFocus(returnFocus, returnAncestors), 0)
+    }
   }
 
   reset = (reason: SystemErrorResetDetails["reason"] = "restart") => {
@@ -342,9 +408,18 @@ class SystemErrorBoundary extends React.Component<SystemErrorBoundaryProps, Syst
     this.setState({ error: null, hasError: false, componentStack: undefined })
   }
 
-  restoreFocus(target: HTMLElement | null) {
+  restoreFocus(target: HTMLElement | null, ancestors: HTMLElement[] = []) {
     if (!target) return
-    const element = target.isConnected ? target : target.id ? document.getElementById(target.id) : null
+    let element = target.isConnected ? target : target.id ? document.getElementById(target.id) : null
+    // The boundary re-rendered its children: look for the same control (tag, name, text) near where it was.
+    const anchor = element ? null : ancestors.find((node) => node.isConnected)
+    if (anchor) {
+      const name = target.getAttribute("aria-label")
+      element =
+        [...anchor.querySelectorAll<HTMLElement>(target.tagName)].find(
+          (candidate) => candidate.getAttribute("aria-label") === name && candidate.textContent === target.textContent,
+        ) ?? null
+    }
     element?.focus({ preventScroll: true })
   }
 
@@ -360,6 +435,7 @@ class SystemErrorBoundary extends React.Component<SystemErrorBoundaryProps, Syst
     return (
       <SystemErrorAlert
         variant={this.props.variant}
+        backdrop={this.props.backdrop}
         className={this.props.className}
         errorId={errorId}
         message={error instanceof Error ? `${error.name}: ${error.message}` : String(error)}

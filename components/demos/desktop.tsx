@@ -50,7 +50,7 @@ export default function DesktopDemo() {
           </p>
         </div>
       </Window>
-      <Window windowId="info" title="Info" onClose={() => {}} draggable className="w-full max-w-xs">
+      <Window windowId="info" title="Disk Info" onClose={() => {}} draggable className="w-full max-w-xs">
         <p className="m-0 p-4 font-text type-ui">Click this window: it comes to the front and gets the stripes.</p>
       </Window>
       <StickyNote title="Note" className="w-48">

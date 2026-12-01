@@ -26,7 +26,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
       className={cn(
         "group/checkbox peer relative grid size-3 shrink-0 cursor-default place-items-center border border-ink bg-paper p-0 text-ink",
         "before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-['']",
-        "active:shadow-[inset_0_0_0_1px_var(--s7-black)]",
+        "active:shadow-[inset_0_0_0_1px_var(--s7-black,#000)]",
         "focus-visible:outline-offset-1",
         "disabled:pointer-events-none disabled:border-gray-mid disabled:text-gray-mid",
         "aria-invalid:border-sys-red",

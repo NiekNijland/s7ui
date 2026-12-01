@@ -13,12 +13,12 @@
  */
 
 const menuContentClass =
-  "z-50 min-w-36 overflow-x-hidden overflow-y-auto s7-frame p-0 text-ink font-chrome type-chrome outline-hidden select-none"
+  "z-50 min-w-36 overflow-x-hidden overflow-y-auto s7-frame p-0 text-ink font-chrome type-chrome focus-visible:outline-hidden select-none"
 
 const menuItemClass = [
-  "relative flex h-(--s7-menu-item-height) w-full cursor-default items-center gap-2 pr-3 pl-4 whitespace-nowrap outline-hidden select-none",
+  "relative flex h-(--s7-menu-item-height) w-full cursor-default items-center gap-2 pr-3 pl-4 whitespace-nowrap focus-visible:outline-hidden select-none",
   "data-highlighted:bg-highlight data-highlighted:text-highlight-foreground",
-  "data-[variant=destructive]:text-sys-red data-[variant=destructive]:data-highlighted:text-highlight-foreground",
+  "data-[variant=destructive]:text-(--s7-destructive) data-[variant=destructive]:data-highlighted:text-highlight-foreground",
   "data-disabled:pointer-events-none data-disabled:text-gray-mid",
   "data-inset:pl-6 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 ].join(" ")

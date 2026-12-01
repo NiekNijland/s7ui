@@ -13,6 +13,7 @@ import {
 import { Bitmap } from "@/components/ui/bitmap"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
 /*
@@ -256,20 +257,19 @@ const CALENDAR_ICON = [
 
 /* -------------------------------------------------------------- helpers */
 
-function usePrefersReducedMotion() {
-  return React.useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia("(prefers-reduced-motion: reduce)")
-      query.addEventListener("change", onChange)
-      return () => query.removeEventListener("change", onChange)
-    },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => true,
-  )
-}
+const subscribeNothing = () => () => {}
 
-/** The current time, ticking every second; null on the server and the first client render. */
+/**
+ * The current time, ticking every second; null on the server and during
+ * hydration. A fixed `now` is also held back until then, because the
+ * server formats dates with its own locale and time zone.
+ */
 function useNow(fixed?: Date) {
+  const hydrated = React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  )
   const [now, setNow] = React.useState<Date | null>(null)
   React.useEffect(() => {
     if (fixed) return
@@ -282,7 +282,7 @@ function useNow(fixed?: Date) {
     tick()
     return () => window.clearTimeout(timer)
   }, [fixed])
-  return fixed ?? now
+  return hydrated ? (fixed ?? now) : null
 }
 
 /** Local "YYYY-MM-DD" or "HH:MM:SS" for a <time dateTime>. */
@@ -295,7 +295,7 @@ function localIso(date: Date, part: "date" | "time") {
 
 /** A sample field with an insertion point blinking at `rate`. Decorative. */
 function CaretPreview({ rate, text }: { rate: number; text: string }) {
-  const reduced = usePrefersReducedMotion()
+  const reduced = useReducedMotion()
   const [tick, setTick] = React.useState(0)
   React.useEffect(() => {
     if (reduced) return
@@ -316,14 +316,14 @@ function CaretPreview({ rate, text }: { rate: number; text: string }) {
 
 /** A sample menu item that blinks `count` times whenever `count` changes. Decorative. */
 function MenuBlinkPreview({ count, item }: { count: MenuBlink; item: string }) {
-  const reduced = usePrefersReducedMotion()
+  const reduced = useReducedMotion()
   const [lit, setLit] = React.useState(false)
-  const first = React.useRef(true)
+  // The count already shown: no blink on mount (StrictMode runs the effect
+  // twice there) or when only `reduced` changes.
+  const shown = React.useRef(count)
   React.useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    if (shown.current === count) return
+    shown.current = count
     const timers: number[] = []
     // Blink, then stay lit briefly, as a chosen item did before its menu closed.
     const steps = reduced ? 0 : count * 2

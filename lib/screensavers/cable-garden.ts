@@ -278,4 +278,4 @@ const createCableGarden: ScreensaverFactory<CableGardenOptions> = (options = {})
 }
 
 export default createCableGarden
-export { PLUGS as CABLE_GARDEN_PLUGS, type CableGardenOptions }
+export { type CableGardenOptions }

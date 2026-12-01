@@ -18,10 +18,11 @@ const STRIPES = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
 const BARBER_POLE_CSS = `@keyframes s7-barber-pole{from{mask-position:0 0}to{mask-position:8px 0}}`
 
-const indicatorVariants = cva("h-full", {
+// Forced colours drop background fills: draw the fill in CanvasText there.
+const indicatorVariants = cva("h-full forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none", {
   variants: {
     variant: {
-      default: "bg-gray-dark",
+      default: "bg-(--s7-progress-fill)",
       blue: "bg-sys-blue",
     },
   },

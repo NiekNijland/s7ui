@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Toggle as TogglePrimitive } from "radix-ui"
 import * as React from "react"
 
+import { PixelSnap } from "@/components/ui/pixel-snap"
 import { cn } from "@/lib/utils"
 
 /*
@@ -54,6 +55,7 @@ function Toggle({
   className,
   variant = "default",
   size = "default",
+  children,
   ...props
 }: React.ComponentProps<typeof TogglePrimitive.Root> & VariantProps<typeof toggleVariants>) {
   return (
@@ -63,7 +65,10 @@ function Toggle({
       data-size={size}
       className={cn(toggleVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {children}
+      <PixelSnap />
+    </TogglePrimitive.Root>
   )
 }
 

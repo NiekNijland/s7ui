@@ -37,7 +37,10 @@ function Switch({
         "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000)] focus-visible:outline-hidden",
         "disabled:pointer-events-none disabled:border-gray-mid disabled:data-[state=checked]:bg-(image:--s7-pattern-light)",
         "aria-invalid:border-sys-red",
-        "forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:forced-color-adjust-none",
+        // Forced colours: the "on" track is Highlight; its frame (un-forced ink) must be forced back to
+        // CanvasText, and a disabled "on" track is GrayText, not Highlight.
+        "forced-colors:data-[state=checked]:border-[CanvasText] forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:forced-color-adjust-none",
+        "forced-colors:disabled:data-[state=checked]:border-[GrayText] forced-colors:disabled:data-[state=checked]:bg-[GrayText]",
         className,
       )}
       {...props}
@@ -51,6 +54,7 @@ function Switch({
           "group-active/switch:bg-ink",
           "group-disabled/switch:border-gray-mid",
           "forced-colors:border-[CanvasText] forced-colors:bg-[Canvas] forced-colors:forced-color-adjust-none",
+          "forced-colors:group-disabled/switch:border-[GrayText]",
         )}
       />
     </SwitchPrimitive.Root>

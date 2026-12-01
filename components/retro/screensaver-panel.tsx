@@ -2,8 +2,10 @@
 
 import * as React from "react"
 
+import { ControlPanel, ControlPanelSection } from "@/components/retro/control-panel"
 import { ScreensaverCanvas, useScreensaver } from "@/components/retro/screensaver"
 import { Button } from "@/components/ui/button"
+import { useReducedMotion } from "@/hooks/use-media-query"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -11,13 +13,16 @@ import { SCREENSAVERS, type ScreensaverLoader, type ScreensaverName } from "@/li
 import { cn } from "@/lib/utils"
 
 /*
- * A small control panel for the screensaver: a live preview in a little
- * monitor, the modules as a radio group, a delay pop-up and a Test button.
+ * A small control panel for the screensaver, built on <ControlPanel> like
+ * the other panels: a live preview in a little 1991 monitor with a Test
+ * button, the modules as a radio group and a delay pop-up. Put it in a
+ * <Window> titled with the panel's name; the heading is for screen readers.
  *
  * Inside a <ScreensaverProvider> it reads and changes the provider's
- * settings; elsewhere pass value/onValueChange and delay/onDelayChange.
- * The preview only animates while on screen and is still under
- * prefers-reduced-motion.
+ * settings; elsewhere pass value/onValueChange and delay/onDelayChange
+ * (or leave them out: the panel then keeps its own choice). The preview
+ * only animates while on screen and is still under prefers-reduced-motion.
+ * Test is disabled while the provider is off.
  */
 
 const DEFAULT_DELAYS = [
@@ -35,7 +40,10 @@ type ScreensaverPanelLabels = {
   delay: string
   test: string
   preview: string
+  /** Note under reduced motion when the provider stays off. */
   reducedMotion: string
+  /** Note under reduced motion when the provider shows a still pattern. */
+  reducedMotionStatic: string
 }
 
 const DEFAULT_LABELS: ScreensaverPanelLabels = {
@@ -45,6 +53,7 @@ const DEFAULT_LABELS: ScreensaverPanelLabels = {
   test: "Test",
   preview: "Preview of the selected screensaver",
   reducedMotion: "Off while “reduce motion” is on.",
+  reducedMotionStatic: "Shows a still pattern while “reduce motion” is on.",
 }
 
 type ScreensaverPanelProps = Omit<React.ComponentProps<"section">, "onChange"> & {
@@ -57,6 +66,8 @@ type ScreensaverPanelProps = Omit<React.ComponentProps<"section">, "onChange"> &
   delays?: readonly { value: number; label: string }[]
   /** Called by Test when there is no provider. */
   onTest?: () => void
+  /** Heading level of the panel title. Default 2. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   labels?: Partial<ScreensaverPanelLabels>
 }
 
@@ -68,10 +79,12 @@ function ScreensaverPanel({
   onDelayChange,
   delays = DEFAULT_DELAYS,
   onTest,
+  headingLevel = 2,
   labels: labelsProp,
   className,
   ...props
 }: ScreensaverPanelProps) {
+  const Heading = `h${headingLevel}` as const
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const screensaver = useScreensaver()
   const names = Object.keys(modules)
@@ -80,15 +93,20 @@ function ScreensaverPanel({
     typeof providerModule === "string" ? providerModule : names.find((name) => modules[name] === providerModule)
   const [localValue, setLocalValue] = React.useState(valueProp ?? providerName ?? names[0])
   const value = valueProp ?? providerName ?? localValue
-  const delay = delayProp ?? screensaver?.delay ?? 180000
-  const reduced = screensaver?.reducedMotion ?? false
+  const [localDelay, setLocalDelay] = React.useState(delayProp ?? 180000)
+  const delay = delayProp ?? screensaver?.delay ?? localDelay
+  const systemReduced = useReducedMotion()
+  const reduced = screensaver?.reducedMotion ?? systemReduced
+  const testDisabled = screensaver ? screensaver.off : !onTest
   const loader = modules[value] ?? modules[names[0]]
 
   const previewRef = React.useRef<HTMLDivElement>(null)
-  const [onScreen, setOnScreen] = React.useState(false)
+  // Without IntersectionObserver (jsdom, very old browsers) just animate.
+  const [onScreen, setOnScreen] = React.useState(() => typeof IntersectionObserver === "undefined")
   React.useEffect(() => {
     const node = previewRef.current
     if (!node) return
+    if (typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
     observer.observe(node)
     return () => observer.disconnect()
@@ -106,70 +124,50 @@ function ScreensaverPanel({
   return (
     <section
       data-slot="screensaver-panel"
+      // A group, not a region: the window around it is already the landmark with this name.
+      role="group"
       aria-label={labels.title}
-      className={cn("flex w-full max-w-[420px] flex-col s7-frame text-ink", className)}
+      className={cn("flex w-full max-w-[420px] flex-col text-ink", className)}
       {...props}
     >
-      <h2 className="m-0 border-b border-ink px-3 py-0.5 text-center font-chrome type-chrome">{labels.title}</h2>
-      <div className="flex flex-wrap gap-4 p-3">
-        {/* A little monitor around the live preview. */}
-        <figure className="m-0 flex flex-col items-center">
-          <div className="border border-ink bg-paper p-1.5 shadow-s7">
-            <div ref={previewRef} className="border border-ink" role="img" aria-label={labels.preview}>
-              <ScreensaverCanvas
-                key={value}
-                module={loader}
-                scale={1}
-                still={reduced}
-                paused={!onScreen}
-                seed={7}
-                className="h-[96px] w-[144px]"
-              />
+      {/* Like the other control panels, the window around it shows the name. */}
+      <Heading className="sr-only">{labels.title}</Heading>
+      <ControlPanel
+        className="w-full"
+        footer={
+          screensaver?.reducedMotion
+            ? screensaver?.reducedMotionMode === "static"
+              ? labels.reducedMotionStatic
+              : labels.reducedMotion
+            : undefined
+        }
+      >
+        <ControlPanelSection label={labels.preview} contentClassName="items-center gap-3">
+          {/* A 1991 colour monitor: a deep bezel with a thicker chin, a short neck and a foot. */}
+          <figure className="m-0 flex flex-col items-center">
+            <div className="flex flex-col items-center border border-ink bg-paper px-3 pt-3 pb-2 shadow-s7">
+              <div ref={previewRef} className="border border-ink" role="img" aria-label={labels.preview}>
+                <ScreensaverCanvas
+                  key={value}
+                  module={loader}
+                  scale={1}
+                  still={reduced}
+                  paused={!onScreen}
+                  seed={7}
+                  className="h-[96px] w-[144px]"
+                />
+              </div>
+              <div aria-hidden="true" className="mt-2 flex h-2 w-full items-center justify-end gap-1">
+                <span className="h-px w-6 bg-ink" />
+                <span className="size-1 border border-ink" />
+              </div>
             </div>
-          </div>
-          <div aria-hidden="true" className="h-1.5 w-10 border-x border-ink bg-paper" />
-          <div aria-hidden="true" className="h-1 w-20 border border-ink bg-paper" />
-        </figure>
-
-        <div className="flex min-w-40 flex-1 flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <span id={groupId} className="font-text type-ui text-gray-dark">
-              {labels.modules}
-            </span>
-            <RadioGroup aria-labelledby={groupId} value={value} onValueChange={choose} className="gap-2">
-              {names.map((name) => (
-                <Label key={name} className="font-text type-ui font-normal">
-                  <RadioGroupItem value={name} />
-                  {modules[name].title}
-                </Label>
-              ))}
-            </RadioGroup>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={delayId} className="font-text type-ui text-gray-dark">
-              {labels.delay}
-            </label>
-            <NativeSelect
-              id={delayId}
-              size="sm"
-              value={String(delay)}
-              onChange={(event) => {
-                const next = Number(event.target.value)
-                onDelayChange?.(next)
-                screensaver?.setDelay(next)
-              }}
-            >
-              {delays.map((option) => (
-                <NativeSelectOption key={option.value} value={option.value}>
-                  {option.label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          {reduced && <p className="m-0 font-text type-ui text-gray-dark">{labels.reducedMotion}</p>}
+            <div aria-hidden="true" className="h-1.5 w-12 border-x border-ink bg-paper" />
+            <div aria-hidden="true" className="h-2 w-28 border border-ink bg-paper shadow-s7" />
+          </figure>
           <Button
             size="sm"
-            className="self-start"
+            disabled={testDisabled}
             onClick={() => {
               onTest?.()
               screensaver?.start()
@@ -177,8 +175,43 @@ function ScreensaverPanel({
           >
             {labels.test}
           </Button>
-        </div>
-      </div>
+        </ControlPanelSection>
+        <ControlPanelSection label={labels.modules}>
+          <p id={groupId} className="m-0 font-chrome type-chrome">
+            {labels.modules}
+          </p>
+          <RadioGroup aria-labelledby={groupId} value={value} onValueChange={choose} className="gap-2">
+            {names.map((name) => (
+              <Label key={name}>
+                <RadioGroupItem value={name} />
+                {modules[name].title}
+              </Label>
+            ))}
+          </RadioGroup>
+        </ControlPanelSection>
+        <ControlPanelSection label={labels.delay} contentClassName="flex-row flex-wrap items-center gap-3">
+          <label htmlFor={delayId} className="font-chrome type-chrome">
+            {labels.delay}
+          </label>
+          <NativeSelect
+            id={delayId}
+            size="sm"
+            value={String(delay)}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              setLocalDelay(next)
+              onDelayChange?.(next)
+              screensaver?.setDelay(next)
+            }}
+          >
+            {delays.map((option) => (
+              <NativeSelectOption key={option.value} value={option.value}>
+                {option.label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </ControlPanelSection>
+      </ControlPanel>
     </section>
   )
 }

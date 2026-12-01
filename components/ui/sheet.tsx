@@ -3,12 +3,14 @@
 import { Dialog as SheetPrimitive } from "radix-ui"
 import * as React from "react"
 
-import { TitleBarBox } from "@/components/ui/title-bar-box"
+import { PixelSnap } from "@/components/ui/pixel-snap"
+import { TitleBar, TitleBarBox, titleBarTitleClass } from "@/components/ui/title-bar-box"
 import { cn } from "@/lib/utils"
 
 /*
  * A sheet is a window that slides in from an edge of the screen: a 1px
- * frame on its inner side(s), a striped title bar with a close box, and
+ * frame on its inner side(s), a striped title bar with a close box (it
+ * follows the colour appearance, like a window's), and
  * the page behind dimmed with a sparse dither (no gray fill). It slides
  * in a few hard steps, like a zoom-rect animation, and not at all under
  * prefers-reduced-motion.
@@ -16,6 +18,10 @@ import { cn } from "@/lib/utils"
  * `title` puts the title in the title bar (it becomes the dialog's
  * accessible name); otherwise use SheetHeader + SheetTitle in the body.
  * Radix traps focus, closes on Esc and outside clicks, and restores focus.
+ *
+ * Nothing covers the menu bar: set `--s7-sheet-top` (e.g. to
+ * `calc(var(--s7-menubar-height) + 1px)`) on <html> when a fixed menu bar
+ * sits at the top, and sheets and their dither start below it.
  */
 
 /* Keyframes for the stepped slide. A React 19 <style> with href and
@@ -52,7 +58,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-transparent [background-image:var(--s7-pattern-light)] [background-size:8px_8px] [image-rendering:pixelated]",
+        "fixed inset-x-0 top-(--s7-sheet-top,0px) bottom-0 z-50 bg-transparent [background-image:var(--s7-pattern-light)] [background-size:8px_8px] [image-rendering:pixelated]",
         "forced-colors:[background-image:none]",
         className,
       )}
@@ -88,11 +94,15 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col bg-paper text-ink outline-hidden",
-          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:border-ink data-[side=right]:sm:max-w-sm",
-          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:border-ink data-[side=left]:shadow-[1px_0_0_var(--s7-black,#000)] data-[side=left]:sm:max-w-sm",
-          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[80dvh] data-[side=top]:border-b data-[side=top]:border-ink data-[side=top]:shadow-[0_1px_0_var(--s7-black,#000)]",
-          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[80dvh] data-[side=bottom]:border-t data-[side=bottom]:border-ink",
+          "fixed z-50 flex flex-col bg-paper text-ink focus-visible:outline-hidden",
+          // Plain classes per side (as in shadcn), so a consumer's className
+          // (e.g. "w-[400px] sm:max-w-[540px]") wins through tailwind-merge.
+          side === "right" && "top-(--s7-sheet-top,0px) right-0 bottom-0 w-3/4 border-l border-ink sm:max-w-sm",
+          side === "left" &&
+            "top-(--s7-sheet-top,0px) bottom-0 left-0 w-3/4 border-r border-ink shadow-[1px_0_0_var(--s7-black,#000)] sm:max-w-sm",
+          side === "top" &&
+            "inset-x-0 top-(--s7-sheet-top,0px) max-h-[80dvh] border-b border-ink shadow-[0_1px_0_var(--s7-black,#000)]",
+          side === "bottom" && "inset-x-0 bottom-0 max-h-[80dvh] border-t border-ink",
           // The stepped slide from (and back to) the edge.
           "data-[side=left]:[--s7-sheet-offset:translateX(-100%)] data-[side=right]:[--s7-sheet-offset:translateX(100%)]",
           "data-[side=bottom]:[--s7-sheet-offset:translateY(100%)] data-[side=top]:[--s7-sheet-offset:translateY(-100%)]",
@@ -102,22 +112,19 @@ function SheetContent({
         )}
         {...props}
       >
-        <div
-          data-slot="sheet-titlebar"
-          className="relative flex h-[19px] shrink-0 items-center justify-center border-b border-ink select-none"
-        >
-          <div aria-hidden="true" className="absolute inset-x-[2px] top-[3px] h-[11px] s7-stripes" />
+        <TitleBar data-slot="sheet-titlebar">
           {showCloseButton && (
             <SheetPrimitive.Close asChild>
               <TitleBarBox data-slot="sheet-close" label={closeLabel} side="left" />
             </SheetPrimitive.Close>
           )}
           {title != null && (
-            <SheetPrimitive.Title className="relative m-0 max-w-[calc(100%-64px)] truncate bg-paper px-1.5 font-chrome type-chrome leading-[18px]">
+            <SheetPrimitive.Title className={titleBarTitleClass}>
               {title}
+              <PixelSnap />
             </SheetPrimitive.Title>
           )}
-        </div>
+        </TitleBar>
         <div data-slot="sheet-body" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           {children}
         </div>

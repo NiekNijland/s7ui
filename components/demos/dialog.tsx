@@ -47,7 +47,8 @@ export default function DialogDemo() {
         </DialogTrigger>
         <DialogContent variant="movable" title="Find">
           <DialogDescription>
-            Drag the title bar to move this dialog (Esc while dragging puts it back), or press Alt+Arrow keys.
+            Drag the title bar to move this dialog (Esc while dragging puts it back), or hold Option and press the arrow
+            keys.
           </DialogDescription>
           <div className="grid grid-cols-[4rem_1fr] items-center gap-2">
             <Label htmlFor="dialog-demo-find">Find:</Label>

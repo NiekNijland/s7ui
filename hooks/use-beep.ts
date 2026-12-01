@@ -44,16 +44,19 @@ function useBeep() {
 
   React.useEffect(() => {
     if (!settings.enabled) return
-    const prime = () => {
+    // pointerdown is not a user activation on touch screens, so listen for
+    // the gestures that are (pointerup, click, keydown) and keep listening
+    // until a running context exists.
+    const events = ["pointerup", "click", "keydown"] as const
+    const remove = () => events.forEach((type) => window.removeEventListener(type, prime, { capture: true }))
+    function prime() {
       const ctx = getAudioContext()
-      if (ctx?.state === "suspended") void ctx.resume().catch(() => {})
+      if (!ctx) return
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {})
+      remove()
     }
-    window.addEventListener("pointerdown", prime, { once: true, capture: true })
-    window.addEventListener("keydown", prime, { once: true, capture: true })
-    return () => {
-      window.removeEventListener("pointerdown", prime, { capture: true })
-      window.removeEventListener("keydown", prime, { capture: true })
-    }
+    events.forEach((type) => window.addEventListener(type, prime, { capture: true }))
+    return remove
   }, [settings.enabled])
 
   return React.useCallback((voice?: SoundVoiceName): BeepDetail => playBeep(voice), [])

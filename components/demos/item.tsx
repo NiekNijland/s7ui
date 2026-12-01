@@ -65,7 +65,7 @@ export default function ItemDemo() {
 
       <ItemGroup className="border border-ink">
         {FILES.map(({ name, kind, Icon }) => (
-          <Item key={name} size="xs" role="listitem">
+          <Item key={name} size="xs">
             <ItemMedia variant="icon">
               <Icon size={16} />
             </ItemMedia>

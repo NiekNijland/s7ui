@@ -42,7 +42,7 @@
   {
     "name": "general-controls",
     "type": "registry:component",
-    "title": "General Controls",
+    "title": "General controls",
     "description": "A General Controls panel: the desktop-pattern editor, Rate of Insertion Point Blinking (Slow / Medium / Fast, with a blinking caret preview), Menu Blinking (Off / 1 / 2 / 3, with a sample item that blinks) and the time and date. One controlled value with onChange.",
     "docs": "The pattern changes on \"Set Desktop\"; the radio groups change at once. Time and date are display only, rendered on the client (empty on the server, so no hydration mismatch) in the browser's locale; pass `locale`, `hour12` or a fixed `now`. The caret and menu previews are decorative and stay still under prefers-reduced-motion. INSERTION_POINT_BLINK_MS gives the half-period for each rate if you want your own fields to follow it.",
     "categories": [
@@ -54,7 +54,8 @@
       "@s7ui/pattern-editor",
       "@s7ui/bitmap",
       "@s7ui/label",
-      "@s7ui/radio-group"
+      "@s7ui/radio-group",
+      "@s7ui/use-media-query"
     ],
     "files": [
       {
@@ -81,6 +82,9 @@
         "path": "hooks/use-beep.ts",
         "type": "registry:hook"
       }
+    ],
+    "registryDependencies": [
+      "@s7ui/stored-value"
     ]
   },
   {
@@ -113,7 +117,7 @@
     "name": "labels-panel",
     "type": "registry:component",
     "title": "Labels panel",
-    "description": "A Labels control panel: the seven Finder label colours, each with an editable name. onChange hands you all seven names to pass to FinderLabelTag and finderLabelName().",
+    "description": "A Labels control panel: the seven file label colours, each with an editable name. onChange hands you all seven names to pass to FileLabelTag and fileLabelName().",
     "docs": "Each field is named \"Label 1 name (orange)\" and so on, since the swatch itself is not text; override with labels.field and labels.colors. A name left empty returns to its default when the field loses focus. Swatches keep their colour in forced colours.",
     "categories": [
       "control-panel"
@@ -146,9 +150,7 @@
       "@s7ui/bitmap",
       "@s7ui/label",
       "@s7ui/list-box",
-      "@s7ui/radio-group",
-      "@s7ui/scroll-area",
-      "@s7ui/file-view-lib"
+      "@s7ui/radio-group"
     ],
     "files": [
       {

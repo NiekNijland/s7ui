@@ -139,7 +139,10 @@ function useCardStack({
 
   // Write the hash without adding history entries (Back leaves the stack).
   React.useEffect(() => {
-    if (!syncHash || !current || readHash() === current) return
+    if (!syncHash || !current) return
+    const hash = readHash()
+    // Leave unrelated in-page anchors (#pricing) alone.
+    if (hash === current || (hash && !ids.includes(hash))) return
     try {
       const url = new URL(window.location.href)
       url.hash = encodeURIComponent(current)
@@ -147,7 +150,7 @@ function useCardStack({
     } catch {
       // Sandboxed frames can refuse history access; the stack still works.
     }
-  }, [syncHash, current])
+  }, [syncHash, current, ids])
 
   const index = current ? ids.indexOf(current) : -1
   return { cards, current, index, total: ids.length, resolve, go }

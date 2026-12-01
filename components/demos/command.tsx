@@ -62,6 +62,7 @@ export default function CommandDemo() {
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.shiftKey) return
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault()
         setOpen((current) => !current)
@@ -87,12 +88,10 @@ export default function CommandDemo() {
         </span>
       </div>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <Command>
-          <CommandInput placeholder="Type a command or search…" />
-          <CommandList>
-            <Items />
-          </CommandList>
-        </Command>
+        <CommandInput placeholder="Type a command or search…" />
+        <CommandList>
+          <Items />
+        </CommandList>
       </CommandDialog>
     </div>
   )

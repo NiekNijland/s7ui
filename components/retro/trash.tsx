@@ -25,10 +25,12 @@ function Trash({ full = false, label = "Trash", fullText = "full", ...props }: T
     <DesktopIcon
       data-full={full}
       icon={<TrashIcon full={full} />}
+      // A string label gets "Trash, full" as one name; the sr-only span would be read as "Trash , full".
+      aria-label={full && typeof label === "string" ? `${label}, ${fullText}` : undefined}
       label={
         <>
           {label}
-          {full && <span className="sr-only">, {fullText}</span>}
+          {full && typeof label !== "string" && <span className="sr-only">, {fullText}</span>}
         </>
       }
       {...props}

@@ -5,6 +5,7 @@ import * as React from "react"
 import { Bitmap } from "@/components/ui/bitmap"
 import { Input } from "@/components/ui/input"
 import { ModifierGlyph, Shortcut, parseShortcut, type Modifier } from "@/components/ui/modifier-glyphs"
+import { isEditableTarget, isInsideOrBehindModal } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
 
 /*
@@ -20,8 +21,9 @@ import { cn } from "@/lib/utils"
  *   does Caps Lock for letters. Legends follow a US layout; replace any
  *   of them through `layout`.
  * - Typed characters show in the field. It is a real text field, so it
- *   takes typing, pasting and screen readers as usual; with `typeAnywhere`
- *   (default) keys typed while nothing else has focus land in it too.
+ *   takes typing, pasting and screen readers as usual. With `typeAnywhere`
+ *   (off by default) keys typed while nothing else has focus land in it
+ *   too, except Space, IME composition and keys behind a modal layer.
  *   Clicking an on-screen key types its character; clicking Shift or
  *   Option latches that layer for one character.
  * - `highlight={["⌘K", { keys: "⇧⌘P", label: "Command palette" }]}` marks
@@ -217,7 +219,11 @@ type KeyboardViewerProps = Omit<React.ComponentProps<"div">, "children" | "defau
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** Keys typed while nothing else has focus go into the field. */
+  /**
+   * Keys typed inside the viewer, or while nothing on the page has focus,
+   * go into the field. Off by default: it takes keys from the whole page.
+   * Space, IME composition and keys behind a modal layer are never taken.
+   */
   typeAnywhere?: boolean
   /** Shortcuts to mark, e.g. ["⌘K", { keys: "⇧⌘P", label: "Command palette" }]. */
   highlight?: readonly HighlightEntry[]
@@ -228,17 +234,12 @@ type KeyboardViewerProps = Omit<React.ComponentProps<"div">, "children" | "defau
   labels?: Partial<KeyboardViewerLabels>
 }
 
-function isEditable(element: EventTarget | null) {
-  if (!(element instanceof HTMLElement)) return false
-  return element.isContentEditable || element.closest("input, textarea, select, [contenteditable]") !== null
-}
-
 function KeyboardViewer({
   listening = true,
   value: valueProp,
   defaultValue = "",
   onValueChange,
-  typeAnywhere = true,
+  typeAnywhere = false,
   highlight = [],
   layout: layoutProp,
   unit = 24,
@@ -278,12 +279,12 @@ function KeyboardViewer({
       if (event.code) setHeld((current) => (current.has(event.code) ? current : new Set(current).add(event.code)))
       const { value: text, setValue: write, typeAnywhere: anywhere } = latest.current
       const target = event.target
+      const inside = target instanceof Node && rootRef.current?.contains(target) === true
       const free =
-        target === document.body ||
-        target === document.documentElement ||
-        (target instanceof Node && rootRef.current?.contains(target) && !isEditable(target))
-      if (!anywhere || !free || event.metaKey || event.ctrlKey || event.defaultPrevented) return
-      if (event.key.length === 1 || event.key === "Backspace") {
+        ((target === document.body || target === document.documentElement) && !isInsideOrBehindModal(target)) ||
+        (inside && !isEditableTarget(target))
+      if (!anywhere || !free || event.metaKey || event.ctrlKey || event.defaultPrevented || event.isComposing) return
+      if ((event.key.length === 1 && event.key !== " ") || event.key === "Backspace") {
         event.preventDefault()
         write(event.key === "Backspace" ? text.slice(0, -1) : text + event.key)
       }
@@ -293,7 +294,11 @@ function KeyboardViewer({
       setHeld((current) => {
         // Releasing Command can swallow the keyup of keys pressed with it.
         if (event.key === "Meta")
-          return new Set([...current].filter((code) => code.startsWith("Shift") || code.startsWith("Alt")))
+          return new Set(
+            [...current].filter(
+              (code) => code.startsWith("Shift") || code.startsWith("Alt") || code.startsWith("Control"),
+            ),
+          )
         if (!current.has(event.code)) return current
         const next = new Set(current)
         next.delete(event.code)
@@ -418,8 +423,8 @@ function KeyboardViewer({
         >
           <span className="text-gray-dark">{labels.shortcuts}:</span>
           <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0">
-            {entries.map((entry) => (
-              <li key={entry.keys} className="inline-flex items-center gap-1.5">
+            {entries.map((entry, index) => (
+              <li key={`${entry.keys}-${index}`} className="inline-flex items-center gap-1.5">
                 <Shortcut keys={entry.keys} className="font-chrome type-chrome" />
                 {entry.label && <span>{entry.label}</span>}
               </li>

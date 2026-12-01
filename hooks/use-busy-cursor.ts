@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 import { BUSY_FRAME_MS, BUSY_FRAMES, cursorCss } from "@/lib/cursors"
 
 /*
@@ -10,7 +11,10 @@ import { BUSY_FRAME_MS, BUSY_FRAMES, cursorCss } from "@/lib/cursors"
  *
  * - The hand sweeps round one frame per 125ms; under
  *   prefers-reduced-motion the watch stands still on its first frame.
- * - The target gets aria-busy="true" while busy.
+ * - A `target` you pass gets aria-busy="true" while busy (<html> never
+ *   does: screen readers could then ignore the whole page).
+ * - Overlapping hooks on the same element share one cursor and count
+ *   down, so the first to finish never clears the others.
  * - Everything is put back on cleanup (or when `active` turns false).
  *
  *   useBusyCursor(saving)
@@ -31,7 +35,6 @@ type UseBusyCursorOptions = {
 const STYLE_ID = "s7ui-busy-cursor"
 const ATTRIBUTE = "data-s7-busy-cursor"
 const VARIABLE = "--s7-busy-cursor"
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 let frames: string[] | null = null
 
@@ -55,41 +58,79 @@ function resolve(target: BusyCursorTarget): HTMLElement | null {
   return target instanceof HTMLElement ? target : target.current
 }
 
-function useBusyCursor(active: boolean, { target }: UseBusyCursorOptions = {}) {
-  React.useEffect(() => {
-    if (!active) return
-    const element = resolve(target)
-    if (!element) return
+type BusyState = {
+  /** Hooks currently showing the cursor on this element. */
+  count: number
+  /** Of those, hooks that also mark it aria-busy. */
+  busyCount: number
+  previousBusy: string | null
+  previousVariable: string
+  hadAttribute: boolean
+  timer?: number
+}
 
+/* One shared state per element, so overlapping hooks never undo each other. */
+const states = new WeakMap<HTMLElement, BusyState>()
+
+function acquire(element: HTMLElement, markBusy: boolean) {
+  let state = states.get(element)
+  if (!state) {
     ensureStyle()
     const css = busyFrames()
-    const previousBusy = element.getAttribute("aria-busy")
-    const previousVariable = element.style.getPropertyValue(VARIABLE)
-    // Nested busy regions: only the outermost hook clears the attribute.
-    const owner = !element.hasAttribute(ATTRIBUTE)
-
+    const created: BusyState = {
+      count: 0,
+      busyCount: 0,
+      previousBusy: element.getAttribute("aria-busy"),
+      previousVariable: element.style.getPropertyValue(VARIABLE),
+      hadAttribute: element.hasAttribute(ATTRIBUTE),
+    }
     element.setAttribute(ATTRIBUTE, "")
-    element.setAttribute("aria-busy", "true")
     element.style.setProperty(VARIABLE, css[0])
-
-    let timer: number | undefined
-    if (!window.matchMedia(REDUCED_MOTION).matches) {
+    if (!prefersReducedMotion()) {
       let frame = 0
-      timer = window.setInterval(() => {
+      created.timer = window.setInterval(() => {
         frame = (frame + 1) % css.length
         element.style.setProperty(VARIABLE, css[frame])
       }, BUSY_FRAME_MS)
     }
+    states.set(element, created)
+    state = created
+  }
+  const current = state
+  current.count += 1
+  if (markBusy) {
+    if (current.busyCount === 0) element.setAttribute("aria-busy", "true")
+    current.busyCount += 1
+  }
 
-    return () => {
-      window.clearInterval(timer)
-      if (owner) element.removeAttribute(ATTRIBUTE)
-      if (previousBusy === null) element.removeAttribute("aria-busy")
-      else element.setAttribute("aria-busy", previousBusy)
-      if (previousVariable) element.style.setProperty(VARIABLE, previousVariable)
-      else element.style.removeProperty(VARIABLE)
+  return () => {
+    current.count -= 1
+    if (markBusy) {
+      current.busyCount -= 1
+      if (current.busyCount === 0) {
+        if (current.previousBusy === null) element.removeAttribute("aria-busy")
+        else element.setAttribute("aria-busy", current.previousBusy)
+      }
     }
-  }, [active, target])
+    if (current.count > 0) return
+    window.clearInterval(current.timer)
+    if (!current.hadAttribute) element.removeAttribute(ATTRIBUTE)
+    if (current.previousVariable) element.style.setProperty(VARIABLE, current.previousVariable)
+    else element.style.removeProperty(VARIABLE)
+    states.delete(element)
+  }
+}
+
+function useBusyCursor(active: boolean, { target }: UseBusyCursorOptions = {}) {
+  // aria-busy only on an element you name: on <html> it could make screen
+  // readers ignore the whole page (live regions included).
+  const markBusy = target !== undefined
+  React.useEffect(() => {
+    if (!active) return
+    const element = resolve(target)
+    if (!element) return
+    return acquire(element, markBusy)
+  }, [active, target, markBusy])
 }
 
 export { useBusyCursor, type BusyCursorTarget, type UseBusyCursorOptions }

@@ -142,7 +142,7 @@ function AboutPanel({
                 <td className="py-1 pr-3 text-right whitespace-nowrap tabular-nums">{format(item.size)}</td>
                 <td className="w-[40%] py-1 pr-4">
                   <span aria-hidden="true" className="block h-3 border border-ink bg-paper">
-                    <span className="block h-full bg-gray-dark" style={{ width: `${percent}%` }} />
+                    <span className="block h-full bg-(--s7-progress-fill)" style={{ width: `${percent}%` }} />
                   </span>
                   {item.used !== undefined && (
                     <span className="sr-only">{labels.inUse(format(item.used), format(item.size))}</span>

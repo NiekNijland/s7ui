@@ -45,13 +45,24 @@ function NavigationMenu({
   const [left, setLeft] = React.useState(0)
   const openValue = props.value ?? value
 
-  // The shared viewport drops under the open title, as a menu would.
+  // The shared viewport drops under the open title, as a menu would; it
+  // follows the title when the bar reflows (resize, fonts) while open.
   React.useLayoutEffect(() => {
     const root = rootRef.current
     if (!viewport || !root || !openValue) return
-    const trigger = root.querySelector<HTMLElement>("[data-slot=navigation-menu-trigger][data-state=open]")
-    if (!trigger) return
-    setLeft(Math.round(trigger.getBoundingClientRect().left - root.getBoundingClientRect().left))
+    const measure = () => {
+      const trigger = root.querySelector<HTMLElement>("[data-slot=navigation-menu-trigger][data-state=open]")
+      if (!trigger) return
+      setLeft(Math.round(trigger.getBoundingClientRect().left - root.getBoundingClientRect().left))
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
+    observer?.observe(root)
+    return () => {
+      window.removeEventListener("resize", measure)
+      observer?.disconnect()
+    }
   }, [openValue, viewport])
 
   return (
@@ -100,9 +111,9 @@ function NavigationMenuItem({ className, ...props }: React.ComponentProps<typeof
 const navigationMenuTriggerStyle = cva(
   [
     "group/navigation-menu-trigger inline-flex h-full w-max shrink-0 cursor-default items-center justify-center gap-1.5 px-2.5 whitespace-nowrap select-none",
-    "bg-paper font-chrome type-chrome text-ink no-underline outline-hidden pointer-coarse:px-3",
+    "bg-paper font-chrome type-chrome text-ink no-underline pointer-coarse:px-3",
     "active:bg-highlight active:text-highlight-foreground data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
-    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-[state=open]:focus-visible:outline-paper",
+    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink focus-visible:outline-solid data-[state=open]:focus-visible:outline-paper",
     "disabled:pointer-events-none disabled:text-gray-mid",
   ].join(" "),
 )
@@ -132,7 +143,7 @@ function NavigationMenuContent({ className, ...props }: React.ComponentProps<typ
     <NavigationMenuPrimitive.Content
       data-slot="navigation-menu-content"
       className={cn(
-        "absolute top-0 left-0 w-max py-1 font-chrome type-chrome text-ink",
+        "absolute top-0 left-0 w-max font-chrome type-chrome text-ink",
         // Without the shared viewport, each panel is its own menu frame.
         "group-data-[viewport=false]/navigation-menu:top-full group-data-[viewport=false]/navigation-menu:z-50 group-data-[viewport=false]/navigation-menu:s7-frame",
         className,
@@ -169,7 +180,7 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "group/navigation-menu-link relative flex min-h-(--s7-menu-item-height) cursor-default flex-col justify-center gap-0.5 py-0.5 pr-4 pl-5 text-ink no-underline outline-hidden select-none",
+        "group/navigation-menu-link relative flex min-h-(--s7-menu-item-height) cursor-default flex-col justify-center gap-0.5 pr-4 pl-5 text-ink no-underline select-none focus-visible:outline-hidden has-[[data-slot=navigation-menu-link-description]]:py-0.5",
         "focus-visible:bg-highlight focus-visible:text-highlight-foreground active:bg-highlight active:text-highlight-foreground",
         "focus-visible:[&_*]:text-highlight-foreground active:[&_*]:text-highlight-foreground",
         "forced-colors:focus-visible:bg-[Highlight] forced-colors:focus-visible:text-[HighlightText] forced-colors:focus-visible:forced-color-adjust-none",

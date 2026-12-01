@@ -116,6 +116,16 @@ function SoundPanel({
 
   const preview = (next: SoundSettings) => beep(next.voice, next)
 
+  // Dragging across the voice list previews once, on release, not per row.
+  const pointerDown = React.useRef(false)
+  const pendingPreview = React.useRef<SoundSettings | null>(null)
+  const releaseVoicePointer = (play: boolean) => {
+    pointerDown.current = false
+    const next = pendingPreview.current
+    pendingPreview.current = null
+    if (play && next) preview(next)
+  }
+
   const volume = dragVolume ?? settings.volume
   const hint = !settings.enabled ? labels.offHint : settings.volume === 0 ? labels.mutedHint : null
   const items = voices.map((voice) => ({ id: voice, name: labels.voiceNames[voice] ?? SOUND_VOICES[voice].title }))
@@ -167,9 +177,16 @@ function SoundPanel({
               items={items}
               value={[settings.voice]}
               visibleRows={8}
+              onPointerDown={(event) => {
+                if (event.button === 0) pointerDown.current = true
+              }}
+              onPointerUp={() => releaseVoicePointer(true)}
+              onPointerCancel={() => releaseVoicePointer(false)}
               onValueChange={([next]) => {
                 if (!next || next === settings.voice) return
-                preview(update({ voice: next as SoundVoiceName }))
+                const updated = update({ voice: next as SoundVoiceName })
+                if (pointerDown.current) pendingPreview.current = updated
+                else preview(updated)
               }}
               onOpen={(item) => preview({ ...settings, voice: item.id as SoundVoiceName })}
             />

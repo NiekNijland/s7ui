@@ -12,8 +12,11 @@
  *
  * One fixed, pointer-events: none, aria-hidden overlay per call; removed
  * when the promise resolves. Resolves at once under prefers-reduced-motion
- * and on the server.
+ * and on the server, and on time in a hidden tab (where animation frames
+ * do not run).
  */
+
+import { prefersReducedMotion } from "@/hooks/use-media-query"
 
 type RectLike = { left: number; top: number; width: number; height: number }
 
@@ -26,10 +29,6 @@ type ZoomRectsOptions = {
   trail?: number
   /** Play the same outlines backwards: they run from `to` back into `from` (a close). */
   reverse?: boolean
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 }
 
 function zoomRects(from: RectLike, to: RectLike, options: ZoomRectsOptions = {}): Promise<void> {
@@ -89,7 +88,14 @@ function zoomRects(from: RectLike, to: RectLike, options: ZoomRectsOptions = {})
   return new Promise<void>((resolve) => {
     const interval = duration / steps
     const start = performance.now()
+    let done = false
+    let frame = 0
+    let fallback = 0
     const finish = () => {
+      if (done) return
+      done = true
+      window.clearTimeout(fallback)
+      cancelAnimationFrame(frame)
       overlay.remove()
       resolve()
     }
@@ -100,9 +106,11 @@ function zoomRects(from: RectLike, to: RectLike, options: ZoomRectsOptions = {})
         box.style.display = index < shown && index >= shown - trail ? "block" : "none"
       })
       if (shown >= steps + trail) finish()
-      else requestAnimationFrame(tick)
+      else frame = requestAnimationFrame(tick)
     }
-    requestAnimationFrame(tick)
+    frame = requestAnimationFrame(tick)
+    // Hidden tabs run no animation frames: finish on a timer as well.
+    fallback = window.setTimeout(finish, duration + (trail * duration) / steps + 100)
   })
 }
 

@@ -3,7 +3,9 @@
 // tokens and utilities the docs use. Idempotent: run it as often as you like.
 //
 // - `@theme inline` → cssVars.theme
-// - `:root` / `.dark` (shadcn semantic tokens only) → cssVars.light / .dark
+// - `:root` / `.dark` (shadcn semantic tokens only) → css[":root"] / css[".dark"].
+//   Not cssVars.light/.dark: the CLI would then also write a self-referencing
+//   `--x: var(--x)` line per token into the consumer's `@theme inline`.
 // - everything else (@layer base with the --s7-* tokens, @media, @utility)
 //   → css, with `!important` preserved.
 //
@@ -16,14 +18,14 @@ const CSS_PATH = new URL("../app/globals.css", import.meta.url)
 const ITEMS_DIR = new URL("../registry-items/", import.meta.url)
 const THEME_PATH = new URL("theme.json", ITEMS_DIR)
 const SKIPPED_AT_RULES = new Set(["import", "custom-variant"])
-const CSS_VAR_TARGETS = { ":root": "light", ".dark": "dark" }
+const SEMANTIC_SELECTORS = new Set([":root", ".dark"])
 
 const ITEM = {
   name: "theme",
   type: "registry:theme",
   title: "s7ui theme",
   description:
-    "1-bit tokens, the 16-colour palette, Finder label colours, 8×8 desktop patterns, density tokens, forced-colours support and the chrome utilities (stripes, checker, dotted lines, frames, font-chrome, font-text).",
+    "1-bit tokens, the 16-colour palette, file label colours, 8×8 desktop patterns, density tokens, forced-colours support, the colour appearance ([data-s7-appearance=color] role tokens) and the chrome utilities (stripes, checker, dotted lines, frames, s7-titlebar, s7-titlebar-stripes, s7-scroll-track, font-chrome, font-text).",
   categories: ["theme"],
 }
 
@@ -55,8 +57,9 @@ function convertNodes(nodes) {
 }
 
 const root = postcss.parse(readFileSync(CSS_PATH, "utf8"))
-const cssVars = { theme: {}, light: {}, dark: {} }
+const cssVars = { theme: {} }
 const css = {}
+let semanticTokens = 0
 for (const node of root.nodes) {
   if (node.type === "comment") continue
   if (node.type === "atrule" && SKIPPED_AT_RULES.has(node.name)) continue
@@ -64,8 +67,12 @@ for (const node of root.nodes) {
     Object.assign(cssVars.theme, readDeclarations(node))
     continue
   }
-  if (node.type === "rule" && node.selector in CSS_VAR_TARGETS) {
-    Object.assign(cssVars[CSS_VAR_TARGETS[node.selector]], readDeclarations(node))
+  if (node.type === "rule" && SEMANTIC_SELECTORS.has(node.selector)) {
+    const declarations = Object.fromEntries(
+      node.nodes.filter((child) => child.type === "decl").map((child) => [child.prop, value(child)]),
+    )
+    if (node.selector === ":root") semanticTokens = Object.keys(declarations).length
+    css[node.selector] = { ...css[node.selector], ...declarations }
     continue
   }
   for (const [key, block] of Object.entries(convertNodes([node]))) {
@@ -89,5 +96,5 @@ const output = `${JSON.stringify(items, null, 2)}\n`
 const changed = !existsSync(THEME_PATH) || readFileSync(THEME_PATH, "utf8") !== output
 if (changed) writeFileSync(THEME_PATH, output)
 console.log(
-  `theme: ${Object.keys(cssVars.light).length} semantic tokens, ${Object.keys(css).length} css blocks${changed ? "" : " (unchanged)"}`,
+  `theme: ${semanticTokens} semantic tokens, ${Object.keys(css).length} css blocks${changed ? "" : " (unchanged)"}`,
 )
