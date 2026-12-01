@@ -1,6 +1,6 @@
 /r/*
   Access-Control-Allow-Origin: *
-  Cache-Control: public, max-age=300, s-maxage=3600
+  Cache-Control: public, max-age=60, s-maxage=300
 
 /fonts/*
   Access-Control-Allow-Origin: *
