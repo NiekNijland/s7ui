@@ -1,0 +1,281 @@
+[
+  {
+    "name": "switch",
+    "type": "registry:ui",
+    "title": "Switch",
+    "description": "On/off switch drawn as a 1991 control: a small rounded track with a square knob that jumps right and checkers the track when on.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/switch.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "toggle",
+    "type": "registry:ui",
+    "title": "Toggle",
+    "description": "Two-state push button that stays inverted while on; rounded or square-cornered tool style.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/toggle.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "toggle-group",
+    "type": "registry:ui",
+    "title": "Toggle group",
+    "description": "Toggles joined into one strip with shared borders, like a paint program's tool strip; single or multiple choice.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/toggle"
+    ],
+    "files": [
+      {
+        "path": "components/ui/toggle-group.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "button-group",
+    "type": "registry:ui",
+    "title": "Button group",
+    "description": "Push buttons, fields and pop-ups joined into one strip that shares its 1px borders, with label cells and dividers.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/separator"
+    ],
+    "files": [
+      {
+        "path": "components/ui/button-group.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "input-group",
+    "type": "registry:ui",
+    "title": "Input group",
+    "description": "Text field with prefixes, units, key caps or small buttons inside one 1px frame that doubles while it has focus.",
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/input",
+      "@s7ui/textarea"
+    ],
+    "files": [
+      {
+        "path": "components/ui/input-group.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "input-otp",
+    "type": "registry:ui",
+    "title": "Input OTP",
+    "description": "One-time code field: joined character boxes in the chrome face with a thin caret that blinks on and off.",
+    "dependencies": [
+      "input-otp"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/input-otp.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "field",
+    "type": "registry:ui",
+    "title": "Field",
+    "description": "Form layout in the manner of a dialog: chrome-face labels, gray help text and red errors after a small stop sign.",
+    "dependencies": [
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/label",
+      "@s7ui/separator"
+    ],
+    "files": [
+      {
+        "path": "components/ui/field.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "form",
+    "type": "registry:ui",
+    "title": "Form",
+    "description": "react-hook-form helpers (Form, FormField, FormItem, FormControl, FormMessage\u2026) wired for s7ui fields and error text.",
+    "dependencies": [
+      "radix-ui",
+      "react-hook-form",
+      "@hookform/resolvers",
+      "zod"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/field",
+      "@s7ui/label"
+    ],
+    "files": [
+      {
+        "path": "components/ui/form.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "command",
+    "type": "registry:ui",
+    "title": "Command",
+    "description": "Command menu drawn as a Find dialog over a menu: framed search field with a magnifier, inverting items and glyph shortcuts.",
+    "dependencies": [
+      "cmdk"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/dialog",
+      "@s7ui/modifier-glyphs",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/menu-styles"
+    ],
+    "files": [
+      {
+        "path": "components/ui/command.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "command"
+    ]
+  },
+  {
+    "name": "combobox",
+    "type": "registry:ui",
+    "title": "Combobox",
+    "description": "Pop-up menu you can type into: the pop-up box opens a searchable menu with a check mark on the chosen item.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/command",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/popover"
+    ],
+    "files": [
+      {
+        "path": "components/ui/combobox.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "calendar",
+    "type": "registry:ui",
+    "title": "Calendar",
+    "description": "Desk calendar on the pixel grid: chrome-face month between little arrow boxes, 1px day grid, framed today, inverted selection, checkered ranges.",
+    "dependencies": [
+      "react-day-picker"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/calendar.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "date-picker",
+    "type": "registry:ui",
+    "title": "Date picker",
+    "description": "Date field that reads like a Get Info date and opens the desk calendar below it.",
+    "dependencies": [
+      "react-day-picker"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/calendar",
+      "@s7ui/popover"
+    ],
+    "files": [
+      {
+        "path": "components/ui/date-picker.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  }
+]

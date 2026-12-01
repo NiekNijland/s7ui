@@ -1,0 +1,114 @@
+[
+  {
+    "name": "cursors",
+    "type": "registry:lib",
+    "title": "Cursors",
+    "description": "Original 1-bit mouse pointers with white outlines and hotspots: arrow, I-beam, crosshair, open and closed hand, and an 8-frame pocket-watch busy cursor. cursorCss(name) gives a ready CSS cursor value with a built-in fallback; useBusyCursor(active) animates the watch on the page or one element, sets aria-busy and stands still under reduced motion. <Cursor> previews a pointer.",
+    "files": [
+      {
+        "path": "lib/cursors.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "hooks/use-busy-cursor.ts",
+        "type": "registry:hook"
+      }
+    ],
+    "categories": [
+      "cursor"
+    ]
+  },
+  {
+    "name": "copy-progress",
+    "type": "registry:component",
+    "title": "Copy progress",
+    "description": "The file copy progress dialog: items remaining, the item being copied, a progress bar (barber pole before it starts) and a Stop button in a title-less modal frame. Modeless; Esc and ⌘-period press Stop; a throttled polite live region keeps screen readers informed without flooding them.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/progress"
+    ],
+    "files": [
+      {
+        "path": "components/retro/copy-progress.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "files",
+      "system"
+    ]
+  },
+  {
+    "name": "find-file",
+    "type": "registry:component",
+    "title": "Find dialog",
+    "description": "The Find dialog: \"Find: [name]\" with More Choices for a criteria row (name, size, kind, label or date modified; contains, starts with, is…), a search scope pop-up and an \"all at once\" check box. Find is the default button and calls onFind(criteria). As a form or in a modal dialog, with an original magnifier icon.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/button",
+      "@s7ui/checkbox",
+      "@s7ui/dialog",
+      "@s7ui/input",
+      "@s7ui/label",
+      "@s7ui/select"
+    ],
+    "files": [
+      {
+        "path": "components/retro/find-file.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "title-path-menu",
+    "type": "registry:component",
+    "title": "Title path menu",
+    "description": "⌘-click (or Ctrl+click, right-click, Alt+↑) a window title to pop up the folder hierarchy as a menu with 16px icons, from the folder up to the disk; choosing one calls onNavigate(id). Wraps the title without taking over its own click.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/dropdown-menu",
+      "@s7ui/icons"
+    ],
+    "files": [
+      {
+        "path": "components/retro/title-path-menu.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "shut-down",
+    "type": "registry:component",
+    "title": "Shut down",
+    "description": "The shut-down sequence: open windows close one by one, then a white alert on black says it is now safe to switch off, then the picture collapses to a line and a dot like a tube switching off. Restart (or any key or click on the black screen) reopens the windows. Instant under reduced motion; focus is managed and restored.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/window-manager",
+      "@s7ui/cursors"
+    ],
+    "files": [
+      {
+        "path": "components/retro/shut-down.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "system"
+    ]
+  }
+]

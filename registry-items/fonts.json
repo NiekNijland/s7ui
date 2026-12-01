@@ -1,0 +1,27 @@
+[
+  {
+    "name": "fonts",
+    "type": "registry:item",
+    "title": "s7 fonts",
+    "description": "s7 Chrome (bold) and s7 Text (regular): original 1-bit bitmap fonts drawn on a 12px grid, with @font-face rules and the woff2 inlined. SIL OFL 1.1.",
+    "categories": [
+      "font"
+    ],
+    "files": [
+      {
+        "path": "fonts/s7-fonts.css",
+        "type": "registry:file",
+        "target": "~/styles/s7-fonts.css"
+      },
+      {
+        "path": "fonts/OFL.txt",
+        "type": "registry:file",
+        "target": "~/styles/s7-fonts-OFL.txt"
+      }
+    ],
+    "css": {
+      "@import \"../styles/s7-fonts.css\"": {}
+    },
+    "docs": "Adds @font-face rules for \"s7 Chrome\" (700) and \"s7 Text\" (400). The @import assumes your Tailwind CSS file is one folder below the project root (app/globals.css or src/index.css); for src/app/globals.css change it to ../../styles/s7-fonts.css. Use 12/24/36/48px. A strict CSP needs font-src data:."
+  }
+]

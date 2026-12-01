@@ -1,0 +1,539 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-ink: var(--s7-black);
+  --color-paper: var(--s7-white);
+  --color-gray-light: var(--s7-gray-light);
+  --color-gray-mid: var(--s7-gray);
+  --color-gray-dark: var(--s7-gray-dark);
+  --color-highlight: var(--s7-highlight);
+  --color-highlight-foreground: var(--s7-highlight-foreground);
+  --color-desktop: var(--s7-desktop);
+  --color-sys-yellow: var(--s7-yellow);
+  --color-sys-orange: var(--s7-orange);
+  --color-sys-red: var(--s7-red);
+  --color-sys-magenta: var(--s7-magenta);
+  --color-sys-purple: var(--s7-purple);
+  --color-sys-blue: var(--s7-blue);
+  --color-sys-cyan: var(--s7-cyan);
+  --color-sys-green: var(--s7-green);
+  --color-sys-dark-green: var(--s7-dark-green);
+  --color-sys-brown: var(--s7-brown);
+  --color-sys-tan: var(--s7-tan);
+  --color-label-essential: var(--s7-label-essential);
+  --color-label-hot: var(--s7-label-hot);
+  --color-label-in-progress: var(--s7-label-in-progress);
+  --color-label-cool: var(--s7-label-cool);
+  --color-label-personal: var(--s7-label-personal);
+  --color-label-project-1: var(--s7-label-project-1);
+  --color-label-project-2: var(--s7-label-project-2);
+
+  --font-sans: var(--s7-font-body);
+  --font-heading: var(--s7-font-chrome);
+  --font-chrome: var(--s7-font-chrome);
+  --font-text: var(--s7-font-text);
+  --font-mono: var(--s7-font-mono);
+
+  /* The bitmap faces are drawn on a 12px grid: use only these sizes. */
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-button: var(--s7-radius-button);
+
+  --shadow-s7: 1px 1px 0 0 var(--s7-black);
+  --shadow-s7-menu: 1px 1px 0 0 var(--s7-black);
+}
+
+/*
+ * shadcn semantic tokens, mapped onto the 1-bit look. These are the only
+ * variables in :root, so `shadcn add @s7ui/theme` writes them as the
+ * theme's cssVars; the raw --s7-* tokens live in @layer base below.
+ */
+:root {
+  --background: var(--s7-white);
+  --foreground: var(--s7-black);
+  --card: var(--s7-white);
+  --card-foreground: var(--s7-black);
+  --popover: var(--s7-white);
+  --popover-foreground: var(--s7-black);
+  --primary: var(--s7-black);
+  --primary-foreground: var(--s7-white);
+  --secondary: var(--s7-white);
+  --secondary-foreground: var(--s7-black);
+  --muted: var(--s7-gray-light);
+  --muted-foreground: var(--s7-gray-dark);
+  --accent: var(--s7-highlight);
+  --accent-foreground: var(--s7-highlight-foreground);
+  --destructive: var(--s7-red);
+  --border: var(--s7-black);
+  --input: var(--s7-black);
+  --ring: var(--s7-black);
+  --radius: 0px;
+  --chart-1: var(--s7-blue);
+  --chart-2: var(--s7-red);
+  --chart-3: var(--s7-dark-green);
+  --chart-4: var(--s7-orange);
+  --chart-5: var(--s7-purple);
+  --sidebar: var(--s7-white);
+  --sidebar-foreground: var(--s7-black);
+  --sidebar-primary: var(--s7-black);
+  --sidebar-primary-foreground: var(--s7-white);
+  --sidebar-accent: var(--s7-highlight);
+  --sidebar-accent-foreground: var(--s7-highlight-foreground);
+  --sidebar-border: var(--s7-black);
+  --sidebar-ring: var(--s7-black);
+}
+
+/*
+ * s7ui is always light: a 1-bit screen has no dark mode. .dark repeats
+ * the light values so the theme stays black on white inside a dark app.
+ */
+.dark {
+  --background: var(--s7-white);
+  --foreground: var(--s7-black);
+  --card: var(--s7-white);
+  --card-foreground: var(--s7-black);
+  --popover: var(--s7-white);
+  --popover-foreground: var(--s7-black);
+  --primary: var(--s7-black);
+  --primary-foreground: var(--s7-white);
+  --secondary: var(--s7-white);
+  --secondary-foreground: var(--s7-black);
+  --muted: var(--s7-gray-light);
+  --muted-foreground: var(--s7-gray-dark);
+  --accent: var(--s7-highlight);
+  --accent-foreground: var(--s7-highlight-foreground);
+  --destructive: var(--s7-red);
+  --border: var(--s7-black);
+  --input: var(--s7-black);
+  --ring: var(--s7-black);
+  --radius: 0px;
+  --chart-1: var(--s7-blue);
+  --chart-2: var(--s7-red);
+  --chart-3: var(--s7-dark-green);
+  --chart-4: var(--s7-orange);
+  --chart-5: var(--s7-purple);
+  --sidebar: var(--s7-white);
+  --sidebar-foreground: var(--s7-black);
+  --sidebar-primary: var(--s7-black);
+  --sidebar-primary-foreground: var(--s7-white);
+  --sidebar-accent: var(--s7-highlight);
+  --sidebar-accent-foreground: var(--s7-highlight-foreground);
+  --sidebar-border: var(--s7-black);
+  --sidebar-ring: var(--s7-black);
+}
+
+@layer base {
+  /*
+   * s7ui tokens. One pixel scale: every line is 1 CSS px and every
+   * pattern tile is 8×8 at 1 CSS px per bit (background-size: 8px 8px).
+   */
+  :root {
+    --s7-black: #000000;
+    --s7-white: #ffffff;
+    --s7-gray-light: #c0c0c0;
+    --s7-gray: #808080;
+    --s7-gray-dark: #404040;
+
+    /* The 16-colour system palette. */
+    --s7-yellow: #fcf305;
+    --s7-orange: #ff6402;
+    --s7-red: #dd0806;
+    --s7-magenta: #f20884;
+    --s7-purple: #4600a5;
+    --s7-blue: #0000d4;
+    --s7-cyan: #02abea;
+    --s7-green: #1fb714;
+    --s7-dark-green: #006411;
+    --s7-brown: #562c05;
+    --s7-tan: #90713a;
+
+    /* Finder label colours (Label menu defaults). */
+    --s7-label-essential: var(--s7-orange);
+    --s7-label-hot: var(--s7-red);
+    --s7-label-in-progress: var(--s7-magenta);
+    --s7-label-cool: var(--s7-cyan);
+    --s7-label-personal: var(--s7-blue);
+    --s7-label-project-1: var(--s7-dark-green);
+    --s7-label-project-2: var(--s7-brown);
+
+    /* Selection: inverted, like a black-and-white screen. */
+    --s7-highlight: var(--s7-black);
+    --s7-highlight-foreground: var(--s7-white);
+
+    /* Desktop: pattern bits are drawn in black over --s7-desktop. */
+    --s7-desktop: var(--s7-white);
+    --s7-desktop-pattern: var(--s7-pattern-gray);
+
+    /* Original bitmap faces first (the s7ui font items), then fallbacks. */
+    --s7-font-chrome:
+      var(--font-s7-chrome, "s7 Chrome"), var(--font-pixelify, "Pixelify Sans"), ui-monospace, monospace;
+    --s7-font-text: var(--font-s7-text, "s7 Text"), var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+    --s7-font-body: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+    --s7-font-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, monospace;
+
+    --s7-radius-button: 6px;
+    --s7-titlebar-height: 18px;
+    --s7-scrollbar-size: 16px;
+
+    /* Density (see CONVENTIONS.md). Authentic sizes for a fine pointer. */
+    --s7-menubar-height: 20px;
+    --s7-menu-item-height: 18px;
+    --s7-row-height: 18px;
+    --s7-control-height: 20px;
+    /* Minimum hit area for small controls (before: pseudo-elements). */
+    --s7-target-size: 24px;
+
+    /* 1-bit pattern tiles, 8×8 (black bits, transparent elsewhere). */
+    --s7-pattern-gray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='5' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='7' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='1' y='5' width='1' height='1'/%3E%3Crect x='3' y='5' width='1' height='1'/%3E%3Crect x='5' y='5' width='1' height='1'/%3E%3Crect x='7' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='3' y='7' width='1' height='1'/%3E%3Crect x='5' y='7' width='1' height='1'/%3E%3Crect x='7' y='7' width='1' height='1'/%3E%3C/svg%3E");
+    --s7-pattern-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3C/svg%3E");
+    --s7-pattern-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='5' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='7' y='0' width='1' height='1'/%3E%3Crect x='0' y='1' width='1' height='1'/%3E%3Crect x='2' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='4' y='1' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='7' y='2' width='1' height='1'/%3E%3Crect x='0' y='3' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='2' y='3' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='6' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='1' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='5' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='7' y='4' width='1' height='1'/%3E%3Crect x='0' y='5' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='3' y='5' width='1' height='1'/%3E%3Crect x='4' y='5' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='7' y='5' width='1' height='1'/%3E%3Crect x='0' y='6' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='3' y='6' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3Crect x='7' y='6' width='1' height='1'/%3E%3Crect x='0' y='7' width='1' height='1'/%3E%3Crect x='1' y='7' width='1' height='1'/%3E%3Crect x='2' y='7' width='1' height='1'/%3E%3Crect x='4' y='7' width='1' height='1'/%3E%3Crect x='5' y='7' width='1' height='1'/%3E%3Crect x='6' y='7' width='1' height='1'/%3E%3C/svg%3E");
+    --s7-pattern-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3C/svg%3E");
+    --s7-pattern-diagonal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='7' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='4' y='3' width='1' height='1'/%3E%3Crect x='3' y='4' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect y='7' width='1' height='1'/%3E%3C/svg%3E");
+    --s7-pattern-weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='3' height='1'/%3E%3Crect x='4' y='4' width='3' height='1'/%3E%3Crect x='4' width='1' height='3'/%3E%3Crect y='4' width='1' height='3'/%3E%3C/svg%3E");
+    --s7-pattern-bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='8' height='1'/%3E%3Crect y='4' width='8' height='1'/%3E%3Crect x='3' y='1' width='1' height='3'/%3E%3Crect x='7' y='5' width='1' height='3'/%3E%3C/svg%3E");
+  }
+
+  /*
+   * Appearance roles. The 1-bit look is the default; the values here draw
+   * it exactly. [data-s7-appearance="color"] (below) swaps in the colour
+   * look; [data-s7-appearance="bw"] puts the 1-bit look back on a subtree.
+   */
+  :root,
+  [data-s7-appearance="bw"] {
+    /* Text selection (::selection). */
+    --s7-highlight-color: var(--s7-highlight);
+    --s7-highlight-color-foreground: var(--s7-highlight-foreground);
+    /* Active title bar: face, bevel, stripe tile and stripe inset. */
+    --s7-titlebar-face: var(--s7-white);
+    --s7-titlebar-bevel: none;
+    --s7-titlebar-stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2' shape-rendering='crispEdges'%3E%3Crect width='8' height='1'/%3E%3C/svg%3E");
+    --s7-titlebar-inset: 2px;
+    /* Close/zoom box in a window title bar. Unset: plain 1-bit box. */
+    --s7-titlebar-box-face: initial;
+    --s7-titlebar-box-dark: initial;
+    --s7-titlebar-box-light: initial;
+    /* Scroll bars: face (arrows, idle bar), track, arrow and thumb bevels. */
+    --s7-scroll-face: var(--s7-white);
+    --s7-scroll-track: var(--s7-white);
+    --s7-scroll-pattern: var(--s7-pattern-gray);
+    --s7-scroll-bevel: none;
+    --s7-scroll-bevel-pressed: none;
+    --s7-scroll-arrow-fill: var(--s7-white);
+    --s7-scroll-thumb: var(--s7-white);
+    --s7-scroll-thumb-bevel: none;
+    /* Arrows when there is nothing to scroll: hidden, or drawn in this ink. */
+    --s7-scroll-idle-arrows: hidden;
+    --s7-scroll-idle-ink: var(--s7-black);
+    /* Grow box. Unset: plain 1-bit glyph. */
+    --s7-grow-line: initial;
+    --s7-grow-light: initial;
+    --s7-grow-face: initial;
+    /* Selected desktop icons. */
+    --s7-selected-icon-filter: brightness(50%);
+    /* Desktop (repeated so a "bw" subtree inside a colour one resets it). */
+    --s7-desktop: var(--s7-white);
+    --s7-desktop-pattern: var(--s7-pattern-gray);
+  }
+
+  /*
+   * The colour look of a colour screen: lavender-gray title bar with gray
+   * stripes and a 1px bevel, bevelled close/zoom boxes, light gray scroll
+   * bars with bevelled arrows and thumb, lavender text selection and a
+   * soft gray desktop. Forced colours always keep the 1-bit look.
+   */
+  @media not (forced-colors: active) {
+    [data-s7-appearance="color"] {
+      /* Palette. */
+      --s7-chrome-face: #eeeeee;
+      --s7-chrome-light: #ccccff;
+      --s7-chrome-shadow: #9999cc;
+      --s7-chrome-dark: #333366;
+      --s7-chrome-box: #aaaaaa;
+      --s7-chrome-stripe: #777777;
+      --s7-chrome-bevel-light: #ffffff;
+      --s7-chrome-bevel-shadow: #888888;
+
+      --s7-highlight-color: #ccccff;
+      --s7-highlight-color-foreground: var(--s7-black);
+
+      --s7-titlebar-face: var(--s7-chrome-face);
+      --s7-titlebar-bevel: inset -1px -1px 0 var(--s7-chrome-shadow), inset 1px 1px 0 var(--s7-chrome-light);
+      --s7-titlebar-stripes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2' shape-rendering='crispEdges' fill='%23777777'%3E%3Crect width='8' height='1'/%3E%3C/svg%3E");
+      --s7-titlebar-inset: 1px;
+      --s7-titlebar-box-face: var(--s7-chrome-box);
+      --s7-titlebar-box-dark: var(--s7-chrome-dark);
+      --s7-titlebar-box-light: var(--s7-chrome-light);
+
+      --s7-scroll-face: var(--s7-chrome-face);
+      --s7-scroll-track: #dddddd;
+      --s7-scroll-pattern: none;
+      --s7-scroll-bevel: inset -1px -1px 0 var(--s7-chrome-bevel-shadow), inset 1px 1px 0 var(--s7-chrome-bevel-light);
+      --s7-scroll-bevel-pressed: inset 1px 1px 0 var(--s7-chrome-bevel-shadow);
+      --s7-scroll-arrow-fill: var(--s7-chrome-face);
+      --s7-scroll-thumb: var(--s7-chrome-light);
+      --s7-scroll-thumb-bevel: inset -1px -1px 0 #666699, inset 1px 1px 0 #eeeeff;
+      --s7-scroll-idle-arrows: visible;
+      --s7-scroll-idle-ink: var(--s7-chrome-stripe);
+
+      --s7-grow-line: var(--s7-chrome-dark);
+      --s7-grow-light: var(--s7-chrome-light);
+      --s7-grow-face: var(--s7-chrome-box);
+
+      --s7-selected-icon-filter: brightness(35%) sepia(100%) hue-rotate(200deg) saturate(200%);
+
+      /*
+       * The default desktop becomes a soft gray dither (gray bits on white);
+       * a pattern picked on the Desktop keeps its black bits.
+       */
+      --s7-desktop-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%23808080'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E");
+    }
+  }
+
+  /* Bigger targets: meets WCAG 2.5.8 everywhere. Set on <html> or any subtree. */
+  [data-s7-density="comfortable"] {
+    --s7-menubar-height: 24px;
+    --s7-menu-item-height: 24px;
+    --s7-row-height: 24px;
+    --s7-control-height: 24px;
+  }
+
+  @media (pointer: coarse) {
+    :root,
+    [data-s7-density] {
+      --s7-menubar-height: 44px;
+      --s7-menu-item-height: 32px;
+      --s7-row-height: 32px;
+      --s7-control-height: 32px;
+      --s7-target-size: 44px;
+    }
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--s7-highlight-color);
+    color: var(--s7-highlight-color-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--s7-black);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Windows High Contrast / forced colours: inverted highlights are drawn
+ * with background colour, which forced colours throw away. Components mark
+ * the element that inverts with one of these attributes; here it becomes
+ * Highlight/HighlightText. Frames use `border`, which forced colours keep.
+ */
+@media (forced-colors: active) {
+  [data-highlighted],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current]:not([aria-current="false"]) [data-slot$="-label"],
+  [data-selected="true"] [data-slot$="-label"],
+  [data-state="open"][data-slot$="trigger"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  [data-slot="bitmap"] {
+    forced-color-adjust: none;
+  }
+}
+
+/*
+ * Selected icons darken: 50% in the 1-bit look, a navy tint in colour.
+ * Matches the `…:brightness-50` selected-state class of desktop icons,
+ * Finder views and the Chooser. Only inside an explicit appearance, so the
+ * default is untouched.
+ */
+[data-s7-appearance] :is([data-selected="true"], [aria-selected="true"]) [class*=":brightness-50"] {
+  filter: var(--s7-selected-icon-filter);
+}
+
+/* Chrome text: the bitmap face, without kerning, ligatures or fake styles. */
+@utility font-chrome {
+  font-family: var(--s7-font-chrome);
+  letter-spacing: 0;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+}
+
+/* Small UI text (lists, headers, Get Info): the regular bitmap face. */
+@utility font-text {
+  font-family: var(--s7-font-text);
+  letter-spacing: 0;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+}
+
+/*
+ * Six 1px lines across an 11px band: the active title bar. An 8×2 SVG
+ * tile instead of a gradient, so the lines stay crisp at fractional DPR.
+ */
+@utility s7-stripes {
+  background-color: var(--s7-white);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2' shape-rendering='crispEdges'%3E%3Crect width='8' height='1'/%3E%3C/svg%3E");
+  background-size: 8px 2px;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+/*
+ * A window title bar that follows the appearance: white in the 1-bit look,
+ * a bevelled lavender-gray face in colour. Also hands the colour close/zoom
+ * box tokens to the TitleBarBox inside it.
+ */
+@utility s7-titlebar {
+  background-color: var(--s7-titlebar-face);
+  box-shadow: var(--s7-titlebar-bevel);
+  --s7-box-face: var(--s7-titlebar-box-face);
+  --s7-box-gap: var(--s7-titlebar-face);
+  --s7-box-dark: var(--s7-titlebar-box-dark);
+  --s7-box-light: var(--s7-titlebar-box-light);
+}
+
+/* The stripes of an s7-titlebar: black in the 1-bit look, gray in colour. */
+@utility s7-titlebar-stripes {
+  background-image: var(--s7-titlebar-stripes);
+  background-size: 8px 2px;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+/* Scroll bar track: the 50% checker in the 1-bit look, light gray in colour. */
+@utility s7-scroll-track {
+  background-color: var(--s7-scroll-track);
+  background-image: var(--s7-scroll-pattern);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+
+/* 50% checkerboard, used for scroll tracks and dimmed areas. */
+@utility s7-checker {
+  background-color: var(--s7-white);
+  background-image: var(--s7-pattern-gray);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+
+@utility s7-desktop {
+  background-color: var(--s7-desktop);
+  background-image: var(--s7-desktop-pattern);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+}
+
+/* Gray dotted separator line, as in menus (1px on, 1px off). */
+@utility s7-dotted {
+  height: 1px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='1' shape-rendering='crispEdges' fill='%23808080'%3E%3Crect width='1' height='1'/%3E%3Crect x='2' width='1' height='1'/%3E%3Crect x='4' width='1' height='1'/%3E%3Crect x='6' width='1' height='1'/%3E%3C/svg%3E");
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+}
+
+@utility s7-frame {
+  border: 1px solid var(--s7-black);
+  background-color: var(--s7-white);
+  box-shadow: 1px 1px 0 0 var(--s7-black);
+}
+
+/* Modal frame: 1px black, 1px white, 2px black (add border-2 border-ink inside). */
+@utility s7-modal-frame {
+  border: 1px solid var(--s7-black);
+  padding: 1px;
+  background-color: var(--s7-white);
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/*
+ * Type sizes on the 12px bitmap grid. Named type-* rather than text-* so
+ * tailwind-merge (shadcn's cn) never mistakes them for text colours.
+ */
+@utility type-chrome {
+  font-size: 12px;
+  line-height: 16px;
+}
+@utility type-chrome-2x {
+  font-size: 24px;
+  line-height: 32px;
+}
+@utility type-chrome-3x {
+  font-size: 36px;
+  line-height: 48px;
+}
+@utility type-chrome-4x {
+  font-size: 48px;
+  line-height: 64px;
+}
+@utility type-ui {
+  font-size: 12px;
+  line-height: 16px;
+}

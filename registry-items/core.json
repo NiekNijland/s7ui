@@ -1,0 +1,136 @@
+[
+  {
+    "name": "bitmap",
+    "type": "registry:ui",
+    "title": "Bitmap",
+    "description": "Draw crisp pixel art from rows of characters.",
+    "files": [
+      {
+        "path": "components/ui/bitmap.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "pixel-art"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ]
+  },
+  {
+    "name": "pixel-glyphs",
+    "type": "registry:ui",
+    "title": "Pixel glyphs",
+    "description": "Close box, zoom box, grow box, scroll arrows, pop-up and submenu triangles, check X, menu check and radio dot.",
+    "registryDependencies": [
+      "@s7ui/bitmap",
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/pixel-glyphs.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "pixel-art"
+    ]
+  },
+  {
+    "name": "button",
+    "type": "registry:ui",
+    "title": "Button",
+    "description": "Push button that inverts while pressed; the default button carries the thick ring.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/button.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "scroll-area",
+    "type": "registry:ui",
+    "title": "Scroll area",
+    "description": "System 7 scroll bars over native scrolling: arrows with a stem, checker track, square thumb, grow box.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/scroll-area.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "layout"
+    ]
+  },
+  {
+    "name": "window-manager",
+    "type": "registry:hook",
+    "title": "Window manager",
+    "description": "Front window, stacking order, drag offsets, WindowShade and zoom state for a desktop of windows.",
+    "files": [
+      {
+        "path": "hooks/use-window-manager.tsx",
+        "type": "registry:hook"
+      }
+    ],
+    "categories": [
+      "window"
+    ]
+  },
+  {
+    "name": "window",
+    "type": "registry:component",
+    "title": "Window",
+    "description": "Document window with active/inactive title bar, close and zoom boxes, WindowShade, Finder header, scroll bars and dragging.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/scroll-area",
+      "@s7ui/window-manager",
+      "@s7ui/title-bar-box"
+    ],
+    "files": [
+      {
+        "path": "components/retro/window.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "window"
+    ]
+  },
+  {
+    "name": "title-bar-box",
+    "type": "registry:ui",
+    "title": "Title bar box",
+    "description": "The 11\u00d711 close and zoom box with a pressed state and a 24px hit area, for windows, dialogs and notes.",
+    "categories": [
+      "window"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/title-bar-box.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  }
+]

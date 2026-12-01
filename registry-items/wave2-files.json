@@ -1,0 +1,91 @@
+[
+  {
+    "name": "list-box",
+    "type": "registry:ui",
+    "title": "List box",
+    "description": "The classic scrolling list: a 1px-framed box with a System 7 scroll bar, 16px icons, whole-row inverted selection, single or multiple selection (Shift, ⌘, drag), type-ahead and an ARIA listbox with aria-activedescendant.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/scroll-area",
+      "@s7ui/file-view-lib"
+    ],
+    "files": [
+      {
+        "path": "components/ui/list-box.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "little-arrows",
+    "type": "registry:ui",
+    "title": "Little arrows",
+    "description": "The up/down stepper drawn on the pixel grid: each half inverts while pressed and repeats while held. NumberStepper pairs it with a spinbutton field with min, max, step and keyboard stepping.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/input"
+    ],
+    "files": [
+      {
+        "path": "components/ui/little-arrows.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "disclosure",
+    "type": "registry:ui",
+    "title": "Disclosure triangle",
+    "description": "A hollow triangle that turns from ▸ to ▾ (with the in-between frame, skipped under reduced motion) to show or hide a section. Built on Radix Collapsible.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/disclosure.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "file-dialog",
+    "type": "registry:component",
+    "title": "Open and Save dialogs",
+    "description": "The standard file dialogs: a folder pop-up with the path to the Desktop, a list box of the folder, the current disk, Eject, Desktop, Open/Save and Cancel; Save adds a name field and New Folder. Driven by a virtual file tree, with type-ahead, ⌘↑/⌘↓ and Tab between list and field.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/icons",
+      "@s7ui/button",
+      "@s7ui/dialog",
+      "@s7ui/input",
+      "@s7ui/label",
+      "@s7ui/list-box",
+      "@s7ui/select",
+      "@s7ui/file-view-lib"
+    ],
+    "files": [
+      {
+        "path": "components/retro/file-dialog.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "overlay",
+      "finder"
+    ]
+  }
+]

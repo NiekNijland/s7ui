@@ -1,0 +1,15 @@
+/* The s7ui bitmap fonts for the docs site (consumers install @s7ui/fonts). */
+@font-face {
+  font-family: "s7 Chrome";
+  src: url("/fonts/s7-chrome.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "s7 Text";
+  src: url("/fonts/s7-text.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

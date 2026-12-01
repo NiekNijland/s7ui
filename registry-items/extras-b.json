@@ -1,0 +1,124 @@
+[
+  {
+    "name": "card-stack",
+    "type": "registry:block",
+    "title": "Card stack",
+    "description": "A stack of cards for case studies and portfolios, in the spirit of late-'80s card-and-background stacks: one card at a time in a shared background with a \"3 / 12\" counter, card buttons, an arrow palette, #card-id deep links and visual effects (stepped dither dissolve, wipes, iris, barn door) via the View Transitions API.",
+    "docs": "Cards must be direct children of <CardStack> (fragments are fine). Every card stays in the DOM, hidden unless current. Effects need document.startViewTransition (Chrome, Edge, Safari 18+); elsewhere, under prefers-reduced-motion and in hidden tabs the card swaps instantly. Going backward mirrors wipes and closes the iris and barn door. Keys: ←/→, Home/End, ⌘←/⌘→ (Ctrl elsewhere) inside the stack, or page-wide with keyboard=\"document\". The effect keyframes are injected once with a React 19 hoisted <style href precedence>. The export Card shares a name with shadcn's Card; alias it on import if you use both.",
+    "categories": ["navigation", "content"],
+    "dependencies": ["react-dom"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/button"],
+    "files": [
+      {
+        "path": "components/retro/card-stack.tsx",
+        "type": "registry:component"
+      },
+      {
+        "path": "hooks/use-card-stack.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
+    "name": "use-idle",
+    "type": "registry:hook",
+    "title": "useIdle",
+    "description": "Tells you when the user has been idle for a given time. Passive pointer, key, wheel and touch listeners only write a timestamp and one timer re-checks, so moving the mouse never churns timers. Never goes idle in a hidden tab; a canIdle veto, reset() and activate().",
+    "categories": ["hooks"],
+    "files": [
+      {
+        "path": "hooks/use-idle.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
+    "name": "screensaver",
+    "type": "registry:block",
+    "title": "Screensaver",
+    "description": "A page screensaver with three original 1-bit modules: Floppy Flock (3.5\" disks flocking with flapping shutters), Night Shift (drifting coffee mugs whose steam spells a word) and Cable Garden (cables and plugs growing like vines). Lazy-loaded modules, crisp integer-scaled canvas, hot corners, and a provider with start/stop for Test buttons.",
+    "docs": "Never starts while a video plays, while focus is in a text field or while the tab is hidden, and pauses drawing when hidden. A key, a click or a deliberate mouse move wakes it; the waking click is swallowed. The overlay is aria-hidden and never takes focus. Under prefers-reduced-motion it stays off, or shows a still dimmed pattern with reducedMotion=\"static\". Write your own module with the { title, setup(ctx, w, h, rng), frame(dt), dispose() } contract in lib/screensavers/types.ts and pass { title, load: () => import(…) } as module.",
+    "categories": ["effects", "fun"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/use-idle"],
+    "files": [
+      {
+        "path": "components/retro/screensaver.tsx",
+        "type": "registry:component"
+      },
+      {
+        "path": "lib/screensavers/index.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "lib/screensavers/types.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "lib/screensavers/sprite.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "lib/screensavers/floppy-flock.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "lib/screensavers/night-shift.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "lib/screensavers/cable-garden.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "screensaver-panel",
+    "type": "registry:component",
+    "title": "Screensaver panel",
+    "description": "A small control panel for the screensaver: a live preview in a little monitor, the modules as a radio group, a delay pop-up and a Test button. Reads and changes the ScreensaverProvider's settings, or works controlled on its own.",
+    "categories": ["effects", "settings"],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/screensaver",
+      "@s7ui/button",
+      "@s7ui/label",
+      "@s7ui/native-select",
+      "@s7ui/radio-group"
+    ],
+    "files": [
+      {
+        "path": "components/retro/screensaver-panel.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "pixel-scale",
+    "type": "registry:component",
+    "title": "Pixel scale",
+    "description": "An integer zoom container: renders children at a fixed logical size and scales them by the largest whole number that fits, snapped so scale × devicePixelRatio stays a whole number of device pixels, with image-rendering: pixelated. Falls back to a smooth fit when even 1× does not fit.",
+    "docs": "fit=\"width\" (default) only looks at the available width; fit=\"contain\" also fits the height, so give the element a height. Also exports computePixelScale() and usePixelScale() for your own layouts.",
+    "categories": ["layout", "effects"],
+    "files": [
+      {
+        "path": "components/retro/pixel-scale.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "compact-bezel",
+    "type": "registry:component",
+    "title": "Compact bezel",
+    "description": "An original one-piece beige (or platinum) computer to frame your page: brow vents, a deep screen well, a groove across the chin with a badge plate for your own logo, a power light and a floppy slot, on a plinth. The screen shows live, interactive children at a crisp integer scale, with optional scanlines, vignette, glow, subtle curvature and flicker, and power-on/off animations.",
+    "docs": "The logical resolution defaults to 512×342 and the whole case scales with the screen. Curvature is an SVG feDisplacementMap of at most 2% of the width and is off in Safari; prefers-reduced-motion turns curvature, flicker and the power animations off. While powered off the screen content is inert. The case colours are local CSS variables (--bezel-case, --bezel-light, --bezel-shade, --bezel-dark, --bezel-plinth) you can override.",
+    "categories": ["layout", "effects"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/pixel-scale"],
+    "files": [
+      {
+        "path": "components/retro/compact-bezel.tsx",
+        "type": "registry:component"
+      }
+    ]
+  }
+]

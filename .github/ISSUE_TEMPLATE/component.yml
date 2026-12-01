@@ -1,0 +1,13 @@
+name: Component request
+description: Suggest a new piece of the classic desktop
+labels: [component]
+body:
+  - type: textarea
+    attributes:
+      label: What should it be?
+      description: Describe the component and the classic-desktop memory it comes from. Please don't attach Apple artwork.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How would people use it?

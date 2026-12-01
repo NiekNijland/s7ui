@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+registry.json
+registry-items/
+public/
+fonts/src/
+fonts/s7-fonts.css
+.next/

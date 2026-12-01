@@ -1,0 +1,387 @@
+"use client"
+
+import * as React from "react"
+
+import { TitleBarBox, type TitleBarBoxProps } from "@/components/ui/title-bar-box"
+import { ScrollArea, type ScrollAreaProps } from "@/components/ui/scroll-area"
+import { useManagedWindow, useWindowManager, type Offset } from "@/hooks/use-window-manager"
+import { cn } from "@/lib/utils"
+
+/*
+ * A document window in the early-'90s desktop style.
+ *
+ * - Only the front window is active: stripes, close box, zoom box and
+ *   scroll bar parts (drawn in gray with a bevel in the colour appearance,
+ *   see AppearanceProvider). Inactive windows show a blank title bar with a gray
+ *   title (and their scroll bars go empty). The boxes stay in the tab
+ *   order; focusing one brings the window to the front.
+ * - Click the title (or press Enter/Space on it), or double-click the
+ *   title bar, to roll the window up to its title bar (WindowShade).
+ * - Drag the title bar: a dotted outline follows the pointer and the
+ *   window jumps there when you let go; Esc cancels. Alt+Arrow keys on the
+ *   focused title move it by 8px. Dragging is decoration only — the DOM
+ *   order never changes — and is off on touch and small screens.
+ * - Inside a WindowManagerProvider the close box closes the window (call
+ *   event.preventDefault() in onClose to keep it open), focus moves to the
+ *   next window's title, and open/close can be animated.
+ */
+
+const SMALL_SCREEN_QUERY = "(min-width: 900px)"
+
+function canDrag() {
+  return typeof window !== "undefined" && window.matchMedia(`(pointer: fine) and ${SMALL_SCREEN_QUERY}`).matches
+}
+
+function canMove() {
+  return typeof window !== "undefined" && window.matchMedia(SMALL_SCREEN_QUERY).matches
+}
+
+function menubarHeight() {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s7-menubar-height")) || 0
+}
+
+/** Keeps the title bar reachable: below the menu bar and at least 64px on screen. */
+function clampOffset(dx: number, dy: number, bounds: DOMRect, top: number): Offset {
+  return {
+    x: Math.round(Math.max(-bounds.left, Math.min(window.innerWidth - 64 - bounds.left, dx))),
+    y: Math.round(Math.max(top - bounds.top, Math.min(window.innerHeight - 20 - bounds.top, dy))),
+  }
+}
+
+const ARROW_KEYS: Record<string, Offset> = {
+  ArrowLeft: { x: -8, y: 0 },
+  ArrowRight: { x: 8, y: 0 },
+  ArrowUp: { x: 0, y: -8 },
+  ArrowDown: { x: 0, y: 8 },
+}
+
+type WindowCloseEvent = {
+  /** Keep the window open (e.g. to ask "Save changes?" first). */
+  preventDefault: () => void
+  readonly defaultPrevented: boolean
+}
+
+type TitleTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div" | "p" | "span"
+
+type WindowProps = Omit<React.ComponentProps<"section">, "title"> & {
+  title: React.ReactNode
+  /** Accessible name when the title is not plain text. */
+  label?: string
+  /** Element for the title. Defaults to h2. */
+  titleAs?: TitleTag
+  /** Register with a WindowManagerProvider under this id. */
+  windowId?: string
+  /** Force the active look (overrides the manager). */
+  active?: boolean
+  /** Called by the close box. Shows the close box when given. */
+  onClose?: (event: WindowCloseEvent) => void
+  /** Show the close box without an onClose (managed windows close themselves). */
+  closable?: boolean
+  /** Where focus goes after closing. Defaults to the next window's title. */
+  returnFocusRef?: React.RefObject<HTMLElement | null>
+  /** Where the close animation goes (an icon), with a provider `animate`. */
+  closeTo?: DOMRect | Element | null
+  /** Accessible names for the title bar boxes (English by default). */
+  closeLabel?: string
+  zoomLabel?: string
+  /** Show the zoom box. Zooming adds data-zoomed for the layout to act on. */
+  zoomable?: boolean
+  /** Allow WindowShade. */
+  shadeable?: boolean
+  draggable?: boolean
+  /** Finder-style header under the title bar, e.g. "3 items · 12 MB available". */
+  header?: React.ReactNode
+  /** Scroll bars around the content; omit for a plain content area. */
+  scroll?: ScrollAreaProps["bars"]
+  growBox?: boolean
+  bodyClassName?: string
+}
+
+type DragState = {
+  x: number
+  y: number
+  bounds: DOMRect
+  top: number
+  pointerId: number
+  offset: Offset | null
+  cleanup: () => void
+}
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
+function Window({
+  title,
+  label,
+  titleAs: TitleElement = "h2",
+  windowId,
+  active: activeProp,
+  onClose,
+  closable,
+  returnFocusRef,
+  closeTo,
+  closeLabel = "Close",
+  zoomLabel = "Zoom",
+  zoomable = false,
+  shadeable = true,
+  draggable = false,
+  header,
+  scroll,
+  growBox,
+  className,
+  bodyClassName,
+  style,
+  children,
+  onPointerDownCapture,
+  onFocusCapture,
+  ...props
+}: WindowProps) {
+  const sectionRef = React.useRef<HTMLElement>(null)
+  const titleRef = React.useRef<HTMLElement>(null)
+  const managed = useManagedWindow(windowId, { element: sectionRef, focusTarget: titleRef })
+  const manager = useWindowManager()
+  const playOpen = windowId ? manager?.playOpen : undefined
+  const active = activeProp ?? managed.active
+  const [ghost, setGhost] = React.useState<Offset | null>(null)
+  const drag = React.useRef<DragState | null>(null)
+  // Was the window inactive when this pointer went down? Then the click only activates.
+  const wasInactive = React.useRef(false)
+  // A pointer press on the title: { suppress } once it activated or dragged.
+  const titlePress = React.useRef<{ suppress: boolean } | null>(null)
+  const bodyId = React.useId()
+  const titleId = React.useId()
+
+  React.useEffect(() => () => drag.current?.cleanup(), [])
+
+  // Reopened through the manager: play the pending open animation.
+  useIsomorphicLayoutEffect(() => {
+    if (!managed.closed && windowId && sectionRef.current) playOpen?.(windowId, sectionRef.current)
+  }, [managed.closed, playOpen, windowId])
+
+  if (managed.closed) return null
+
+  const shaded = shadeable && managed.shaded
+  const showClose = onClose !== undefined || closable === true
+  const { moveBy } = managed
+
+  const toggleShade = () => {
+    if (shadeable) managed.toggleShade()
+  }
+
+  const close = () => {
+    let prevented = false
+    onClose?.({
+      preventDefault: () => {
+        prevented = true
+      },
+      get defaultPrevented() {
+        return prevented
+      },
+    })
+    if (prevented) return
+    const next = managed.managed ? managed.close(closeTo ? { to: closeTo } : undefined) : null
+    if (returnFocusRef?.current) returnFocusRef.current.focus()
+    else if (next) manager?.focus(next)
+  }
+
+  const finishDrag = (commit: boolean) => {
+    const state = drag.current
+    if (!state) return
+    state.cleanup()
+    drag.current = null
+    if (state.offset) {
+      if (titlePress.current) titlePress.current.suppress = true
+      if (commit) moveBy(state.offset)
+    }
+    setGhost(null)
+  }
+
+  const onTitlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggable || event.button !== 0 || !canDrag() || drag.current) return
+    if ((event.target as Element).closest("a, [data-slot=title-bar-box]")) return
+    const section = sectionRef.current
+    if (!section) return
+
+    // Window-level listeners rather than pointer capture, so a click on the
+    // title (WindowShade) still reaches the title button.
+    const move = (moveEvent: PointerEvent) => {
+      const state = drag.current
+      if (!state || moveEvent.pointerId !== state.pointerId) return
+      const dx = moveEvent.clientX - state.x
+      const dy = moveEvent.clientY - state.y
+      if (!state.offset && Math.abs(dx) < 3 && Math.abs(dy) < 3) return
+      state.offset = clampOffset(dx, dy, state.bounds, state.top)
+      setGhost(state.offset)
+    }
+    const up = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId === drag.current?.pointerId) finishDrag(true)
+    }
+    const cancel = () => finishDrag(false)
+    const key = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key !== "Escape") return
+      keyEvent.preventDefault()
+      keyEvent.stopPropagation()
+      finishDrag(false)
+    }
+    window.addEventListener("pointermove", move)
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", cancel)
+    window.addEventListener("keydown", key, true)
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      bounds: section.getBoundingClientRect(),
+      top: menubarHeight(),
+      pointerId: event.pointerId,
+      offset: null,
+      cleanup: () => {
+        window.removeEventListener("pointermove", move)
+        window.removeEventListener("pointerup", up)
+        window.removeEventListener("pointercancel", cancel)
+        window.removeEventListener("keydown", key, true)
+      },
+    }
+  }
+
+  const onTitleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const delta = ARROW_KEYS[event.key]
+    if (!draggable || !event.altKey || !delta || !canMove()) return
+    const section = sectionRef.current
+    if (!section) return
+    event.preventDefault()
+    moveBy(clampOffset(delta.x, delta.y, section.getBoundingClientRect(), menubarHeight()))
+  }
+
+  const { x, y } = managed.offset
+
+  return (
+    <section
+      ref={sectionRef}
+      data-slot="window"
+      data-active={active}
+      data-shaded={shaded}
+      data-zoomed={managed.zoomed}
+      aria-labelledby={titleId}
+      onPointerDownCapture={(event) => {
+        onPointerDownCapture?.(event)
+        wasInactive.current = !active
+        managed.activate()
+      }}
+      onFocusCapture={(event) => {
+        onFocusCapture?.(event)
+        managed.activate()
+      }}
+      className={cn("group/window relative flex min-w-0 flex-col s7-frame", className)}
+      style={{
+        zIndex: managed.zIndex,
+        transform: x || y ? `translate(${x}px, ${y}px)` : undefined,
+        ...style,
+      }}
+      {...props}
+    >
+      <div
+        data-slot="window-titlebar"
+        onPointerDown={onTitlePointerDown}
+        onDoubleClick={(event) => {
+          // The title button already toggled on the first click.
+          if ((event.target as Element).closest("[data-slot=window-title-button]")) return
+          toggleShade()
+        }}
+        className={cn(
+          // s7-titlebar: white, or the bevelled gray face in the colour appearance.
+          "relative flex shrink-0 touch-none items-center justify-center s7-titlebar select-none",
+          "group-data-[active=false]/window:bg-paper group-data-[active=false]/window:shadow-none",
+          shaded ? "h-(--s7-titlebar-height)" : "h-[calc(var(--s7-titlebar-height)+1px)] border-b border-ink",
+        )}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-(--s7-titlebar-inset) top-[3px] h-[11px] s7-titlebar-stripes group-data-[active=false]/window:hidden"
+        />
+        {showClose && (
+          <TitleBarBox
+            label={closeLabel}
+            side="left"
+            onClick={close}
+            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0"
+          />
+        )}
+        <TitleElement
+          id={titleId}
+          ref={shadeable ? undefined : (titleRef as React.Ref<never>)}
+          tabIndex={shadeable ? undefined : -1}
+          data-slot="window-title"
+          className="relative m-0 max-w-[calc(100%-64px)] truncate bg-(--s7-titlebar-face) px-1.5 font-chrome type-chrome group-data-[active=false]/window:bg-paper group-data-[active=false]/window:text-gray-dark focus-visible:outline-hidden"
+        >
+          {shadeable ? (
+            <button
+              ref={titleRef as React.Ref<HTMLButtonElement>}
+              type="button"
+              data-slot="window-title-button"
+              aria-expanded={!shaded}
+              aria-controls={bodyId}
+              aria-label={label}
+              aria-keyshortcuts={draggable ? "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" : undefined}
+              onPointerDown={() => {
+                titlePress.current = { suppress: wasInactive.current }
+              }}
+              onClick={(event) => {
+                const press = titlePress.current
+                titlePress.current = null
+                // Keyboard (detail 0) and single clicks toggle, including
+                // clicks from Voice Control and switch access; the first
+                // click on an inactive window or the end of a drag does not.
+                if (event.detail > 1 || (event.detail > 0 && press?.suppress)) return
+                toggleShade()
+              }}
+              onKeyDown={onTitleKeyDown}
+              className="max-w-full cursor-default truncate border-0 bg-transparent p-0 [color:inherit] [font:inherit]"
+            >
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </TitleElement>
+        {zoomable && (
+          <TitleBarBox
+            label={zoomLabel}
+            glyph="zoom"
+            side="right"
+            aria-pressed={managed.zoomed}
+            onClick={managed.toggleZoom}
+            className="group-data-[active=false]/window:pointer-events-none group-data-[active=false]/window:opacity-0"
+          />
+        )}
+      </div>
+
+      <div id={bodyId} hidden={shaded} className={cn("flex min-h-0 flex-1 flex-col", bodyClassName)}>
+        {header && (
+          <div
+            data-slot="window-header"
+            className="flex shrink-0 items-center justify-between gap-4 border-b-[3px] border-double border-ink px-3 py-0.5 font-text type-ui"
+          >
+            {header}
+          </div>
+        )}
+        {scroll ? (
+          <ScrollArea bars={scroll} growBox={growBox} labelledBy={titleId} className="min-h-0 flex-1">
+            {children}
+          </ScrollArea>
+        ) : (
+          children
+        )}
+      </div>
+
+      {ghost && (
+        <div
+          aria-hidden="true"
+          data-slot="window-drag-outline"
+          className="pointer-events-none absolute -inset-px border border-dotted border-ink"
+          style={{ transform: `translate(${ghost.x}px, ${ghost.y}px)` }}
+        />
+      )}
+    </section>
+  )
+}
+
+export { Window, TitleBarBox, type WindowProps, type WindowCloseEvent, type TitleBarBoxProps }

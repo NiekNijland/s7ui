@@ -1,0 +1,221 @@
+[
+  {
+    "name": "menu-styles",
+    "type": "registry:lib",
+    "title": "Menu styles",
+    "description": "Shared class strings for menus: frame, items, labels, separators and shortcuts.",
+    "categories": [
+      "menus"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "lib/menu-styles.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "modifier-glyphs",
+    "type": "registry:ui",
+    "title": "Modifier glyphs",
+    "description": "Pixel-drawn ⌘ ⌥ ⇧ ⌃ signs and <Shortcut keys=\"⌥⌘W\" /> with spoken text for screen readers.",
+    "categories": [
+      "menus"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/modifier-glyphs.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "menubar",
+    "type": "registry:ui",
+    "title": "Menu bar",
+    "description": "System 7 menu bar: 20px (44px on touch), titles invert while open, framed menus with ⌘ shortcuts, dotted separators, submenus, check marks, an icon trigger for your logo and the application menu, a right-hand slot and a live clock.",
+    "docs": "Put your own glyph in MenubarIconTrigger for the logo menu (s7ui ships no Apple logo). MenubarEnd holds the right-hand side: MenubarClock, the Balloon Help menu and the application menu.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/modifier-glyphs",
+      "@s7ui/menu-styles"
+    ],
+    "files": [
+      {
+        "path": "components/ui/menubar.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "menus"
+    ]
+  },
+  {
+    "name": "dropdown-menu",
+    "type": "registry:ui",
+    "title": "Dropdown menu",
+    "description": "A System 7 menu from any trigger: 1px frame and shadow, items that invert while highlighted, ⌘ shortcuts, dotted separators, check marks and submenus.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/modifier-glyphs",
+      "@s7ui/menu-styles"
+    ],
+    "files": [
+      {
+        "path": "components/ui/dropdown-menu.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "menus"
+    ]
+  },
+  {
+    "name": "context-menu",
+    "type": "registry:ui",
+    "title": "Context menu",
+    "description": "A System 7 menu at the pointer on right-click or long-press, with the same look as the menu bar.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/modifier-glyphs",
+      "@s7ui/menu-styles"
+    ],
+    "files": [
+      {
+        "path": "components/ui/context-menu.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "menus"
+    ]
+  },
+  {
+    "name": "dialog",
+    "type": "registry:ui",
+    "title": "Dialog",
+    "description": "Modal dialog in the System 7 modal frame, a third of the way down the screen and without dimming, plus a movable variant with a striped title bar you can drag.",
+    "docs": "System 7 dialogs had no close box, so showCloseButton defaults to false. Pass variant=\"movable\" and title for a movable modal dialog.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/button",
+      "@s7ui/title-bar-box"
+    ],
+    "files": [
+      {
+        "path": "components/ui/dialog.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "overlay"
+    ]
+  },
+  {
+    "name": "alert-dialog",
+    "type": "registry:ui",
+    "title": "Alert dialog",
+    "description": "System 7 alert: modal frame, 32×32 icon top-left, message beside it, buttons bottom-right with the default button's thick ring.",
+    "docs": "Put an icon from @s7ui/alert-icons in AlertDialogMedia. AlertDialogAction is the default button; place it last.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button"
+    ],
+    "files": [
+      {
+        "path": "components/ui/alert-dialog.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "overlay"
+    ]
+  },
+  {
+    "name": "tooltip",
+    "type": "registry:ui",
+    "title": "Tooltip",
+    "description": "A small Balloon Help-style tooltip: rounded white balloon with a 1px frame, 1px shadow and a pixel tail.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/tooltip.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "overlay"
+    ]
+  },
+  {
+    "name": "alert-icons",
+    "type": "registry:component",
+    "title": "Alert icons",
+    "description": "Original 32×32 Stop, Note, Caution and Bomb icons for alerts, and a 16×16 Balloon Help icon for the menu bar.",
+    "registryDependencies": [
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/retro/alert-icons.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "icons"
+    ]
+  },
+  {
+    "name": "help-balloons",
+    "type": "registry:component",
+    "title": "Help balloons",
+    "description": "Show Balloons / Hide Balloons: a provider with a persisted on/off switch, a menu item to toggle it and speech balloons on hover or focus that are always linked with aria-describedby.",
+    "docs": "Wrap the app in HelpBalloonsProvider, put HelpBalloonsToggle in a menu (as={DropdownMenuItem} or as={ContextMenuItem} outside the menu bar) and wrap focusable elements in <Balloon content=\"…\">. Off by default; the choice is kept in localStorage under s7ui:help-balloons.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/menubar",
+      "@s7ui/tooltip"
+    ],
+    "files": [
+      {
+        "path": "components/retro/help-balloons.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "overlay"
+    ]
+  }
+]

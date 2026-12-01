@@ -1,0 +1,252 @@
+[
+  {
+    "name": "checkbox",
+    "type": "registry:ui",
+    "title": "Checkbox",
+    "description": "12×12 check box with an X when checked, a bar when indeterminate and a doubled frame while pressed.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/checkbox.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "radio-group",
+    "type": "registry:ui",
+    "title": "Radio group",
+    "description": "Radio buttons drawn on the pixel grid: a 12px stepped circle with a 6px dot.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/radio-group.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "label",
+    "type": "registry:ui",
+    "title": "Label",
+    "description": "Control label in the chrome face that grays out next to a disabled control.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/label.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "input",
+    "type": "registry:ui",
+    "title": "Input",
+    "description": "Text field with a 1px black frame that doubles while it has focus.",
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/input.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "textarea",
+    "type": "registry:ui",
+    "title": "Textarea",
+    "description": "Multi-line text field with the System 7 frame and a 2px focus frame.",
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/textarea.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "select",
+    "type": "registry:ui",
+    "title": "Select",
+    "description": "Pop-up menu: framed box with a down triangle; the menu opens over it with a check mark and inverted highlight.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/menu-styles"
+    ],
+    "files": [
+      {
+        "path": "components/ui/select.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "native-select",
+    "type": "registry:ui",
+    "title": "Native select",
+    "description": "The pop-up menu look on a native <select> for plain forms.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/native-select.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "slider",
+    "type": "registry:ui",
+    "title": "Slider",
+    "description": "Control-panel slider: 1px line, optional tick marks and a pixel pointer thumb.",
+    "dependencies": [
+      "radix-ui",
+      "react-dom"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/ui/slider.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "progress",
+    "type": "registry:ui",
+    "title": "Progress",
+    "description": "Progress bar with a 1px frame, gray or blue fill and an animated barber pole for unknown durations.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/progress.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "separator",
+    "type": "registry:ui",
+    "title": "Separator",
+    "description": "Solid or gray dotted 1px separator, horizontal or vertical.",
+    "dependencies": [
+      "radix-ui",
+      "class-variance-authority"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/separator.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "group-box",
+    "type": "registry:ui",
+    "title": "Group box",
+    "description": "Fieldset with a 1px frame and its title cut into the top line.",
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/ui/group-box.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  },
+  {
+    "name": "kbd",
+    "type": "registry:ui",
+    "title": "Kbd",
+    "description": "Key caps and menu-style shortcuts (⌘K) with pixel-drawn modifier signs.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/modifier-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/ui/kbd.tsx",
+        "type": "registry:ui"
+      }
+    ],
+    "categories": [
+      "form"
+    ]
+  }
+]

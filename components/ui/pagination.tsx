@@ -1,0 +1,132 @@
+import { Slot } from "radix-ui"
+import * as React from "react"
+
+import { Bitmap } from "@/components/ui/bitmap"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+/*
+ * Page numbers as a row of push buttons: rounded 1px frames, the chrome
+ * face, inverted while pressed. The current page stays inverted (it has
+ * aria-current="page", and its label is mapped to Highlight in forced
+ * colours). Previous and Next carry a small black triangle.
+ *
+ * Links are plain <a> elements; for router links pass `asChild` and put
+ * your router's link inside.
+ */
+
+function Pagination({ className, "aria-label": ariaLabel = "pagination", ...props }: React.ComponentProps<"nav">) {
+  return (
+    <nav
+      aria-label={ariaLabel}
+      data-slot="pagination"
+      className={cn("mx-auto flex w-full justify-center", className)}
+      {...props}
+    />
+  )
+}
+
+function PaginationContent({ className, ...props }: React.ComponentProps<"ul">) {
+  return <ul data-slot="pagination-content" className={cn("flex items-center gap-1.5", className)} {...props} />
+}
+
+function PaginationItem(props: React.ComponentProps<"li">) {
+  return <li data-slot="pagination-item" {...props} />
+}
+
+type PaginationLinkProps = {
+  isActive?: boolean
+  /** Render your router's link (the only child) instead of an <a>. */
+  asChild?: boolean
+} & Pick<React.ComponentProps<typeof Button>, "size"> &
+  React.ComponentProps<"a">
+
+function PaginationLink({ className, isActive, size = "icon", asChild = false, ...props }: PaginationLinkProps) {
+  const Comp = asChild ? Slot.Root : "a"
+
+  return (
+    <Button
+      asChild
+      variant="secondary"
+      size={size}
+      className={cn(
+        "min-w-(--s7-control-height) no-underline",
+        size === "icon" && "w-auto px-1.5",
+        "aria-[current=page]:bg-ink aria-[current=page]:text-paper",
+        "forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none",
+        className,
+      )}
+    >
+      <Comp
+        aria-current={isActive ? "page" : undefined}
+        data-slot="pagination-link"
+        data-active={isActive}
+        {...props}
+      />
+    </Button>
+  )
+}
+
+const TRIANGLE_LEFT = ["...#", "..##", ".###", "####", ".###", "..##", "...#"]
+const TRIANGLE_RIGHT = ["#...", "##..", "###.", "####", "###.", "##..", "#..."]
+
+function PaginationPrevious({
+  className,
+  text = "Previous",
+  "aria-label": ariaLabel = "Go to previous page",
+  ...props
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  return (
+    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+      <Bitmap rows={TRIANGLE_LEFT} data-icon="inline-start" className="rtl:-scale-x-100" />
+      <span className="hidden sm:block">{text}</span>
+    </PaginationLink>
+  )
+}
+
+function PaginationNext({
+  className,
+  text = "Next",
+  "aria-label": ariaLabel = "Go to next page",
+  ...props
+}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  return (
+    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+      <span className="hidden sm:block">{text}</span>
+      <Bitmap rows={TRIANGLE_RIGHT} data-icon="inline-end" className="rtl:-scale-x-100" />
+    </PaginationLink>
+  )
+}
+
+const ELLIPSIS = ["##..##..##", "##..##..##"]
+
+function PaginationEllipsis({
+  className,
+  label = "More pages",
+  ...props
+}: React.ComponentProps<"span"> & {
+  /** Screen reader text. */
+  label?: string
+}) {
+  return (
+    <span
+      aria-hidden
+      data-slot="pagination-ellipsis"
+      className={cn("flex size-(--s7-control-height) items-end justify-center pb-[5px] text-ink", className)}
+      {...props}
+    >
+      <Bitmap rows={ELLIPSIS} />
+      <span className="sr-only">{label}</span>
+    </span>
+  )
+}
+
+export {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+}

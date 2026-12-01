@@ -1,0 +1,137 @@
+[
+  {
+    "name": "file-view-lib",
+    "type": "registry:lib",
+    "title": "File view helpers",
+    "description": "Shared link type and type-ahead for the icon and list views.",
+    "categories": [
+      "finder"
+    ],
+    "files": [
+      {
+        "path": "lib/file-view.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "icons",
+    "type": "registry:component",
+    "title": "Icons",
+    "description": "Original 32×32 Finder icons with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them.",
+    "registryDependencies": [
+      "@s7ui/bitmap",
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/retro/icons.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "icons"
+    ]
+  },
+  {
+    "name": "file-label",
+    "type": "registry:component",
+    "title": "File labels",
+    "description": "The seven Finder labels with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/retro/file-label.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "icon-view",
+    "type": "registry:component",
+    "title": "Icon view",
+    "description": "Grid of icons as links or buttons: one selection (icon darkened, name inverted), roving tabindex, arrow keys and type-ahead, label tints. Works with any router link via linkAs.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/file-label",
+      "@s7ui/file-view-lib"
+    ],
+    "files": [
+      {
+        "path": "components/retro/icon-view.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "list-view",
+    "type": "registry:component",
+    "title": "List view",
+    "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/file-label",
+      "@s7ui/file-view-lib"
+    ],
+    "files": [
+      {
+        "path": "components/retro/list-view.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "get-info",
+    "type": "registry:component",
+    "title": "Get Info",
+    "description": "Content of a Finder Get Info window: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/checkbox",
+      "@s7ui/label",
+      "@s7ui/textarea"
+    ],
+    "files": [
+      {
+        "path": "components/retro/get-info.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  },
+  {
+    "name": "file-window",
+    "type": "registry:block",
+    "title": "File window",
+    "description": "A Window with the Finder header (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
+    "registryDependencies": [
+      "@s7ui/window",
+      "@s7ui/icon-view",
+      "@s7ui/list-view"
+    ],
+    "files": [
+      {
+        "path": "components/retro/file-window.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "finder"
+    ]
+  }
+]

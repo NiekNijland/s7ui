@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "plugins": []
+  },
+  "include": [
+    "components/ui/**/*.tsx",
+    "components/retro/**/*.tsx",
+    "components/demos/**/*.tsx",
+    "hooks/**/*.ts",
+    "hooks/**/*.tsx",
+    "lib/**/*.ts"
+  ],
+  "exclude": ["node_modules", "lib/site/**"]
+}

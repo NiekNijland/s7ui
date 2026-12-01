@@ -1,0 +1,163 @@
+[
+  {
+    "name": "desktop-icon",
+    "type": "registry:component",
+    "title": "Desktop icon",
+    "description": "32×32 icon over a name label in a 44px hit area. Selected darkens the icon and inverts the label; click selects, double-click or Enter opens, or use it as a plain link.",
+    "dependencies": [
+      "radix-ui"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/retro/desktop-icon.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop"
+    ]
+  },
+  {
+    "name": "desktop",
+    "type": "registry:block",
+    "title": "Desktop",
+    "description": "Patterned desktop with a window manager, an icon column top-right, the Trash bottom-right, rounded screen corners and a dotted selection rectangle. Stacks windows-first on small screens.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/window-manager",
+      "@s7ui/desktop-icon"
+    ],
+    "files": [
+      {
+        "path": "components/retro/desktop.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop"
+    ]
+  },
+  {
+    "name": "trash",
+    "type": "registry:component",
+    "title": "Trash",
+    "description": "The Trash as a desktop icon, empty or full (bulging can, lid pushed up by paper).",
+    "registryDependencies": [
+      "@s7ui/desktop-icon",
+      "@s7ui/icons"
+    ],
+    "files": [
+      {
+        "path": "components/retro/trash.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop"
+    ]
+  },
+  {
+    "name": "about-panel",
+    "type": "registry:component",
+    "title": "About panel",
+    "description": "Data-driven \"About This Computer\"-style panel: big icon, version, total memory and largest unused block, then rows with icon, name, size and a memory bar. Labels and number format are replaceable.",
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/retro/about-panel.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop",
+      "system"
+    ]
+  },
+  {
+    "name": "sticky-note",
+    "type": "registry:component",
+    "title": "Sticky note",
+    "description": "A pale yellow sticky note with a small close box; with pages it becomes a Note Pad with a page curl and a 2/4 indicator.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap"
+    ],
+    "files": [
+      {
+        "path": "components/retro/sticky-note.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop",
+      "desk-accessory"
+    ]
+  },
+  {
+    "name": "startup-screen",
+    "type": "registry:component",
+    "title": "Startup screen",
+    "description": "Welcome box with a mascot, progress bar and extension icons parading along the bottom. Once per session, at most a second, skippable, skipped under reduced motion, aria-hidden over the content.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/icons"
+    ],
+    "files": [
+      {
+        "path": "components/retro/startup-screen.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop",
+      "system"
+    ]
+  },
+  {
+    "name": "desktop-patterns",
+    "type": "registry:block",
+    "title": "Desktop Patterns",
+    "description": "Control panel to pick a desktop pattern: magnified tile, preview with arrows, a radio group for the keyboard and \"Set Desktop Pattern\". Optionally saved in localStorage.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/button",
+      "@s7ui/desktop"
+    ],
+    "files": [
+      {
+        "path": "components/retro/desktop-patterns.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desktop",
+      "control-panel"
+    ]
+  },
+  {
+    "name": "puzzle",
+    "type": "registry:component",
+    "title": "Puzzle",
+    "description": "The Puzzle desk accessory: a 4×4 sliding puzzle that is always solvable, with tiles as buttons, arrow-key moves and a \"Solved in N moves\" message.",
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button"
+    ],
+    "files": [
+      {
+        "path": "components/retro/puzzle.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "categories": [
+      "desk-accessory",
+      "game"
+    ]
+  }
+]

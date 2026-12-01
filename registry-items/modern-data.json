@@ -1,0 +1,89 @@
+[
+  {
+    "name": "table",
+    "type": "registry:ui",
+    "title": "Table",
+    "description": "A table in the Finder list style: column titles in the chrome face over a 1px rule, the sorted column underlined via aria-sort, rows at the list row height with no lines, and a selected row that inverts only its first text cell.",
+    "docs": "Same parts and data-slot attributes as shadcn/ui's Table. Set data-state=\"selected\" on a TableRow to select it. Bare strings and numbers in a TableCell are wrapped in a data-slot=\"table-cell-text\" span so only the text inverts; wrap your own text in such a span when a cell holds an icon or other elements.",
+    "categories": ["data-display"],
+    "registryDependencies": ["@s7ui/theme"],
+    "files": [
+      {
+        "path": "components/ui/table.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "data-table",
+    "type": "registry:block",
+    "title": "Data table",
+    "description": "A data table on TanStack Table v9 in the Finder list style: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading \"12 items · page 1 of 3\" with Previous and Next push buttons.",
+    "docs": "Build columns with createDataTableColumnHelper<Row>(), which is TanStack's createColumnHelper bound to the exported dataTableFeatures. meta.label names a column in the Columns menu; meta.align \"end\" right-aligns it. Pass getRowId for a selection that survives sorting and paging. Every string is in the labels prop.",
+    "categories": ["data-display"],
+    "dependencies": ["@tanstack/react-table"],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/table",
+      "@s7ui/bitmap",
+      "@s7ui/button",
+      "@s7ui/checkbox",
+      "@s7ui/input",
+      "@s7ui/dropdown-menu",
+      "@s7ui/pixel-glyphs"
+    ],
+    "files": [
+      {
+        "path": "components/retro/data-table.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "chart",
+    "type": "registry:ui",
+    "title": "Chart",
+    "description": "A dependency-free pixel chart kit: BarChart, LineChart, AreaChart, PieChart and Sparkline rasterised onto the 1px grid and filled with 8×8 one-bit patterns (or the 16-colour palette), with ticked axes, dotted grid lines, a pattern legend, a framed tooltip with selection handles, arrow-key reading and a hidden data table for screen readers.",
+    "docs": "Pass data, xKey and series [{ key, label, pattern?, color? }], or wrap charts in a ChartContainer with a shadcn-style config keyed by series (or pie slice name). Patterns: solid, dark, gray, light, dots, diagonal, diagonal-reverse, horizontal, vertical, grid, weave, bricks, white. color takes a palette name (\"red\", \"dark-green\"…) or any CSS colour. Charts take the container's width and a fixed height in px; there is no viewBox scaling, so every line stays one pixel. Not recharts: shadcn chart examples need porting.",
+    "categories": ["chart"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap"],
+    "files": [
+      {
+        "path": "components/ui/chart.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "sonner",
+    "type": "registry:ui",
+    "title": "Sonner",
+    "description": "Toasts as small notification windows: a modeless 1px frame with a striped mini title bar and close box, an original 16×16 icon per type, the title in the chrome face and action and cancel as push buttons. Top right and expanded by default.",
+    "docs": "Render <Toaster /> once and call toast() (re-exported from sonner). Toasts are unstyled Sonner toasts with s7 class names; your toastOptions.classNames are added to ours. expand defaults to true because a stacked toast is scaled and a scaled 1px line is no longer crisp.",
+    "categories": ["feedback"],
+    "dependencies": ["sonner"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/bitmap", "@s7ui/button"],
+    "files": [
+      {
+        "path": "components/ui/sonner.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  },
+  {
+    "name": "carousel",
+    "type": "registry:ui",
+    "title": "Carousel",
+    "description": "shadcn's Embla carousel with scroll-bar arrows for previous and next (hollow, filled while pressed, empty at the ends) and a CarouselIndicator that reads \"3 / 12\".",
+    "docs": "Same API as shadcn/ui's Carousel (opts, plugins, orientation, setApi, useCarousel) plus CarouselIndicator and a label prop on the arrows. useCarousel() also returns selectedIndex and snapCount. Under prefers-reduced-motion the arrows jump instead of scrolling.",
+    "categories": ["data-display"],
+    "dependencies": ["embla-carousel-react"],
+    "registryDependencies": ["@s7ui/theme", "@s7ui/pixel-glyphs"],
+    "files": [
+      {
+        "path": "components/ui/carousel.tsx",
+        "type": "registry:ui"
+      }
+    ]
+  }
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "name": "dither",
+    "type": "registry:lib",
+    "title": "Dither",
+    "description": "Pure 1-bit dithering kernels with no DOM: Atkinson, Floyd\u2013Steinberg, Bayer 4\u00d74 and 8\u00d78, and plain threshold. Rec. 601 luma with contrast, gamma and serpentine scanning; row-by-row so large images can be spread over idle time.",
+    "categories": [
+      "image",
+      "lib"
+    ],
+    "files": [
+      {
+        "path": "lib/dither.ts",
+        "type": "registry:lib"
+      }
+    ]
+  },
+  {
+    "name": "dither-image",
+    "type": "registry:component",
+    "title": "Dither image",
+    "description": "An <img> that turns into a crisp 1-bit dither once it scrolls into view: worker-based (Blob worker + OffscreenCanvas, main-thread fallback), HiDPI-exact dots, theme ink and paper, cached results, an optional Color/1-bit toggle and a top-down scan reveal.",
+    "docs": "Server rendering and no-JS show the plain image in the same box. Cross-origin images need CORS headers (Access-Control-Allow-Origin) plus crossOrigin=\"anonymous\"; without them the original image stays and one warning is logged. A Content-Security-Policy must allow worker-src blob: for the worker, otherwise the work runs on the main thread in idle slices.",
+    "categories": [
+      "image",
+      "effects"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/dither"
+    ],
+    "files": [
+      {
+        "path": "components/retro/dither-image.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "one-bit",
+    "type": "registry:component",
+    "title": "One-bit",
+    "description": "Wraps any live content \u2014 video, an iframe, a whole form \u2014 and shows it in 1-bit (or a few gray levels) through an inline SVG filter: luma, a tiled 8\u00d78 Bayer threshold and a discrete transfer. The content stays interactive.",
+    "docs": "Works in current Chrome, Edge, Firefox and Safari via CSS filter: url(#id); Safari can render the Bayer tile slightly soft when zoomed, and filtered video is expensive everywhere. The wrapper becomes a containing block for position: fixed children. The filter turns off in forced-colors mode.",
+    "categories": [
+      "effects"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/retro/one-bit.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "system-error",
+    "type": "registry:component",
+    "title": "System error",
+    "description": "\"Sorry, a system error occurred.\" as a React error boundary: bomb alert with ID = n (stable per error type), Restart and Resume, a details disclosure with the component stack, inline or covering the screen, reset keys and focus restore.",
+    "docs": "Errors from event handlers and promises are not caught by React; pass them to useThrowToBoundary. For a Next.js app/error.tsx, render SystemErrorAlert variant=\"screen\" with systemErrorId(error) and call retry on Restart (see the comment at the top of the file).",
+    "categories": [
+      "errors"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/button",
+      "@s7ui/pixel-glyphs",
+      "@s7ui/alert-icons"
+    ],
+    "files": [
+      {
+        "path": "components/retro/system-error.tsx",
+        "type": "registry:component"
+      }
+    ],
+    "dependencies": [
+      "react-dom"
+    ]
+  },
+  {
+    "name": "use-throw-to-boundary",
+    "type": "registry:hook",
+    "title": "useThrowToBoundary",
+    "description": "Hands errors from event handlers, effects, timers and promises to the nearest error boundary by re-throwing them on the next render. Returns a stable function.",
+    "categories": [
+      "errors"
+    ],
+    "files": [
+      {
+        "path": "hooks/use-throw-to-boundary.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
+    "name": "zoom-rects",
+    "type": "registry:lib",
+    "title": "Zoom rectangles",
+    "description": "The window-open animation: about twelve 1px outlines step from an icon to a window in ~180 ms, bunched near the source, XOR-drawn with mix-blend-mode: difference over any pattern. Promise-based, SSR-safe, instant under reduced motion; zoomRectsAnimate plugs into the window manager.",
+    "categories": [
+      "animation",
+      "lib"
+    ],
+    "files": [
+      {
+        "path": "lib/zoom-rects.ts",
+        "type": "registry:lib"
+      }
+    ]
+  }
+]

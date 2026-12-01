@@ -1,0 +1,160 @@
+[
+  {
+    "name": "control-panel",
+    "type": "registry:component",
+    "title": "Control panel",
+    "description": "The shell of an early-'90s control panel: a fixed-size white panel cut into sections by 1px lines, each with an optional 32×32 icon in a left column and a title in the chrome face. One to three columns, sections that span columns, and an optional footer line for a version string.",
+    "docs": "Separators are borders, not a gap over a black background, so they survive forced colours. Each section is a role=\"group\" named by its title (or `label`). Pass `iconColumn` to keep the icon column on a section without an icon so sections line up. Use <ListBox> for lists inside a panel.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme"
+    ],
+    "files": [
+      {
+        "path": "components/retro/control-panel.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "pattern-editor",
+    "type": "registry:component",
+    "title": "Pattern editor",
+    "description": "The desktop-pattern editor from a General Controls panel: an 8×8 fat-bits grid you click or drag to paint, a live preview tile, ◂ ▸ to step through the theme's patterns and \"Set Desktop\", which hands you { bits, css }: eight rows of \"#\"/\".\" and a ready 8×8 SVG data-URI tile.",
+    "docs": "The grid is one Tab stop (role=\"grid\") of toggle buttons named by row and column: arrow keys move the cursor, Home/End jump to the ends of a row, Space or Enter flips a dot. A drag paints with the colour of the first dot pressed; a click is its single-pointer equivalent. Apply the result with style={{ \"--s7-desktop-pattern\": pattern.css }} on <Desktop>. patternToCss(bits, color?) and cssToBits(css) convert both ways (cssToBits reads its own tiles and the theme's <rect> tiles); PATTERN_PRESETS holds the bits of the theme's --s7-pattern-* tiles. Cells grow to 16px with comfortable density and 24px on coarse pointers.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/button"
+    ],
+    "files": [
+      {
+        "path": "components/retro/pattern-editor.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "general-controls",
+    "type": "registry:component",
+    "title": "General Controls",
+    "description": "A General Controls panel: the desktop-pattern editor, Rate of Insertion Point Blinking (Slow / Medium / Fast, with a blinking caret preview), Menu Blinking (Off / 1 / 2 / 3, with a sample item that blinks) and the time and date. One controlled value with onChange.",
+    "docs": "The pattern changes on \"Set Desktop\"; the radio groups change at once. Time and date are display only, rendered on the client (empty on the server, so no hydration mismatch) in the browser's locale; pass `locale`, `hour12` or a fixed `now`. The caret and menu previews are decorative and stay still under prefers-reduced-motion. INSERTION_POINT_BLINK_MS gives the half-period for each rate if you want your own fields to follow it.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/control-panel",
+      "@s7ui/pattern-editor",
+      "@s7ui/bitmap",
+      "@s7ui/label",
+      "@s7ui/radio-group"
+    ],
+    "files": [
+      {
+        "path": "components/retro/general-controls.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "sound",
+    "type": "registry:lib",
+    "title": "Sound",
+    "description": "An opt-in WebAudio synth for original alert sounds (no samples): Chirp, Clonk, Ping, Wood, Zap and Drip, a volume from 0 to 7, and useBeep() for a beep(voice?) that also fires a \"s7ui:beep\" window event, so an alert is never sound-only. Off by default.",
+    "docs": "Settings ({ enabled, volume, voice }) persist in localStorage under \"s7ui:sound\" and sync across components and tabs (useSoundSettings). The AudioContext is created lazily, only after the page has had a user gesture; while sound is enabled, useBeep() also primes it on the next pointer or key press. Volume 0 or sound off still dispatches the event: useBeepFlash() gives you a 160ms flag to invert a menu bar or frame (set data-highlighted too, for forced colours). Add a voice by extending SOUND_VOICES with { title, play(ctx, out, at) }.",
+    "categories": [
+      "sound"
+    ],
+    "files": [
+      {
+        "path": "lib/sound.ts",
+        "type": "registry:lib"
+      },
+      {
+        "path": "hooks/use-beep.ts",
+        "type": "registry:hook"
+      }
+    ]
+  },
+  {
+    "name": "sound-panel",
+    "type": "registry:component",
+    "title": "Sound panel",
+    "description": "A Sound control panel: a vertical speaker-volume slider with ticks 0–7, the alert voices in a scrolling list that previews on select, and a \"Play alert sounds\" switch (off until the user turns it on).",
+    "docs": "Uncontrolled it reads and saves the shared settings of the sound item, so useBeep() anywhere on the page follows it; pass value/onValueChange to keep the settings yourself. Previews fire the \"s7ui:beep\" event too, so with sound off or at volume 0 a useBeepFlash() flash still shows. Voice names are overridable through labels.voiceNames.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/sound",
+      "@s7ui/control-panel",
+      "@s7ui/bitmap",
+      "@s7ui/checkbox",
+      "@s7ui/label",
+      "@s7ui/list-box",
+      "@s7ui/slider"
+    ],
+    "files": [
+      {
+        "path": "components/retro/sound-panel.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "labels-panel",
+    "type": "registry:component",
+    "title": "Labels panel",
+    "description": "A Labels control panel: the seven Finder label colours, each with an editable name. onChange hands you all seven names to pass to FinderLabelTag and finderLabelName().",
+    "docs": "Each field is named \"Label 1 name (orange)\" and so on, since the swatch itself is not text; override with labels.field and labels.colors. A name left empty returns to its default when the field loses focus. Swatches keep their colour in forced colours.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/control-panel",
+      "@s7ui/file-label",
+      "@s7ui/bitmap",
+      "@s7ui/input"
+    ],
+    "files": [
+      {
+        "path": "components/retro/labels-panel.tsx",
+        "type": "registry:component"
+      }
+    ]
+  },
+  {
+    "name": "device-picker",
+    "type": "registry:component",
+    "title": "Device picker",
+    "description": "A device chooser in the spirit of the early-'90s Chooser: device types as a scrolling column of 32×32 icons, the named devices of the chosen type in a list (\"Select a printer:\"), Background Printing and Network Active / Inactive switches and a small version string. Data-driven, with original printer, network-printer and file-server icons.",
+    "docs": "Both panes are ARIA listboxes (one Tab stop each, arrow keys, Home/End, type-ahead). onSelect(device, type) fires when a device is chosen, onOpen on Enter or double-click. Background Printing only shows for types with backgroundPrinting: true. Every string, including each type's prompt, is data or a label prop.",
+    "categories": [
+      "control-panel"
+    ],
+    "registryDependencies": [
+      "@s7ui/theme",
+      "@s7ui/bitmap",
+      "@s7ui/label",
+      "@s7ui/list-box",
+      "@s7ui/radio-group",
+      "@s7ui/scroll-area",
+      "@s7ui/file-view-lib"
+    ],
+    "files": [
+      {
+        "path": "components/retro/device-picker.tsx",
+        "type": "registry:component"
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+name: Bug report
+description: Something looks or behaves wrong
+labels: [bug]
+body:
+  - type: input
+    attributes:
+      label: Component
+      placeholder: "@s7ui/window"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    attributes:
+      label: Environment
+      placeholder: "Vite 8, React 19.2, Tailwind 4.3, Chrome 140"
