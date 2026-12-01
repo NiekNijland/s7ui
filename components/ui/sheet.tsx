@@ -114,7 +114,7 @@ function SheetContent({
       >
         <TitleBar data-slot="sheet-titlebar">
           {showCloseButton && (
-            <SheetPrimitive.Close asChild>
+            <SheetPrimitive.Close {...{ asChild: true }}>
               <TitleBarBox data-slot="sheet-close" label={closeLabel} side="left" />
             </SheetPrimitive.Close>
           )}

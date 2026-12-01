@@ -49,7 +49,7 @@ function HoverCardContent({
         {...props}
       >
         {children}
-        <HoverCardPrimitive.Arrow asChild width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
+        <HoverCardPrimitive.Arrow {...{ asChild: true }} width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
           <BalloonTail />
         </HoverCardPrimitive.Arrow>
       </HoverCardPrimitive.Content>

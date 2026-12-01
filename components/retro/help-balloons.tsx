@@ -176,7 +176,7 @@ function Balloon({ content, children, side = "top", className }: BalloonProps) {
     >
       <Tooltip open={showing} onOpenChange={(next) => setOpen(enabled && next)}>
         {/* While the balloon shows, Radix points aria-describedby at it instead. */}
-        <TooltipTrigger asChild aria-describedby={showing ? undefined : descriptionId}>
+        <TooltipTrigger {...{ asChild: true }} aria-describedby={showing ? undefined : descriptionId}>
           {children}
         </TooltipTrigger>
         {enabled && (

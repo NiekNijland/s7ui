@@ -93,7 +93,7 @@ function Combobox({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild disabled={disabled}>
+      <PopoverTrigger {...{ asChild: true }} disabled={disabled}>
         <button
           type="button"
           role="combobox"

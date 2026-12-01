@@ -47,7 +47,7 @@ function PaginationLink({ className, isActive, size = "icon", asChild = false, .
 
   return (
     <Button
-      asChild
+      {...{ asChild: true }}
       variant="secondary"
       size={size}
       className={cn(

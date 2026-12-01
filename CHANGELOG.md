@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- Installing into a Base UI project (`base-*` styles, the default for a new `shadcn init`) broke 14 components: the shadcn CLI rewrote their Radix `asChild` attributes into Base UI's `render` prop. Registry files now spread `asChild`, which the CLI leaves alone, and a lint rule keeps it that way. All 122 items now install, type-check and build in both `radix-nova` and `base-nova` projects.
+
 ## [0.1.0] - 2026-12-02
 
 First public release: 122 registry items.
@@ -16,4 +22,5 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.1.1]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.0

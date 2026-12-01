@@ -287,7 +287,7 @@ function DataTable<TData extends object>({
         />
         {columnToggle && hideable.length > 0 && (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger {...{ asChild: true }}>
               {/* A pop-up menu, like Select's box: square, 1px frame and shadow, triangle. */}
               <button
                 type="button"

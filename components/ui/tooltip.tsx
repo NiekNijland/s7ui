@@ -103,7 +103,7 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow asChild width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
+        <TooltipPrimitive.Arrow {...{ asChild: true }} width={BALLOON_TAIL.width} height={BALLOON_TAIL.height}>
           <BalloonTail />
         </TooltipPrimitive.Arrow>
       </TooltipPrimitive.Content>

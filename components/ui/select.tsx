@@ -93,7 +93,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon asChild>
+      <SelectPrimitive.Icon {...{ asChild: true }}>
         <PopupTriangleGlyph data-slot="select-icon" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>

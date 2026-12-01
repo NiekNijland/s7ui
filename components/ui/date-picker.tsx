@@ -104,7 +104,7 @@ function DatePicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+      <PopoverTrigger {...{ asChild: true }}>
         <button
           type="button"
           data-slot="date-picker-trigger"

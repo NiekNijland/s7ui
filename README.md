@@ -25,7 +25,7 @@ s7ui recreates the look and feel of Apple's System 7, the classic Macintosh oper
 
 ## Quick start
 
-s7ui is a [shadcn registry](https://ui.shadcn.com/docs/registry). Start from a project with shadcn set up (`pnpm dlx shadcn@latest init`), then add the registry to `components.json`:
+s7ui is a [shadcn registry](https://ui.shadcn.com/docs/registry). Start from a project with shadcn set up (`pnpm dlx shadcn@latest init`), then add the registry to `components.json`. Any style works, Radix (`radix-*`) or Base UI (`base-*`): s7ui's components are built on Radix and bring the `radix-ui` package with them.
 
 ```json
 {

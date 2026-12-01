@@ -179,7 +179,7 @@ function FileDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : cancel())}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      {trigger && <DialogTrigger {...{ asChild: true }}>{trigger}</DialogTrigger>}
       <DialogContent
         data-slot="file-dialog"
         data-mode={mode}
@@ -509,7 +509,7 @@ function FileDialogBody({
                 createFolder()
               }}
             >
-              <DialogTitle asChild>
+              <DialogTitle {...{ asChild: true }}>
                 <Label htmlFor={`${fieldId}-new-folder`}>{labels.newFolderPrompt}</Label>
               </DialogTitle>
               <Input
@@ -521,7 +521,7 @@ function FileDialogBody({
                 onFocus={(event) => event.currentTarget.select()}
               />
               <DialogFooter className="pt-3">
-                <DialogClose asChild>
+                <DialogClose {...{ asChild: true }}>
                   <Button>{labels.cancel}</Button>
                 </DialogClose>
                 <Button type="submit" variant="default" disabled={!newFolderName.trim()}>

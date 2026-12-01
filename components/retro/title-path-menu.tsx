@@ -117,7 +117,7 @@ function TitlePathMenu({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       {/* Disabled: Radix must not open on a plain click; we open it ourselves. */}
-      <DropdownMenuTrigger asChild disabled>
+      <DropdownMenuTrigger {...{ asChild: true }} disabled>
         <span
           ref={triggerRef}
           {...NOT_DISABLED}

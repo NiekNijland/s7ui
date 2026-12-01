@@ -53,7 +53,7 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
 /** The close box: the window's TitleBarBox, wired to close the dialog. */
 function CloseBox({ label, className }: { label: string; className?: string }) {
   return (
-    <DialogPrimitive.Close asChild>
+    <DialogPrimitive.Close {...{ asChild: true }}>
       <TitleBarBox data-slot="dialog-close" label={label} side="left" className={className} />
     </DialogPrimitive.Close>
   )
@@ -268,7 +268,7 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close asChild>
+        <DialogPrimitive.Close {...{ asChild: true }}>
           <Button variant="default">{closeLabel}</Button>
         </DialogPrimitive.Close>
       )}
