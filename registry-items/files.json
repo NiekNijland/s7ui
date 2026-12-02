@@ -77,7 +77,7 @@
     "name": "list-view",
     "type": "registry:component",
     "title": "List view",
-    "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px.",
+    "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, resizable columns, keyboard navigation and a compact layout under 640px.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/file-label",
@@ -92,7 +92,8 @@
     ],
     "categories": [
       "finder"
-    ]
+    ],
+    "docs": "`resizableColumns` adds a divider after every column title: drag it (live), or focus it and use the arrow keys (Shift for bigger steps, Home for the minimum); Enter or double-click returns the columns to their natural widths. Widths in px are controlled with columnWidths/onColumnWidthsChange or uncontrolled with defaultColumnWidths, keyed by column id (\"name\", \"label\" and yours), with minColumnWidth/maxColumnWidth limits. The dividers are separate from the sort buttons, so ending a drag never sorts. Small screens ignore the widths."
   },
   {
     "name": "get-info",
@@ -119,7 +120,7 @@
     "name": "file-window",
     "type": "registry:block",
     "title": "File window",
-    "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
+    "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area. Pass resizable for a window you can grow.",
     "registryDependencies": [
       "@s7ui/theme",
       "@s7ui/window",

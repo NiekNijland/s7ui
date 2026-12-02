@@ -563,7 +563,7 @@
       "name": "window-manager",
       "type": "registry:hook",
       "title": "Window manager",
-      "description": "Front window, stacking order, drag offsets, WindowShade and zoom state for a desktop of windows.",
+      "description": "Front window, stacking order, drag offsets, resize, WindowShade and zoom state for a desktop of windows.",
       "files": [
         {
           "path": "hooks/use-window-manager.tsx",
@@ -581,13 +581,14 @@
       "name": "window",
       "type": "registry:component",
       "title": "Window",
-      "description": "Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars and dragging.",
+      "description": "Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars, dragging and an opt-in resizable grow box (outline while dragging, arrow keys, min/max, persistence).",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/scroll-area",
         "@s7ui/window-manager",
         "@s7ui/title-bar-box",
-        "@s7ui/pixel-snap"
+        "@s7ui/pixel-snap",
+        "@s7ui/stored-value"
       ],
       "files": [
         {
@@ -597,7 +598,8 @@
       ],
       "categories": [
         "window"
-      ]
+      ],
+      "docs": "`resizable` turns the grow box into a control: drag it and a dotted outline follows the pointer, the window takes the new size when you let go (Esc cancels), as in System 7 (the window itself is not re-laid-out on every pointer move). Focus the box for keyboard resizing: arrow keys (8px, Shift 32px), Home/End for the smallest/largest size. The top-left corner stays fixed; the size is clamped to minWidth/minHeight (160 × 96), maxWidth/maxHeight and the viewport (the window may not be wider than the space to the right of it, nor taller than the screen below it). Zoomed windows ignore the manual size and return to it. WindowShade keeps the width and rolls up to the title bar. Clean Up (tidy) resets it for the session (a persisted size returns on reload). Use size/onResize to control it and `persist` to remember it under s7ui:window:<persist>. The box has a 24px hit area and its name comes from labels.resize."
     },
     {
       "name": "title-bar-box",
@@ -1456,7 +1458,7 @@
       "name": "list-view",
       "type": "registry:component",
       "title": "List view",
-      "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px.",
+      "description": "List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, resizable columns, keyboard navigation and a compact layout under 640px.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/file-label",
@@ -1471,7 +1473,8 @@
       ],
       "categories": [
         "finder"
-      ]
+      ],
+      "docs": "`resizableColumns` adds a divider after every column title: drag it (live), or focus it and use the arrow keys (Shift for bigger steps, Home for the minimum); Enter or double-click returns the columns to their natural widths. Widths in px are controlled with columnWidths/onColumnWidthsChange or uncontrolled with defaultColumnWidths, keyed by column id (\"name\", \"label\" and yours), with minColumnWidth/maxColumnWidth limits. The dividers are separate from the sort buttons, so ending a drag never sorts. Small screens ignore the widths."
     },
     {
       "name": "get-info",
@@ -1498,7 +1501,7 @@
       "name": "file-window",
       "type": "registry:block",
       "title": "File window",
-      "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area.",
+      "description": "A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area. Pass resizable for a window you can grow.",
       "registryDependencies": [
         "@s7ui/theme",
         "@s7ui/window",

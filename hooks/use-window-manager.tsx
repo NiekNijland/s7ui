@@ -6,8 +6,9 @@ import { prefersReducedMotion } from "@/hooks/use-media-query"
 
 /*
  * Keeps track of which window is in front, the stacking order, where
- * windows were dragged to, and which are rolled up (WindowShade), zoomed
- * or closed. Windows outside a provider manage themselves and are active.
+ * windows were dragged to, how big they were resized, and which are
+ * rolled up (WindowShade), zoomed or closed. Clean Up (tidy) puts windows
+ * back at the position and size their layout gives them. Windows outside a provider manage themselves and are active.
  *
  * Opening and closing can be animated (e.g. zooming rectangles): pass
  * `animate` to the provider and a source/target to open()/close().
@@ -22,11 +23,16 @@ import { prefersReducedMotion } from "@/hooks/use-media-query"
 
 type Offset = { x: number; y: number }
 
+/** A window's outer size in CSS pixels. */
+type Size = { width: number; height: number }
+
 type WindowState = {
   offset: Offset
   shaded: boolean
   zoomed: boolean
   closed: boolean
+  /** Set by dragging the grow box: undefined = never resized, null = back to the layout's size (Clean Up). */
+  size?: Size | null
 }
 
 type RectSource = DOMRect | Element
@@ -59,6 +65,8 @@ type WindowManager = {
   activate: (id: string) => void
   register: (id: string, refs?: WindowRefs) => () => void
   moveBy: (id: string, delta: Offset) => void
+  /** Sets a window's size (null: back to the size the layout gives it). */
+  setSize: (id: string, size: Size | null) => void
   toggleShade: (id: string) => void
   toggleZoom: (id: string) => void
   open: (id: string, options?: OpenOptions) => void
@@ -151,7 +159,10 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         windows: Object.fromEntries(
-          Object.entries(state.windows).map(([key, window]) => [key, { ...window, offset: { x: 0, y: 0 } }]),
+          Object.entries(state.windows).map(([key, window]) => [
+            key,
+            { ...window, offset: { x: 0, y: 0 }, size: null },
+          ]),
         ),
       }
   }
@@ -213,6 +224,7 @@ function WindowManagerProvider({
           id,
           change: (window) => ({ offset: { x: window.offset.x + delta.x, y: window.offset.y + delta.y } }),
         }),
+      setSize: (id: string, size: Size | null) => dispatch({ type: "update", id, change: () => ({ size }) }),
       toggleShade: (id: string) => dispatch({ type: "update", id, change: (window) => ({ shaded: !window.shaded }) }),
       toggleZoom: (id: string) => dispatch({ type: "update", id, change: (window) => ({ zoomed: !window.zoomed }) }),
       open: (id: string, options?: OpenOptions) => {
@@ -286,6 +298,7 @@ function useManagedWindow(id: string | undefined, refs?: WindowRefs) {
       zIndex: 10 + Math.max(0, index),
       activate: () => manager.activate(id),
       moveBy: (delta: Offset) => manager.moveBy(id, delta),
+      setSize: (size: Size | null) => manager.setSize(id, size),
       toggleShade: () => manager.toggleShade(id),
       toggleZoom: () => manager.toggleZoom(id),
       open: (options?: OpenOptions) => manager.open(id, options),
@@ -303,6 +316,7 @@ function useManagedWindow(id: string | undefined, refs?: WindowRefs) {
     activate: () => {},
     moveBy: (delta: Offset) =>
       setLocal((state) => ({ ...state, offset: { x: state.offset.x + delta.x, y: state.offset.y + delta.y } })),
+    setSize: (size: Size | null) => setLocal((state) => ({ ...state, size })),
     toggleShade: () => setLocal((state) => ({ ...state, shaded: !state.shaded })),
     toggleZoom: () => setLocal((state) => ({ ...state, zoomed: !state.zoomed })),
     open: () => setLocal((state) => ({ ...state, closed: false, shaded: false })),
@@ -322,6 +336,7 @@ export {
   type AnimateWindow,
   type CloseOptions,
   type Offset,
+  type Size,
   type OpenOptions,
   type WindowManager,
   type WindowRefs,

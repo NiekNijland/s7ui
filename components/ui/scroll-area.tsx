@@ -30,6 +30,8 @@ type ScrollAreaProps = React.ComponentProps<"div"> & {
   bars?: Axis | "both" | "none"
   /** Draw the grow box in the corner. */
   growBox?: boolean
+  /** Makes the grow box a real control (Window passes its resize handlers); without it the box is decoration. */
+  growBoxProps?: React.ComponentProps<"button">
   /** Accessible name for the viewport when it becomes a focusable region. */
   label?: string
   /** Id of the element that names the viewport (Window passes its title). */
@@ -285,6 +287,7 @@ function Bar({
 function ScrollArea({
   bars = "vertical",
   growBox = false,
+  growBoxProps,
   label,
   labelledBy,
   className,
@@ -415,15 +418,30 @@ function ScrollArea({
             ) : (
               <div className="h-4 flex-1 border-t border-ink" />
             )}
-            {showCorner && (
-              <div
-                aria-hidden="true"
-                data-slot="scroll-area-corner"
-                className="grid size-4 shrink-0 place-items-center border-t border-l border-ink bg-(--s7-scroll-face) group-data-[active=false]/window:bg-paper"
-              >
-                {growBox && <GrowBoxGlyph className="group-data-[active=false]/window:invisible" />}
-              </div>
-            )}
+            {showCorner &&
+              (growBox && growBoxProps ? (
+                <button
+                  type="button"
+                  data-slot="scroll-area-corner"
+                  {...growBoxProps}
+                  className={cn(
+                    // A 24px (--s7-target-size) hit area: the 16px box plus the margin outside the window.
+                    "relative grid size-4 shrink-0 cursor-default touch-none place-items-center border-0 border-t border-l border-ink bg-(--s7-scroll-face) p-0 group-data-[active=false]/window:bg-paper",
+                    "before:absolute before:-right-2 before:-bottom-2 before:size-(--s7-target-size) before:content-[''] focus-visible:outline-offset-[-3px]",
+                    growBoxProps.className,
+                  )}
+                >
+                  <GrowBoxGlyph className="group-data-[active=false]/window:invisible" />
+                </button>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  data-slot="scroll-area-corner"
+                  className="grid size-4 shrink-0 place-items-center border-t border-l border-ink bg-(--s7-scroll-face) group-data-[active=false]/window:bg-paper"
+                >
+                  {growBox && <GrowBoxGlyph className="group-data-[active=false]/window:invisible" />}
+                </div>
+              ))}
           </div>
         )}
       </div>
