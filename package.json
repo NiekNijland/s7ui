@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
@@ -47,7 +47,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "^6"
   },
   "packageManager": "pnpm@12.21.0",
   "description": "Apple System 7-style components for shadcn/ui: a classic Mac OS desktop for React and Tailwind. Original 1-bit pixel art and fonts, accessible, copy-paste.",
