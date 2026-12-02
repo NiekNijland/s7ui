@@ -309,7 +309,9 @@ function Calculator({
     const value = Number(trimmed)
     if (trimmed === "" || !Number.isFinite(value)) return false
     const current = stateRef.current
-    setState({ ...(current.error ? INITIAL : current), entry: formatNumber(value, maxDigits), fresh: false })
+    const entry = formatNumber(value, maxDigits)
+    // E-notation can't be edited digit by digit: the next key starts a new entry instead.
+    setState({ ...(current.error ? INITIAL : current), entry, fresh: entry.includes("e") })
     return true
   }
 

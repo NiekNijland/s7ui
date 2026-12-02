@@ -1,4 +1,3 @@
-import { Slot } from "radix-ui"
 import * as React from "react"
 
 import { Bitmap } from "@/components/ui/bitmap"
@@ -43,11 +42,17 @@ type PaginationLinkProps = {
   React.ComponentProps<"a">
 
 function PaginationLink({ className, isActive, size = "icon", asChild = false, ...props }: PaginationLinkProps) {
-  const Comp = asChild ? Slot.Root : "a"
+  const linkProps = {
+    "aria-current": isActive ? ("page" as const) : undefined,
+    "data-slot": "pagination-link",
+    "data-active": isActive,
+    ...props,
+  }
 
   return (
     <Button
       {...{ asChild: true }}
+      {...(asChild ? ({ ...linkProps, children: undefined } as React.ComponentProps<"button">) : {})}
       variant="secondary"
       size={size}
       className={cn(
@@ -59,14 +64,16 @@ function PaginationLink({ className, isActive, size = "icon", asChild = false, .
         className,
       )}
     >
-      <Comp
-        aria-current={isActive ? "page" : undefined}
-        data-slot="pagination-link"
-        data-active={isActive}
-        {...props}
-      />
+      {/* With asChild the router link is the only child: Button's slot merges onto it directly. */}
+      {asChild ? props.children : <a {...linkProps} />}
     </Button>
   )
+}
+
+/** Previous/Next draw their own arrow and text; with asChild they go inside the router link passed as the child. */
+function withContent(asChild: boolean | undefined, child: React.ReactNode, content: React.ReactNode) {
+  if (asChild && React.isValidElement(child)) return React.cloneElement(child, undefined, content)
+  return content
 }
 
 const TRIANGLE_LEFT = ["...#", "..##", ".###", "####", ".###", "..##", "...#"]
@@ -78,10 +85,15 @@ function PaginationPrevious({
   "aria-label": ariaLabel = "Go to previous page",
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  return (
-    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+  const content = (
+    <>
       <Bitmap rows={TRIANGLE_LEFT} data-icon="inline-start" className="rtl:-scale-x-100" />
       <span className="hidden sm:block">{text}</span>
+    </>
+  )
+  return (
+    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+      {withContent(props.asChild, props.children, content)}
     </PaginationLink>
   )
 }
@@ -92,10 +104,15 @@ function PaginationNext({
   "aria-label": ariaLabel = "Go to next page",
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  return (
-    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+  const content = (
+    <>
       <span className="hidden sm:block">{text}</span>
       <Bitmap rows={TRIANGLE_RIGHT} data-icon="inline-end" className="rtl:-scale-x-100" />
+    </>
+  )
+  return (
+    <PaginationLink aria-label={ariaLabel} size="default" className={cn("min-w-0 px-2.5", className)} {...props}>
+      {withContent(props.asChild, props.children, content)}
     </PaginationLink>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { cva, type VariantProps } from "class-variance-authority"
-import { Tabs as TabsPrimitive } from "radix-ui"
+import { Slot, Tabs as TabsPrimitive } from "radix-ui"
 import * as React from "react"
 
 import { PixelSnap } from "@/components/ui/pixel-snap"
@@ -105,7 +105,7 @@ function TabsTrigger({ className, children, ...props }: React.ComponentProps<typ
       )}
       {...props}
     >
-      {children}
+      {props.asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
       <PixelSnap />
     </TabsPrimitive.Trigger>
   )

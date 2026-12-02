@@ -1,6 +1,6 @@
 "use client"
 
-import { Collapsible as CollapsiblePrimitive } from "radix-ui"
+import { Collapsible as CollapsiblePrimitive, Slot } from "radix-ui"
 import * as React from "react"
 
 import { Bitmap, type BitmapProps } from "@/components/ui/bitmap"
@@ -146,7 +146,7 @@ function DisclosureTrigger({
       <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
         <DisclosureTriangle open={open} turning={turning} />
       </span>
-      {children}
+      {props.asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
     </CollapsiblePrimitive.Trigger>
   )
 }

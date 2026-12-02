@@ -93,6 +93,7 @@ function CartesianChart<TData extends object>({
   dots,
   labels,
   className,
+  ref: forwardedRef,
   ...props
 }: CartesianChartProps<TData> & {
   kind: Kind
@@ -103,7 +104,9 @@ function CartesianChart<TData extends object>({
   const { config } = useChart()
   const [ref, width] = useElementWidth<HTMLDivElement>()
   const id = useSvgId()
-  const [active, setActive] = React.useState<number | null>(null)
+  const [activeRaw, setActive] = React.useState<number | null>(null)
+  // The data can shrink while a point is active (polling, filters): drop a stale index.
+  const active = activeRaw !== null && activeRaw < data.length ? activeRaw : null
   const [announce, setAnnounce] = React.useState("")
   const series = React.useMemo(() => resolveSeries(seriesProp, config, data, xKey), [seriesProp, config, data, xKey])
   const categories = data.map((row, index) => xFormatter((row as Record<string, unknown>)[xKey], index))
@@ -348,7 +351,11 @@ function CartesianChart<TData extends object>({
 
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        ref.current = node
+        if (typeof forwardedRef === "function") forwardedRef(node)
+        else if (forwardedRef) forwardedRef.current = node
+      }}
       data-slot={`chart-${kind}`}
       className={cn("relative flex w-full min-w-0 flex-col gap-2 font-text type-ui text-ink", className)}
       {...props}

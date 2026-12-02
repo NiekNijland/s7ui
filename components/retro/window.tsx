@@ -44,11 +44,12 @@ const SMALL_SCREEN_QUERY = "(min-width: 900px)"
  */
 const OPEN_MODAL = '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [data-s7-modal]'
 
-function useBehindModal(ref: React.RefObject<HTMLElement | null>) {
+function useBehindModal(ref: React.RefObject<HTMLElement | null>, closed: boolean) {
   const [behind, setBehind] = React.useState(false)
   React.useEffect(() => {
     const element = ref.current
-    if (!element) return
+    // A closed window renders nothing; reopening mounts a new element, so `closed` is a dependency.
+    if (!element || closed) return
     const check = () =>
       setBehind(
         element.closest('[aria-hidden="true"], [inert]') !== null && document.querySelector(OPEN_MODAL) !== null,
@@ -62,7 +63,7 @@ function useBehindModal(ref: React.RefObject<HTMLElement | null>) {
     })
     check()
     return () => observer.disconnect()
-  }, [ref])
+  }, [ref, closed])
   return behind
 }
 
@@ -190,7 +191,7 @@ function Window({
   const manager = useWindowManager()
   const playOpen = windowId ? manager?.playOpen : undefined
   const active = activeProp ?? managed.active
-  const behindModal = useBehindModal(sectionRef)
+  const behindModal = useBehindModal(sectionRef, managed.closed)
   const [ghost, setGhost] = React.useState<Offset | null>(null)
   const drag = React.useRef<DragState | null>(null)
   // Was the window inactive when this pointer went down? Then the click only activates.

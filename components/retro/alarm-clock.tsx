@@ -365,7 +365,8 @@ function AlarmClock({
   const hours = Math.floor(alarmMinutes / 60)
   const minutes = alarmMinutes % 60
   const date = now === null ? null : new Date(now)
-  const isRinging = ringing !== null
+  // A controlled alarmOn switched off from outside also stops the ringing.
+  const isRinging = ringing !== null && alarmOn
 
   return (
     <div

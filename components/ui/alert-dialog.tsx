@@ -149,7 +149,14 @@ function AlertDialogAction({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
-  return (
+  return props.asChild ? (
+    // The user's element is the only child, so Button's slot can merge onto it.
+    <AlertDialogPrimitive.Action data-slot="alert-dialog-action" {...props}>
+      <Button variant={variant} size={size} className={className} {...{ asChild: true }}>
+        {props.children}
+      </Button>
+    </AlertDialogPrimitive.Action>
+  ) : (
     <Button variant={variant} size={size} {...{ asChild: true }}>
       <AlertDialogPrimitive.Action data-slot="alert-dialog-action" className={className} {...props} />
     </Button>
@@ -163,7 +170,14 @@ function AlertDialogCancel({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
-  return (
+  return props.asChild ? (
+    // The user's element is the only child, so Button's slot can merge onto it.
+    <AlertDialogPrimitive.Cancel data-slot="alert-dialog-cancel" {...props}>
+      <Button variant={variant} size={size} className={className} {...{ asChild: true }}>
+        {props.children}
+      </Button>
+    </AlertDialogPrimitive.Cancel>
+  ) : (
     <Button variant={variant} size={size} {...{ asChild: true }}>
       <AlertDialogPrimitive.Cancel data-slot="alert-dialog-cancel" className={className} {...props} />
     </Button>

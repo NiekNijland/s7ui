@@ -112,11 +112,12 @@ function patternToCss(bits: PatternBits, color?: string): string {
  * else (other shapes, other sizes, bitmaps).
  */
 function cssToBits(css: string): string[] | null {
-  const match = /data:image\/svg\+xml(?:;charset=[^,;]+)?,([^"')]+)/.exec(css)
+  // The SVG itself uses single-quoted attributes, so stop at the quote that opened url(...).
+  const match = /(?:url\(\s*(["'])?)?data:image\/svg\+xml(?:;charset=[^,;]+)?,([\s\S]+?)(?:\1\s*\)|\)|$)/.exec(css)
   if (!match) return null
   let svg: string
   try {
-    svg = decodeURIComponent(match[1])
+    svg = decodeURIComponent(match[2])
   } catch {
     return null
   }

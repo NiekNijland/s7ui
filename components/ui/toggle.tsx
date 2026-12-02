@@ -1,7 +1,7 @@
 "use client"
 
 import { cva, type VariantProps } from "class-variance-authority"
-import { Toggle as TogglePrimitive } from "radix-ui"
+import { Slot, Toggle as TogglePrimitive } from "radix-ui"
 import * as React from "react"
 
 import { PixelSnap } from "@/components/ui/pixel-snap"
@@ -66,7 +66,7 @@ function Toggle({
       className={cn(toggleVariants({ variant, size, className }))}
       {...props}
     >
-      {children}
+      {props.asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
       <PixelSnap />
     </TogglePrimitive.Root>
   )

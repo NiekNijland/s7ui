@@ -132,9 +132,17 @@ type ChartPayloadItem = {
   /** Display name; defaults to the config label, then the key. */
   name?: React.ReactNode
   value?: number | string
+  /** The source row (recharts' payload); `nameKey` names a field of it. */
+  payload?: Record<string, unknown>
   /** Overrides the config colour. */
   color?: ChartColor
   pattern?: ChartPattern
+}
+
+/** The config key of a row: the item's own `nameKey` field (shadcn's pie charts), else its dataKey. */
+function seriesKey(item: ChartPayloadItem, nameKey: string | undefined, index: number) {
+  const named = nameKey ? item.payload?.[nameKey] : undefined
+  return String(named ?? item.dataKey ?? index)
 }
 
 type ChartTooltipProps = React.ComponentProps<"div"> & {
@@ -164,7 +172,7 @@ type ChartTooltipContentProps = Omit<React.ComponentProps<"div">, "children"> & 
   hideIndicator?: boolean
   /** "dot" and "dashed" draw a fill swatch, "line" a line sample. */
   indicator?: "dot" | "line" | "dashed"
-  /** Config key to read the name from, instead of dataKey. */
+  /** A field of each row (item.payload) holding the config key, as in shadcn pie charts; defaults to dataKey. */
   nameKey?: string
   labelFormatter?: (label: React.ReactNode) => React.ReactNode
   formatter?: (value: number | string | undefined, name: React.ReactNode, item: ChartPayloadItem) => React.ReactNode
@@ -197,7 +205,7 @@ function ChartTooltipContent({
       )}
       <div className="grid grid-cols-[auto_auto_auto] items-center gap-x-1.5 font-text type-ui">
         {payload.map((item, index) => {
-          const key = String(nameKey ?? item.dataKey ?? index)
+          const key = seriesKey(item, nameKey, index)
           const entry = config[key]
           const style = resolveStyle(
             {
@@ -252,7 +260,7 @@ function ChartLegend({ items, content, ...props }: ChartLegendProps) {
 type ChartLegendContentProps = Omit<ChartLegendListProps, "items"> & {
   /** Rows to show; defaults to every series in the config. */
   payload?: readonly ChartPayloadItem[]
-  /** Config key to read the names from, instead of dataKey. */
+  /** A field of each row (item.payload) holding the config key, as in shadcn pie charts; defaults to dataKey. */
   nameKey?: string
   hideIcon?: boolean
 }
@@ -262,7 +270,7 @@ function ChartLegendContent({ payload, nameKey, hideIcon = false, className, ...
   const { config } = useChart()
   const rows: ChartPayloadItem[] = payload ? [...payload] : Object.keys(config).map((key) => ({ dataKey: key }))
   const items: ChartLegendItem[] = rows.map((item, index) => {
-    const key = String(nameKey ?? item.dataKey ?? index)
+    const key = seriesKey(item, nameKey, index)
     const entry = config[key]
     const style = resolveStyle(
       { ...entry, ...(item.color ? { color: item.color } : {}), ...(item.pattern ? { pattern: item.pattern } : {}) },

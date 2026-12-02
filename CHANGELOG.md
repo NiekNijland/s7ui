@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-02
+
+### Fixed
+
+- `asChild` crashed ("failed to slot onto its children") on `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `TabsTrigger`, `Toggle`, `DisclosureTrigger`, `AlertDialogAction` and `AlertDialogCancel`: the components added their own children next to the one you pass. They now render as your element, as in shadcn/ui.
+- Charts: a chart no longer crashes when its data shrinks while a point is focused or hovered; a `ref` on `BarChart`, `LineChart` and `AreaChart` no longer stops the chart from drawing; `nameKey` on `ChartLegendContent` and `ChartTooltipContent` reads each row's own field (as in shadcn/ui's pie charts) instead of naming every row alike.
+- `useCardStack` with `syncHash` no longer loops when `cards` is an inline array.
+- A `Window` that was closed and reopened now draws itself inactive behind a modal again.
+- `AlarmClock` stops ringing when a controlled `alarmOn` is switched off from outside.
+- `Calculator`: pasting a number that shows in e-notation no longer lets the next key corrupt it.
+- `cssToBits` reads the tiles made by `patternToCss` and the theme's patterns, as documented.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed
@@ -22,5 +34,6 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.1.2]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.0

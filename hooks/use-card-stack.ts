@@ -86,7 +86,10 @@ function useCardStack({
   loop = true,
   onNavigate,
 }: UseCardStackOptions): CardStackState {
-  const ids = React.useMemo(() => cards.map((card) => card.id), [cards])
+  // Keyed on the ids themselves: an inline `cards` array is a new object every render.
+  const idsKey = cards.map((card) => card.id).join("\u0000")
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ids = React.useMemo(() => cards.map((card) => card.id), [idsKey])
   const [selected, setSelected] = React.useState<string | null>(initialCard ?? null)
   // Fall back to the first card when the selection is missing or removed.
   const current = selected && ids.includes(selected) ? selected : (ids[0] ?? null)

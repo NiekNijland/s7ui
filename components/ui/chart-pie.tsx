@@ -69,7 +69,7 @@ function PieChart<TData extends object>({
 }: PieChartProps<TData>) {
   const { config } = useChart()
   const id = useSvgId()
-  const [active, setActive] = React.useState<number | null>(null)
+  const [activeRaw, setActive] = React.useState<number | null>(null)
   const [announce, setAnnounce] = React.useState("")
   const key = valueKey ?? series?.[0]?.key ?? "value"
   const valueLabel = series?.[0]?.label ?? config[key]?.label ?? key
@@ -97,6 +97,8 @@ function PieChart<TData extends object>({
       }
     })
   }, [data, key, xKey, config])
+  // The data can shrink while a slice is active: drop a stale index.
+  const active = activeRaw !== null && activeRaw < slices.length ? activeRaw : null
 
   const raster = React.useMemo(() => {
     const r = new Raster(box, box)
