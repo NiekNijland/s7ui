@@ -178,6 +178,9 @@ function ShutDown({
 
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
+      // Cancelled (or re-run) mid-way: bring back the windows closed so far. After restart() this is a no-op.
+      for (const key of [...closed.current].reverse()) managerRef.current?.open(key)
+      closed.current = []
       restoreInert?.()
       setPhase("closing")
       setCrt(false)

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-02
+
+### Fixed
+
+- `DevicePicker` and `FindFile` pick their first type or scope when `types` or `scopes` arrive after mount.
+- `DesktopPatterns` starts on the first listed pattern when `patterns` does not include `defaultValue`; its arrows carry the `previous` and `next` labels as titles.
+- `ShutDown` brings the windows back when it is cancelled while still closing them.
+- `ScreensaverProvider` follows `delay` and `module` when they change.
+- `PopoverContent` with `titleBar` focuses the first control in the content on open instead of the close box.
+
 ## [0.1.2] - 2026-12-02
 
 ### Fixed
@@ -34,6 +44,7 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.1.3]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.3
 [0.1.2]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.0

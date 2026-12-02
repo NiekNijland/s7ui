@@ -100,7 +100,9 @@ function DesktopPatterns({
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
   const names = { ...DEFAULT_NAMES, ...labelsProp?.names }
   const [stored, save] = useStoredDesktopPattern(typeof persist === "string" ? persist : DEFAULT_STORAGE_KEY)
-  const [localApplied, setLocalApplied] = React.useState<DesktopPattern>(defaultValue)
+  const [localApplied, setLocalApplied] = React.useState<DesktopPattern>(
+    patterns.includes(defaultValue) ? defaultValue : (patterns[0] ?? defaultValue),
+  )
   const [draft, setDraft] = React.useState<DesktopPattern | null>(null)
   const name = React.useId()
   const titleId = React.useId()
@@ -142,6 +144,7 @@ function DesktopPatterns({
               type="button"
               tabIndex={-1}
               aria-hidden="true"
+              title={labels.previous}
               onClick={() => step(-1)}
               className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
             >
@@ -156,6 +159,7 @@ function DesktopPatterns({
               type="button"
               tabIndex={-1}
               aria-hidden="true"
+              title={labels.next}
               onClick={() => step(1)}
               className="relative grid size-4 cursor-default place-items-center border-0 bg-transparent p-0 before:absolute before:top-1/2 before:left-1/2 before:size-(--s7-target-size) before:-translate-1/2 before:content-[''] active:bg-ink active:text-paper"
             >

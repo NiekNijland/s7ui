@@ -275,6 +275,17 @@ function ScreensaverProvider({
   const reduced = useReducedMotion()
   const [moduleState, setModuleState] = React.useState(moduleProp)
   const [delayState, setDelayState] = React.useState(delayProp)
+  // Follow the props when they change (settings loaded after mount), unless the app controls them.
+  const [seenModule, setSeenModule] = React.useState(moduleProp)
+  if (seenModule !== moduleProp) {
+    setSeenModule(moduleProp)
+    setModuleState(moduleProp)
+  }
+  const [seenDelay, setSeenDelay] = React.useState(delayProp)
+  if (seenDelay !== delayProp) {
+    setSeenDelay(delayProp)
+    setDelayState(delayProp)
+  }
   const activeModule = onModuleChange ? moduleProp : moduleState
   const delay = onDelayChange ? delayProp : delayState
   const off = disabled || (reduced && reducedMotionMode === "disable")

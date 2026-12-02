@@ -276,7 +276,7 @@ function DevicePicker({
   ...props
 }: DevicePickerProps) {
   const labels = { ...DEFAULT_LABELS, ...labelsProp }
-  const [localTypeId, setLocalTypeId] = React.useState(defaultTypeId ?? types[0]?.id ?? null)
+  const [localTypeId, setLocalTypeId] = React.useState<string | null>(defaultTypeId ?? null)
   const [localDeviceId, setLocalDeviceId] = React.useState<string | null>(defaultDeviceId)
   const [localBackground, setLocalBackground] = React.useState(defaultBackgroundPrinting)
   const [localNetwork, setLocalNetwork] = React.useState(defaultNetworkActive)
@@ -284,7 +284,8 @@ function DevicePicker({
   const backgroundId = React.useId()
   const networkId = React.useId()
 
-  const typeId = typeIdProp ?? localTypeId
+  // Types can arrive after mount: resolve the first one at render, not in initial state.
+  const typeId = typeIdProp ?? localTypeId ?? types[0]?.id ?? null
   const type = types.find((candidate) => candidate.id === typeId) ?? null
   const deviceId = deviceIdProp !== undefined ? deviceIdProp : localDeviceId
   const devices = type?.devices ?? []

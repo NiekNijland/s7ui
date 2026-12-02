@@ -55,6 +55,7 @@ function PopoverContent({
   showCloseButton = true,
   closeLabel = "Close",
   children,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   /** Draw a palette's short striped title bar across the top. */
@@ -77,6 +78,18 @@ function PopoverContent({
           titleBar && "gap-0 p-0",
           className,
         )}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event)
+          if (event.defaultPrevented || !titleBar) return
+          // The close box comes first in the DOM: focus the content's first control instead of it.
+          const first = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>(
+            '[data-slot="popover-body"] :is(input, select, textarea, button, a[href], [tabindex]):not([tabindex="-1"]):not(:disabled)',
+          )
+          if (first) {
+            event.preventDefault()
+            first.focus()
+          }
+        }}
         {...props}
       >
         {titleBar ? (

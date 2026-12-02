@@ -190,7 +190,9 @@ function FindFile({
   const [value, setValue] = React.useState(defaultValue)
   const [attribute, setAttribute] = React.useState<FindAttribute>(defaultAttribute)
   const [operator, setOperator] = React.useState<FindOperator>(OPERATORS[defaultAttribute][0])
-  const [scope, setScope] = React.useState(defaultScope ?? scopes[0]?.value ?? "")
+  const [scopeState, setScope] = React.useState<string | null>(null)
+  // Scopes can arrive after mount: resolve the default at render, not in initial state.
+  const scope = scopeState ?? defaultScope ?? scopes[0]?.value ?? ""
   const [allAtOnce, setAllAtOnce] = React.useState(false)
   const fieldRef = React.useRef<HTMLInputElement>(null)
   const id = React.useId()
