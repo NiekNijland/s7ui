@@ -85,6 +85,7 @@ export default function ListViewDemo() {
         defaultExpandedIds={["projects"]}
         defaultSelectedId="proposal"
         showLabels
+        resizableColumns
       />
     </div>
   )

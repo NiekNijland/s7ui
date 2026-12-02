@@ -40,6 +40,16 @@ import { cn } from "@/lib/utils"
  *   sideways; FileWindow shows both scroll bars and a grow box for that.
  *   Under 640px the columns marked `hideOnMobile` and the header row go
  *   (the titles stay for screen readers) and long names truncate instead.
+ * - `resizableColumns` puts a divider on the right edge of every column
+ *   title: drag it (the column follows the pointer) or focus it and use
+ *   ←/→ (8px, 32px with Shift; Home is the minimum width). Enter or a
+ *   double-click returns every column to its natural width. The first
+ *   resize fixes all column widths and leaves the rest of the row empty,
+ *   so the table scrolls sideways when the columns are wider than the
+ *   window. The dividers are separate from the sort buttons, so letting go
+ *   of a drag never sorts. Widths are controlled (`columnWidths`) or
+ *   uncontrolled (`defaultColumnWidths`) in px, keyed by column id ("name",
+ *   "label" and your own); small screens ignore them.
  *   The table never scrolls by itself: put it in a Window or page that does.
  */
 
@@ -98,7 +108,21 @@ type ListViewProps<Data = unknown> = Omit<React.ComponentProps<"table">, "childr
   current?: "page" | "location" | "true"
   /** Narrowest the name column gets before the table scrolls sideways (any CSS length). */
   minNameWidth?: string
+  /** Dividers between the column titles to resize the columns by pointer or keyboard. */
+  resizableColumns?: boolean
+  /** Column widths in px, keyed by column id ("name", "label", yours). Controlled. */
+  columnWidths?: ColumnWidths
+  defaultColumnWidths?: ColumnWidths
+  onColumnWidthsChange?: (widths: ColumnWidths) => void
+  /** Narrowest a column can be made, in px. Defaults to 48. */
+  minColumnWidth?: number
+  /** Widest a column can be made, in px. Defaults to 800. */
+  maxColumnWidth?: number
+  /** Accessible name of a column's divider. Defaults to "Resize <title> column". */
+  resizeColumnLabel?: (header: string) => string
 }
+
+type ColumnWidths = Record<string, number>
 
 type VisibleRow<Data> = {
   row: ListViewRow<Data>
@@ -108,6 +132,11 @@ type VisibleRow<Data> = {
 }
 
 const INDENT = 16
+const COLUMN_STEP = 8
+const COLUMN_STEP_LARGE = 32
+/** Width of a column that has none yet when others have (controlled widths that name only some columns). */
+const FALLBACK_NAME_WIDTH = 160
+const FALLBACK_COLUMN_WIDTH = 96
 
 function compareValues(a: SortValue, b: SortValue) {
   const emptyA = a === null || a === undefined || a === ""
@@ -137,20 +166,115 @@ function ListView<Data = unknown>({
   linkAs: LinkComponent = "a",
   current = "page",
   minNameWidth = "10rem",
+  resizableColumns = false,
+  columnWidths: columnWidthsProp,
+  defaultColumnWidths,
+  onColumnWidthsChange,
+  minColumnWidth = 48,
+  maxColumnWidth = 800,
+  resizeColumnLabel = (header) => `Resize ${header} column`,
   className,
   onKeyDown,
+  style,
   ...props
 }: ListViewProps<Data>) {
   const [innerSort, setInnerSort] = React.useState(defaultSort)
   const [innerSelected, setInnerSelected] = React.useState<string | null>(defaultSelectedId)
   const [innerExpanded, setInnerExpanded] = React.useState<readonly string[]>(defaultExpandedIds)
   const [focusId, setFocusId] = React.useState<string | null>(null)
+  const [innerWidths, setInnerWidths] = React.useState<ColumnWidths>(defaultColumnWidths ?? {})
+  // Rendered widths of the columns, read when a divider takes focus (for aria-valuenow before any resize).
+  const [measured, setMeasured] = React.useState<ColumnWidths>({})
+  const headRow = React.useRef<HTMLTableRowElement>(null)
   const typeahead = React.useRef({ text: "", time: 0 })
 
   const sort = sortProp ?? innerSort
   const selectedId = selectedIdProp !== undefined ? selectedIdProp : innerSelected
   const expanded = expandedProp ?? innerExpanded
   const hasGroups = rows.some((row) => row.children)
+
+  const widths = columnWidthsProp ?? innerWidths
+  // Once any width is set the table lays out in fixed columns with an empty filler at the end.
+  const fixedColumns = Object.keys(widths).length > 0
+  const minColumn = Math.max(1, minColumnWidth)
+  const maxColumn = Math.max(minColumn, maxColumnWidth)
+  const clampColumn = (width: number) => Math.round(Math.max(minColumn, Math.min(maxColumn, width)))
+  const widthOf = (id: string) => widths[id] ?? (id === "name" ? FALLBACK_NAME_WIDTH : FALLBACK_COLUMN_WIDTH)
+
+  const setWidths = (next: ColumnWidths) => {
+    if (columnWidthsProp === undefined) setInnerWidths(next)
+    onColumnWidthsChange?.(next)
+  }
+
+  /** The current width of every column that is on screen, to freeze before the first resize. */
+  const measureWidths = (): ColumnWidths => {
+    const measured: ColumnWidths = { ...widths }
+    headRow.current?.querySelectorAll<HTMLElement>("th[data-column]").forEach((cell) => {
+      const id = cell.dataset.column
+      if (id && !(id in measured) && cell.offsetWidth > 0) measured[id] = clampColumn(cell.offsetWidth)
+    })
+    return measured
+  }
+
+  const startColumnResize = (event: React.PointerEvent<HTMLDivElement>, id: string) => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    const handle = event.currentTarget
+    // preventDefault stops the browser focusing it; keep the arrow keys available after a drag.
+    handle.focus({ preventScroll: true })
+    try {
+      handle.setPointerCapture(event.pointerId)
+    } catch {
+      // Not an active pointer (synthetic events): the listeners below still work while it stays over the divider.
+    }
+    const base = measureWidths()
+    const startX = event.clientX
+    const startWidth = base[id] ?? widthOf(id)
+    const pointerId = event.pointerId
+    // Pointer capture keeps the events on the divider, whatever is under the pointer.
+    const move = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return
+      setWidths({ ...base, [id]: clampColumn(startWidth + moveEvent.clientX - startX) })
+    }
+    const end = (endEvent: PointerEvent) => {
+      if (endEvent.pointerId !== pointerId) return
+      handle.removeEventListener("pointermove", move)
+      handle.removeEventListener("pointerup", end)
+      handle.removeEventListener("pointercancel", end)
+    }
+    handle.addEventListener("pointermove", move)
+    handle.addEventListener("pointerup", end)
+    handle.addEventListener("pointercancel", end)
+  }
+
+  const onColumnKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, id: string) => {
+    const base = measureWidths()
+    const current = base[id] ?? widthOf(id)
+    const step = event.shiftKey ? COLUMN_STEP_LARGE : COLUMN_STEP
+    let next: number
+    switch (event.key) {
+      case "ArrowLeft":
+        next = current - step
+        break
+      case "ArrowRight":
+        next = current + step
+        break
+      case "Home":
+        next = minColumn
+        break
+      case "End":
+        next = maxColumn
+        break
+      case "Enter":
+        event.preventDefault()
+        return setWidths({})
+      default:
+        return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    setWidths({ ...base, [id]: clampColumn(next) })
+  }
 
   const sortValueOf = (columnId: string): ((row: ListViewRow<Data>) => SortValue) | undefined => {
     if (columnId === "name") return (row) => row.name
@@ -291,6 +415,7 @@ function ListView<Data = unknown>({
     align = "start",
     defaultDirection,
     hideOnMobile,
+    last,
   }: {
     id: string
     title: string
@@ -298,54 +423,113 @@ function ListView<Data = unknown>({
     align?: "start" | "end"
     defaultDirection?: SortDirection
     hideOnMobile?: boolean
+    last?: boolean
   }) => {
     const sorted = sort.column === id
     return (
       <th
         key={id}
         scope="col"
+        data-column={id}
+        // The divider inside is not part of the column's name.
+        aria-label={resizableColumns ? title : undefined}
         aria-sort={sorted ? sort.direction : undefined}
         className={cn(
           "h-(--s7-row-height) px-2 py-0 align-middle font-normal whitespace-nowrap",
+          resizableColumns && "relative pr-3",
           align === "end" ? "text-right" : "text-left",
           hideOnMobile && "max-sm:hidden",
         )}
       >
-        {sortable ? (
-          <>
-            <button
-              type="button"
-              onClick={() => sortBy(id, defaultDirection)}
-              className={cn(
-                "relative cursor-default border-0 bg-transparent px-0.5 py-0 font-text type-ui text-ink active:bg-ink active:text-paper max-sm:hidden",
-                // At least a 24×24 target around the 16px-high title.
-                "before:absolute before:top-1/2 before:left-1/2 before:h-(--s7-target-size) before:w-[max(100%,var(--s7-target-size))] before:-translate-1/2 before:content-['']",
-                "focus-visible:outline-offset-0",
-                sorted && "underline underline-offset-2",
-              )}
-            >
-              {title}
-            </button>
-            <span className="hidden max-sm:inline">{title}</span>
-          </>
-        ) : (
-          <span className="px-0.5 font-text type-ui">{title}</span>
+        <div className={cn(fixedColumns && "overflow-x-clip text-ellipsis")}>
+          {sortable ? (
+            <>
+              <button
+                type="button"
+                onClick={() => sortBy(id, defaultDirection)}
+                className={cn(
+                  "relative cursor-default border-0 bg-transparent px-0.5 py-0 font-text type-ui text-ink active:bg-ink active:text-paper max-sm:hidden",
+                  // At least a 24×24 target around the 16px-high title.
+                  "before:absolute before:top-1/2 before:left-1/2 before:h-(--s7-target-size) before:w-[max(100%,var(--s7-target-size))] before:-translate-1/2 before:content-['']",
+                  "focus-visible:outline-offset-0",
+                  sorted && "underline underline-offset-2",
+                )}
+              >
+                {title}
+              </button>
+              <span className="hidden max-sm:inline">{title}</span>
+            </>
+          ) : (
+            <span className="px-0.5 font-text type-ui">{title}</span>
+          )}
+        </div>
+        {resizableColumns && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={resizeColumnLabel(title)}
+            aria-valuenow={widths[id] ?? measured[id]}
+            aria-valuemin={minColumn}
+            aria-valuemax={maxColumn}
+            aria-keyshortcuts="ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight Home End Enter"
+            tabIndex={0}
+            data-slot="list-view-column-resizer"
+            onFocus={() => setMeasured(measureWidths())}
+            onPointerDown={(event) => startColumnResize(event, id)}
+            onKeyDown={(event) => onColumnKeyDown(event, id)}
+            onDoubleClick={() => setWidths({})}
+            onClick={(event) => event.stopPropagation()}
+            className={cn(
+              // A 24px (--s7-target-size) strip centred on the column edge; the last one stays inside the table.
+              "absolute top-1/2 z-10 h-(--s7-target-size) w-(--s7-target-size) -translate-y-1/2 cursor-col-resize touch-none max-sm:hidden",
+              last ? "right-0" : "right-[calc(var(--s7-target-size)/-2)]",
+              // The line is 1px, drawn only while the divider is focused or being dragged.
+              "after:absolute after:top-1/2 after:right-[calc(var(--s7-target-size)/2-1px)] after:h-(--s7-row-height) after:w-px after:-translate-y-1/2 after:bg-transparent after:content-[''] focus-visible:outline-hidden focus-visible:after:w-0.5 focus-visible:after:bg-ink active:after:bg-ink forced-colors:focus-visible:after:bg-[CanvasText] forced-colors:active:after:bg-[CanvasText]",
+              last && "after:right-0",
+            )}
+          />
         )}
       </th>
     )
   }
 
+  const lastColumnId = columns.length > 0 ? columns[columns.length - 1].id : showLabels ? "label" : "name"
+  const layout = [
+    { id: "name", hideOnMobile: false },
+    ...(showLabels ? [{ id: "label", hideOnMobile: false }] : []),
+    ...columns.map(({ id, hideOnMobile }) => ({ id, hideOnMobile: Boolean(hideOnMobile) })),
+  ]
+  const tableWidth = layout.reduce((total, { id }) => total + widthOf(id), 0)
+
   return (
     <table
       data-slot="list-view"
-      className={cn("w-full border-collapse font-text type-ui text-ink", className)}
+      className={cn(
+        "w-full border-collapse font-text type-ui text-ink",
+        fixedColumns && "min-w-(--list-view-width) table-fixed max-sm:min-w-0 max-sm:table-auto",
+        className,
+      )}
+      style={fixedColumns ? ({ "--list-view-width": `${tableWidth}px`, ...style } as React.CSSProperties) : style}
       onKeyDown={handleKeyDown}
       {...props}
     >
+      {fixedColumns && (
+        <colgroup>
+          {layout.map(({ id, hideOnMobile }) => (
+            <col
+              key={id}
+              className={cn("w-(--list-view-column) max-sm:w-auto", hideOnMobile && "max-sm:hidden")}
+              style={{ "--list-view-column": `${widthOf(id)}px` } as React.CSSProperties}
+            />
+          ))}
+          <col />
+        </colgroup>
+      )}
       <thead className="max-sm:sr-only">
-        <tr className="border-b border-ink">
-          {headerCell({ id: "name", title: nameHeader, sortable: true })}
-          {showLabels && headerCell({ id: "label", title: labelHeader, sortable: true })}
+        <tr ref={headRow} className="border-b border-ink">
+          {headerCell({ id: "name", title: nameHeader, sortable: true, last: lastColumnId === "name" })}
+          {showLabels &&
+            headerCell({ id: "label", title: labelHeader, sortable: true, last: lastColumnId === "label" })}
           {columns.map((column) =>
             headerCell({
               id: column.id,
@@ -354,8 +538,10 @@ function ListView<Data = unknown>({
               align: column.align,
               defaultDirection: column.defaultDirection,
               hideOnMobile: column.hideOnMobile,
+              last: column.id === lastColumnId,
             }),
           )}
+          {fixedColumns && <td aria-hidden="true" className="p-0" />}
         </tr>
       </thead>
       <tbody>
@@ -390,7 +576,12 @@ function ListView<Data = unknown>({
           return (
             <tr key={row.id} data-depth={depth} className="h-(--s7-row-height)">
               <td
-                className="w-full max-w-0 min-w-(--finder-name-min) px-2 py-0 align-middle max-sm:min-w-0"
+                className={cn(
+                  "px-2 py-0 align-middle",
+                  fixedColumns
+                    ? "overflow-hidden max-sm:w-full max-sm:max-w-0"
+                    : "w-full max-w-0 min-w-(--finder-name-min) max-sm:min-w-0",
+                )}
                 style={{ "--finder-name-min": minNameWidth } as React.CSSProperties}
               >
                 <div className="flex items-center" style={{ paddingInlineStart: depth * INDENT }}>
@@ -434,7 +625,7 @@ function ListView<Data = unknown>({
                 </div>
               </td>
               {showLabels && (
-                <td className="px-2 py-0 align-middle whitespace-nowrap">
+                <td className={cn("px-2 py-0 align-middle whitespace-nowrap", fixedColumns && "overflow-hidden")}>
                   {row.label && row.label !== "none" && (
                     <span className="inline-flex items-center gap-1.5">
                       <FileLabelDot label={row.label} aria-hidden />
@@ -448,6 +639,7 @@ function ListView<Data = unknown>({
                   key={column.id}
                   className={cn(
                     "px-2 py-0 align-middle whitespace-nowrap",
+                    fixedColumns && "overflow-hidden text-ellipsis",
                     column.align === "end" && "text-right tabular-nums",
                     column.hideOnMobile && "max-sm:hidden",
                     column.className,
@@ -456,6 +648,7 @@ function ListView<Data = unknown>({
                   {column.cell(row)}
                 </td>
               ))}
+              {fixedColumns && <td aria-hidden="true" className="p-0" />}
             </tr>
           )
         })}
@@ -470,6 +663,7 @@ export {
   type ListViewRow,
   type ListViewSort,
   type ListViewProps,
+  type ColumnWidths as ListViewColumnWidths,
   type FileViewLinkComponent,
   type FileViewLinkProps,
 }

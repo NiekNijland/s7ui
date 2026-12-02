@@ -19,7 +19,7 @@ s7ui recreates the look and feel of Apple's System 7, the classic Macintosh oper
 
 - **One pixel scale.** Every line is 1 CSS px, every icon and glyph is drawn on the pixel grid with a tiny `<Bitmap>` renderer, every pattern is an 8×8 tile.
 - **Original artwork.** No Apple icons, fonts or sounds. Two bitmap fonts, the icon set, the alert icons and the screensaver sprites are drawn from scratch for this project.
-- **Behaviour, not just looks.** Only the front window is active. Double-click a title bar to roll it up. Menus invert while open, buttons while pressed, and nothing has a hover state.
+- **Behaviour, not just looks.** Only the front window is active. Double-click a title bar to roll it up, drag the grow box to resize a window and the column dividers to resize list columns. Menus invert while open, buttons while pressed, and nothing has a hover state.
 - **Accessible.** Keyboard first, visible focus, Windows High Contrast, reduced motion, screen-reader names for every glyph. The default density keeps the classic 18–20px sizes and does not meet WCAG 2.5.8 (Target Size, AA); `comfortable` density (and touch screens) does.
 - **Portable.** Works in any React 19 + Tailwind v4 app: Next.js, Vite, Inertia/Laravel. No `next/*` imports.
 
@@ -145,13 +145,13 @@ export default function Page() {
 
 | Item | What it is |
 | --- | --- |
-| [`window`](https://s7ui.nijland.cc/docs/window) | Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars and dragging. |
+| [`window`](https://s7ui.nijland.cc/docs/window) | Document window with active/inactive title bar, close and zoom boxes, window shade, a file-window header, scroll bars, dragging and an opt-in resizable grow box (outline while dragging, arrow keys, min/max, persistence). |
 | [`alert-icons`](https://s7ui.nijland.cc/docs/alert-icons) | Original 32×32 Stop, Note, Caution and Bomb icons for alerts, and a 16×16 Balloon Help icon for the menu bar. |
 | [`help-balloons`](https://s7ui.nijland.cc/docs/help-balloons) | Show Balloons / Hide Balloons: a provider with a persisted on/off switch, a menu item to toggle it and speech balloons on hover or focus that are always linked with aria-describedby. |
 | [`icons`](https://s7ui.nijland.cc/docs/icons) | Original 32×32 desktop icons in the style of the classic Finder, with 16×16 small versions: folder (open and closed), document, stack of documents, application, hard disk, floppy, compact computer, trash (empty and full), mail and person card. Ink follows currentColor, so labels can tint them. |
 | [`file-label`](https://s7ui.nijland.cc/docs/file-label) | The seven file labels (in the style of the classic Finder's) with renameable names, a stepped label dot, a dot-and-name tag and helpers that map a label to its label-* colour. |
 | [`icon-view`](https://s7ui.nijland.cc/docs/icon-view) | Grid of icons as links or buttons: one selection (icon darkened, name inverted), roving tabindex, arrow keys and type-ahead, label tints. Works with any router link via linkAs. |
-| [`list-view`](https://s7ui.nijland.cc/docs/list-view) | List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, keyboard navigation and a compact layout under 640px. |
+| [`list-view`](https://s7ui.nijland.cc/docs/list-view) | List view as a real table: sortable column titles (underlined, aria-sort), 16px icons, name-only selection, Label column, disclosure triangles for groups, resizable columns, keyboard navigation and a compact layout under 640px. |
 | [`get-info`](https://s7ui.nijland.cc/docs/get-info) | Content of an info window in the style of the classic Get Info: big icon and name, right-aligned labels with colons, a Comments box (editable or read-only) and the Locked check box. |
 | [`desktop-icon`](https://s7ui.nijland.cc/docs/desktop-icon) | 32×32 icon over a name label in a 44px hit area. Selected darkens the icon and inverts the label; click selects, double-click or Enter opens, or use it as a plain link. |
 | [`trash`](https://s7ui.nijland.cc/docs/trash) | The Trash as a desktop icon, empty or full (bulging can, lid pushed up by paper). |
@@ -187,7 +187,7 @@ export default function Page() {
 
 | Item | What it is |
 | --- | --- |
-| [`file-window`](https://s7ui.nijland.cc/docs/file-window) | A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area. |
+| [`file-window`](https://s7ui.nijland.cc/docs/file-window) | A Window with a file-window header in the Finder style (items on the left, details on the right) around an icon view or list view, with a single scroll area. Pass resizable for a window you can grow. |
 | [`desktop`](https://s7ui.nijland.cc/docs/desktop) | Patterned desktop with a window manager, an icon column top-right, the Trash bottom-right, rounded screen corners and a dotted selection rectangle. Stacks windows-first on small screens. |
 | [`desktop-patterns`](https://s7ui.nijland.cc/docs/desktop-patterns) | Control panel to pick a desktop pattern: magnified tile, preview with arrows, a radio group for the keyboard and "Set Desktop Pattern". Optionally saved in localStorage. |
 | [`data-table`](https://s7ui.nijland.cc/docs/data-table) | A data table on TanStack Table v9 in the style of a Finder list: click column titles to sort, a filter field, a Columns menu to show and hide columns, check-box row selection with Shift ranges, and a footer reading "12 items · page 1 of 3" with Previous and Next push buttons. |
@@ -198,7 +198,7 @@ export default function Page() {
 
 | Item | What it is |
 | --- | --- |
-| [`window-manager`](https://s7ui.nijland.cc/docs/window-manager) | Front window, stacking order, drag offsets, WindowShade and zoom state for a desktop of windows. |
+| [`window-manager`](https://s7ui.nijland.cc/docs/window-manager) | Front window, stacking order, drag offsets, resize, WindowShade and zoom state for a desktop of windows. |
 | [`menu-styles`](https://s7ui.nijland.cc/docs/menu-styles) | Shared class strings for menus: frame, items, labels, separators and shortcuts. |
 | [`file-view-lib`](https://s7ui.nijland.cc/docs/file-view-lib) | Shared link type and type-ahead for the icon and list views. |
 | [`sound`](https://s7ui.nijland.cc/docs/sound) | An opt-in WebAudio synth for original alert sounds (no samples): Chirp, Clonk, Ping, Wood, Zap and Drip, a volume from 0 to 7, and useBeep() for a beep(voice?) that also fires a "s7ui:beep" window event, so an alert is never sound-only. Off by default. |

@@ -10,8 +10,10 @@ import {
   type TitleBarBoxProps,
 } from "@/components/ui/title-bar-box"
 import { PixelSnap } from "@/components/ui/pixel-snap"
+import { GrowBoxGlyph } from "@/components/ui/pixel-glyphs"
 import { ScrollArea, type ScrollAreaProps } from "@/components/ui/scroll-area"
-import { useManagedWindow, useWindowManager, type Offset } from "@/hooks/use-window-manager"
+import { useManagedWindow, useWindowManager, type Offset, type Size } from "@/hooks/use-window-manager"
+import { readStoredValue, subscribeToStoredValues, writeStoredValue } from "@/lib/stored-value"
 import { cn } from "@/lib/utils"
 
 /*
@@ -28,6 +30,14 @@ import { cn } from "@/lib/utils"
  *   window jumps there when you let go; Esc cancels. Alt+Arrow keys on the
  *   focused title move it by 8px. Dragging is decoration only — the DOM
  *   order never changes — and is off on touch and small screens.
+ * - With `resizable`, the grow box is a control: drag it and a dotted
+ *   outline follows the pointer (the window is resized when you let go, as
+ *   on the real thing; Esc cancels), or focus it and use the arrow keys
+ *   (8px, 32px with Shift; Home/End for the smallest and largest size).
+ *   The top-left corner stays put. The size is clamped to minWidth/minHeight,
+ *   maxWidth/maxHeight and the viewport, lives in the window manager next
+ *   to the position, is ignored while the window is zoomed, and is reset by
+ *   Clean Up. `persist` remembers it in localStorage.
  * - Inside a WindowManagerProvider the close box closes the window (call
  *   event.preventDefault() in onClose to keep it open), focus moves to the
  *   next window's title, and open/close can be animated.
@@ -87,6 +97,23 @@ function clampOffset(dx: number, dy: number, bounds: DOMRect, top: number): Offs
   }
 }
 
+const RESIZE_STEP = 8
+const RESIZE_STEP_LARGE = 32
+
+function parseSize(raw: string | null): Size | null {
+  if (!raw) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (typeof value !== "object" || value === null) return null
+    const { width, height } = value as Record<string, unknown>
+    if (typeof width !== "number" || typeof height !== "number") return null
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null
+    return { width, height }
+  } catch {
+    return null
+  }
+}
+
 const ARROW_KEYS: Record<string, Offset> = {
   ArrowLeft: { x: -8, y: 0 },
   ArrowRight: { x: 8, y: 0 },
@@ -103,6 +130,12 @@ type WindowCloseEvent = {
 type WindowLabels = {
   close: string
   zoom: string
+  /** Accessible name of the grow box on a resizable window. */
+  resize: string
+  /** Announced after a resize; {width} and {height} are replaced. */
+  resized: string
+  /** Hint read with the grow box. */
+  resizeHint: string
 }
 
 type TitleTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div" | "p" | "span"
@@ -141,6 +174,22 @@ type WindowProps = Omit<React.ComponentProps<"section">, "title"> & {
   /** Scroll bars around the content; omit for a plain content area. */
   scroll?: ScrollAreaProps["bars"]
   growBox?: boolean
+  /** Let the grow box resize the window (outline while dragging, arrow keys on the focused box). Implies growBox. */
+  resizable?: boolean
+  /** Smallest size in px when resizable. Defaults to 160 × 96. */
+  minWidth?: number
+  minHeight?: number
+  /** Largest size in px when resizable. The viewport limits it too. */
+  maxWidth?: number
+  maxHeight?: number
+  /** Controlled size in px (null: the size the layout gives). The window asks for changes through onResize. */
+  size?: Size | null
+  /** Called with the new size when a resize ends (and on every keyboard step). */
+  onResize?: (size: Size) => void
+  /** Remember the size in localStorage under s7ui:window:<persist>. */
+  persist?: string
+  /** Accessible name of the grow box. Same as labels.resize. */
+  resizeLabel?: string
   bodyClassName?: string
 }
 
@@ -151,6 +200,17 @@ type DragState = {
   top: number
   pointerId: number
   offset: Offset | null
+  cleanup: () => void
+}
+
+type ResizeState = {
+  x: number
+  y: number
+  width: number
+  height: number
+  bounds: DOMRect
+  pointerId: number
+  size: Size | null
   cleanup: () => void
 }
 
@@ -175,6 +235,15 @@ function Window({
   header,
   scroll,
   growBox,
+  resizable = false,
+  minWidth = 160,
+  minHeight = 96,
+  maxWidth = Infinity,
+  maxHeight = Infinity,
+  size: sizeProp,
+  onResize,
+  persist,
+  resizeLabel: resizeLabelProp,
   className,
   bodyClassName,
   style,
@@ -185,6 +254,10 @@ function Window({
 }: WindowProps) {
   const closeLabel = closeLabelProp ?? labels?.close ?? "Close"
   const zoomLabel = zoomLabelProp ?? labels?.zoom ?? "Zoom"
+  const resizeLabel = resizeLabelProp ?? labels?.resize ?? "Resize window"
+  const resizedLabel = labels?.resized ?? "Window resized to {width} by {height}"
+  const resizeHint = labels?.resizeHint ?? "Use the arrow keys to resize, Shift for larger steps."
+  const resizeHintId = React.useId()
   const sectionRef = React.useRef<HTMLElement>(null)
   const titleRef = React.useRef<HTMLElement>(null)
   const managed = useManagedWindow(windowId, { element: sectionRef, focusTarget: titleRef })
@@ -193,7 +266,17 @@ function Window({
   const active = activeProp ?? managed.active
   const behindModal = useBehindModal(sectionRef, managed.closed)
   const [ghost, setGhost] = React.useState<Offset | null>(null)
+  const [resizeGhost, setResizeGhost] = React.useState<Size | null>(null)
+  const [announcement, setAnnouncement] = React.useState("")
   const drag = React.useRef<DragState | null>(null)
+  const resize = React.useRef<ResizeState | null>(null)
+  const storageKey = persist ? `s7ui:window:${persist}` : null
+  const storedRaw = React.useSyncExternalStore(
+    subscribeToStoredValues,
+    () => (storageKey ? readStoredValue(storageKey) : null),
+    () => null,
+  )
+  const storedSize = React.useMemo(() => parseSize(storedRaw), [storedRaw])
   // Was the window inactive when this pointer went down? Then the click only activates.
   const wasInactive = React.useRef(false)
   // A pointer press on the title: { suppress } once it activated or dragged.
@@ -201,7 +284,13 @@ function Window({
   const bodyId = React.useId()
   const titleId = React.useId()
 
-  React.useEffect(() => () => drag.current?.cleanup(), [])
+  React.useEffect(
+    () => () => {
+      drag.current?.cleanup()
+      resize.current?.cleanup()
+    },
+    [],
+  )
 
   // Reopened through the manager: play the pending open animation.
   useIsomorphicLayoutEffect(() => {
@@ -213,6 +302,11 @@ function Window({
   const shaded = shadeable && managed.shaded
   const showClose = onClose !== undefined || closable === true
   const { moveBy } = managed
+  // The manual size wins over the layout, except while zoomed (zooming leaves it alone, so un-zooming returns to it).
+  const manualSize = sizeProp !== undefined ? sizeProp : managed.size !== undefined ? managed.size : storedSize
+  const appliedSize = resizable && !managed.zoomed && manualSize ? manualSize : null
+  const resizeDisabled = managed.zoomed || shaded
+  const hasScrollCorner = scroll !== undefined && scroll !== "none"
 
   const toggleShade = () => {
     if (shadeable) managed.toggleShade()
@@ -245,6 +339,146 @@ function Window({
     }
     setGhost(null)
   }
+
+  /** The sizes the grow box may produce from where this window is now. */
+  const resizeLimits = (bounds: DOMRect) => {
+    const minW = Math.max(1, minWidth)
+    const minH = Math.max(1, minHeight)
+    return {
+      minW,
+      minH,
+      maxW: Math.max(minW, Math.min(maxWidth, document.documentElement.clientWidth - bounds.left)),
+      maxH: Math.max(
+        minH,
+        Math.min(
+          maxHeight,
+          window.innerHeight -
+            (bounds.top < window.innerHeight - minH ? Math.max(bounds.top, menubarHeight()) : menubarHeight()),
+        ),
+      ),
+    }
+  }
+
+  const clampSize = (width: number, height: number, bounds: DOMRect): Size => {
+    const { minW, minH, maxW, maxH } = resizeLimits(bounds)
+    return {
+      width: Math.round(Math.max(minW, Math.min(maxW, width))),
+      height: Math.round(Math.max(minH, Math.min(maxH, height))),
+    }
+  }
+
+  const commitSize = (next: Size) => {
+    if (sizeProp === undefined) managed.setSize(next)
+    if (storageKey) writeStoredValue(storageKey, JSON.stringify(next))
+    onResize?.(next)
+  }
+
+  const finishResize = (commit: boolean) => {
+    const state = resize.current
+    if (!state) return
+    state.cleanup()
+    resize.current = null
+    if (commit && state.size) {
+      commitSize(state.size)
+      setAnnouncement(
+        resizedLabel.replace("{width}", String(state.size.width)).replace("{height}", String(state.size.height)),
+      )
+    }
+    setResizeGhost(null)
+  }
+
+  const onGrowPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    // The first press on an inactive window only brings it to the front.
+    if (!resizable || event.button !== 0 || resizeDisabled || resize.current || wasInactive.current) return
+    const section = sectionRef.current
+    if (!section) return
+    const bounds = section.getBoundingClientRect()
+    const move = (moveEvent: PointerEvent) => {
+      const state = resize.current
+      if (!state || moveEvent.pointerId !== state.pointerId) return
+      const dx = moveEvent.clientX - state.x
+      const dy = moveEvent.clientY - state.y
+      if (!state.size && Math.abs(dx) < 3 && Math.abs(dy) < 3) return
+      state.size = clampSize(state.width + dx, state.height + dy, state.bounds)
+      setResizeGhost(state.size)
+    }
+    const up = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId === resize.current?.pointerId) finishResize(true)
+    }
+    const cancel = () => finishResize(false)
+    const key = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key !== "Escape") return
+      keyEvent.preventDefault()
+      keyEvent.stopPropagation()
+      finishResize(false)
+    }
+    window.addEventListener("pointermove", move)
+    window.addEventListener("pointerup", up)
+    window.addEventListener("pointercancel", cancel)
+    window.addEventListener("keydown", key, true)
+    resize.current = {
+      x: event.clientX,
+      y: event.clientY,
+      width: bounds.width,
+      height: bounds.height,
+      bounds,
+      pointerId: event.pointerId,
+      size: null,
+      cleanup: () => {
+        window.removeEventListener("pointermove", move)
+        window.removeEventListener("pointerup", up)
+        window.removeEventListener("pointercancel", cancel)
+        window.removeEventListener("keydown", key, true)
+      },
+    }
+  }
+
+  const onGrowKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const section = sectionRef.current
+    if (!resizable || !section || resizeDisabled || event.altKey || event.ctrlKey || event.metaKey) return
+    const bounds = section.getBoundingClientRect()
+    const step = event.shiftKey ? RESIZE_STEP_LARGE : RESIZE_STEP
+    const { minW, minH, maxW, maxH } = resizeLimits(bounds)
+    let next: Size
+    switch (event.key) {
+      case "ArrowLeft":
+        next = clampSize(bounds.width - step, bounds.height, bounds)
+        break
+      case "ArrowRight":
+        next = clampSize(bounds.width + step, bounds.height, bounds)
+        break
+      case "ArrowUp":
+        next = clampSize(bounds.width, bounds.height - step, bounds)
+        break
+      case "ArrowDown":
+        next = clampSize(bounds.width, bounds.height + step, bounds)
+        break
+      case "Home":
+        next = { width: Math.round(minW), height: Math.round(minH) }
+        break
+      case "End":
+        next = { width: Math.round(maxW), height: Math.round(maxH) }
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    if (next.width === Math.round(bounds.width) && next.height === Math.round(bounds.height)) return
+    commitSize(next)
+    setAnnouncement(resizedLabel.replace("{width}", String(next.width)).replace("{height}", String(next.height)))
+  }
+
+  const growBoxProps = resizable
+    ? ({
+        "aria-label": resizeLabel,
+        "aria-keyshortcuts":
+          "ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight Home End",
+        "aria-disabled": resizeDisabled || undefined,
+        "aria-describedby": resizeHintId,
+        onPointerDown: onGrowPointerDown,
+        onKeyDown: onGrowKeyDown,
+      } satisfies React.ComponentProps<"button">)
+    : undefined
 
   const onTitlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!draggable || event.button !== 0 || !canDrag() || drag.current) return
@@ -325,6 +559,9 @@ function Window({
       style={{
         zIndex: managed.zIndex,
         transform: x || y ? `translate(${x}px, ${y}px)` : undefined,
+        ...(appliedSize
+          ? { width: appliedSize.width, maxWidth: "100vw", height: shaded ? "auto" : appliedSize.height }
+          : null),
         ...style,
       }}
       {...props}
@@ -417,13 +654,50 @@ function Window({
           </div>
         )}
         {scroll ? (
-          <ScrollArea bars={scroll} growBox={growBox} labelledBy={titleId} className="min-h-0 flex-1">
+          <ScrollArea
+            bars={scroll}
+            growBox={growBox || resizable}
+            growBoxProps={growBoxProps}
+            labelledBy={titleId}
+            className="min-h-0 flex-1"
+          >
             {children}
           </ScrollArea>
         ) : (
           children
         )}
       </div>
+
+      {resizable && !hasScrollCorner && !shaded && (
+        <button
+          type="button"
+          data-slot="window-grow-box"
+          {...growBoxProps}
+          className="absolute right-0 bottom-0 z-10 grid size-4 cursor-default touch-none place-items-center border-0 border-t border-l border-ink bg-paper p-0 before:absolute before:-right-2 before:-bottom-2 before:size-(--s7-target-size) before:content-[''] focus-visible:outline-offset-[-3px]"
+        >
+          <GrowBoxGlyph className="group-data-[active=false]/window:invisible" />
+        </button>
+      )}
+
+      {resizable && (
+        <>
+          <span id={resizeHintId} className="sr-only">
+            {resizeHint}
+          </span>
+          <span role="status" className="sr-only">
+            {announcement}
+          </span>
+        </>
+      )}
+
+      {resizeGhost && (
+        <div
+          aria-hidden="true"
+          data-slot="window-resize-outline"
+          className="pointer-events-none absolute -top-px -left-px z-10 border border-dotted border-ink"
+          style={{ width: resizeGhost.width, height: resizeGhost.height }}
+        />
+      )}
 
       {ghost && (
         <div

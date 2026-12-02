@@ -31,7 +31,7 @@ export default function WindowDemo() {
             zoomable
             draggable
             scroll="both"
-            growBox
+            resizable
             header={
               <>
                 <span>12 items</span>
@@ -42,8 +42,9 @@ export default function WindowDemo() {
           >
             <div className="w-[520px] space-y-2 p-4 font-text type-ui">
               <p className="m-0 max-w-56">
-                Drag the title bar (Esc cancels, Option-arrow keys move it), click the title to roll the window up, or
-                click the other window.
+                Drag the title bar (Esc cancels, Option-arrow keys move it), drag the grow box in the corner to resize
+                it (or focus it and use the arrow keys), click the title to roll the window up, or click the other
+                window.
               </p>
               {Array.from({ length: 12 }, (_, index) => (
                 <p key={index} className="m-0">

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-02
+
+### Added
+
+- `Window` and `FileWindow` can be resized: `resizable` turns the grow box into a control. Drag it and a dotted outline follows the pointer (the window takes the size on release; Esc cancels), or focus it and use the arrow keys (8px, Shift 32px, Home/End for the smallest and largest size). New props `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `size`, `onResize`, `persist` (localStorage, `s7ui:window:<key>`) and `labels.resize` / `labels.resized`. The size is kept by the window manager (`setSize`), is ignored while zoomed, keeps the width under WindowShade, and is reset by Clean Up (`tidy`) for the session (a persisted size returns on reload); the first press on an inactive window only activates it.
+- `ListView` and the list view of `FileWindow`: `resizableColumns` adds draggable, keyboard-operable dividers between the column titles (`columnWidths`, `defaultColumnWidths`, `onColumnWidthsChange`, `minColumnWidth`, `maxColumnWidth`, `resizeColumnLabel`). Enter or double-click resets the widths; ending a drag never sorts.
+- `ScrollArea` accepts `growBoxProps` to make its grow box a real control.
+
 ## [0.1.4] - 2026-12-02
 
 ### Fixed
@@ -50,6 +58,7 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.2.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.2.0
 [0.1.4]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.4
 [0.1.3]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.3
 [0.1.2]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.2

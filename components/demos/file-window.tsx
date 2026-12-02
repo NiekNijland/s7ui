@@ -64,6 +64,7 @@ export default function FileWindowDemo() {
           info="5 items"
           detail="12.4 MB available"
           className="h-72"
+          resizable
           view="icon"
           viewProps={{ items: ITEMS, selectedId: selected, onSelectedIdChange: setSelected }}
         />
@@ -74,8 +75,15 @@ export default function FileWindowDemo() {
           info="4 items"
           detail="12.4 MB available"
           className="h-72"
+          resizable
           view="list"
-          viewProps={{ rows: FILES, columns: COLUMNS, showLabels: true, defaultSelectedId: "proposal" }}
+          viewProps={{
+            rows: FILES,
+            columns: COLUMNS,
+            showLabels: true,
+            defaultSelectedId: "proposal",
+            resizableColumns: true,
+          }}
         />
       </div>
     </WindowManagerProvider>
