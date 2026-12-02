@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "prepare:registry": "node scripts/build-theme-registry-item.mjs && node scripts/merge-registry-items.mjs && node scripts/generate-demo-index.mjs && node scripts/generate-readme-components.mjs",
-    "registry:build": "pnpm prepare:registry && shadcn build",
+    "registry:build": "node scripts/clean-build-output.mjs && pnpm prepare:registry && shadcn build",
     "predev": "pnpm prepare:registry",
     "dev": "next dev",
-    "build": "pnpm registry:build && next build",
+    "build": "pnpm registry:build && next build && node scripts/check-build-output.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.registry.json",
