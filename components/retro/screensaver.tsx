@@ -35,6 +35,11 @@ type ScreensaverModuleProp = ScreensaverName | ScreensaverLoader
 
 type HotCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
+/** Identity of a module choice: an inline `{ title, load }` object is new every render, its title is not. */
+function moduleKey(module: ScreensaverModuleProp) {
+  return typeof module === "string" ? module : `custom:${module.title}`
+}
+
 function resolveLoader(module: ScreensaverModuleProp): ScreensaverLoader {
   return typeof module === "string" ? SCREENSAVERS[module] : module
 }
@@ -105,6 +110,11 @@ function ScreensaverCanvas({
   const boxRef = React.useRef<HTMLDivElement>(null)
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const loader = resolveLoader(module)
+  const loaderRef = React.useRef(loader)
+  React.useEffect(() => {
+    loaderRef.current = loader
+  })
+  const loaderKey = moduleKey(module)
   const optionsKey = JSON.stringify(options ?? {})
   const pausedRef = React.useRef(paused)
   React.useEffect(() => {
@@ -165,7 +175,7 @@ function ScreensaverCanvas({
     // ResizeObserver where there is one (not in jsdom); the window size otherwise.
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layout())
     const onResize = () => layout()
-    loader
+    loaderRef.current
       .load()
       .then((loaded) => {
         if (cancelled) return
@@ -192,7 +202,7 @@ function ScreensaverCanvas({
       instance?.dispose()
       instance = null
     }
-  }, [loader, optionsKey, scale, still, seed])
+  }, [loaderKey, optionsKey, scale, still, seed])
 
   return (
     <div
@@ -277,7 +287,7 @@ function ScreensaverProvider({
   const [delayState, setDelayState] = React.useState(delayProp)
   // Follow the props when they change (settings loaded after mount), unless the app controls them.
   const [seenModule, setSeenModule] = React.useState(moduleProp)
-  if (seenModule !== moduleProp) {
+  if (moduleKey(seenModule) !== moduleKey(moduleProp)) {
     setSeenModule(moduleProp)
     setModuleState(moduleProp)
   }

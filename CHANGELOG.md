@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-02
+
+### Fixed
+
+- `ScreensaverCanvas` and `ScreensaverProvider` no longer restart the module on every parent render when `module` is an inline `{ title, load }` object; the module is identified by its title.
+
 ## [0.1.3] - 2026-12-02
 
 ### Fixed
@@ -44,6 +50,7 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.1.4]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.4
 [0.1.3]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.3
 [0.1.2]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.1
