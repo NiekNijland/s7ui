@@ -136,7 +136,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
           data-slot="command-input"
           className={cn(
             "h-full w-full min-w-0 bg-transparent pr-2 font-text type-ui text-ink caret-ink select-text focus-visible:outline-hidden",
-            "placeholder:text-gray-dark disabled:pointer-events-none disabled:text-gray-mid",
+            "placeholder:text-[#767676] disabled:pointer-events-none disabled:text-gray-mid",
             className,
           )}
           {...props}

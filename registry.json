@@ -501,6 +501,25 @@
       ]
     },
     {
+      "name": "pixel-icons",
+      "type": "registry:ui",
+      "title": "Pixel icons",
+      "description": "51 small 1-bit action and status icons for buttons, menus and badges (edit, files, navigation, people, marks), drawn 10px or 8px tall on even boxes so they centre on whole pixels.",
+      "registryDependencies": [
+        "@s7ui/bitmap",
+        "@s7ui/theme"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pixel-icons.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "categories": [
+        "pixel-art"
+      ]
+    },
+    {
       "name": "pixel-snap",
       "type": "registry:ui",
       "title": "Pixel snap",

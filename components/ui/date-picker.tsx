@@ -111,7 +111,7 @@ function DatePicker({
           data-placeholder={value ? undefined : ""}
           className={cn(
             "flex h-(--s7-control-height) w-fit min-w-44 cursor-default items-center justify-between gap-3 border border-ink bg-paper pr-1.5 pl-2 text-left font-text type-ui whitespace-nowrap text-ink select-none",
-            "data-placeholder:text-gray-dark",
+            "data-placeholder:text-[#767676]",
             "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000)] focus-visible:outline-hidden",
             "data-[state=open]:shadow-[inset_0_0_0_1px_var(--s7-black,#000)]",
             "disabled:pointer-events-none disabled:border-gray-mid disabled:text-gray-mid",

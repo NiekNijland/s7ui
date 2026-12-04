@@ -107,7 +107,7 @@ function Combobox({
           className={cn(
             "flex w-fit min-w-40 cursor-default items-center justify-between gap-3 border border-ink bg-paper pr-2 pl-2 font-chrome type-chrome whitespace-nowrap text-ink shadow-s7 select-none",
             "data-[size=default]:h-(--s7-control-height) data-[size=sm]:h-[calc(var(--s7-control-height)-2px)]",
-            "data-placeholder:text-gray-dark",
+            "data-placeholder:text-[#767676]",
             "data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
             "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000),1px_1px_0_0_var(--s7-black,#000)] focus-visible:outline-hidden",
             "disabled:pointer-events-none disabled:border-gray-mid disabled:text-gray-mid disabled:shadow-[1px_1px_0_0_var(--s7-gray,#808080)]",

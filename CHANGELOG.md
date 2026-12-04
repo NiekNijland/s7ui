@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- `pixel-icons`: 51 small 1-bit icons for buttons, menus and badges (`TrashIcon`, `CopyIcon`, `SearchIcon`, `SettingsIcon`, `WarningIcon`, `SaveIcon`, `ArrowLeftIcon`…), drawn 10px tall for a button label and 8px tall for a badge, each padded to an even box so it centres on whole pixels. `icons` maps every name to its component.
+
+### Fixed
+
+- Placeholders in `Input`, `Textarea`, `Select`, `Combobox`, `DatePicker` and `Command` use `#767676` (4.5:1 on white) instead of `gray-dark` (`#404040`), so an empty field no longer looks filled while the hint stays readable.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
@@ -58,6 +68,7 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[0.3.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.3.0
 [0.2.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.2.0
 [0.1.4]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.4
 [0.1.3]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.3

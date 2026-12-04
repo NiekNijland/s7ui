@@ -80,7 +80,7 @@ function SelectTrigger({
       className={cn(
         "group/select-trigger flex w-fit min-w-36 cursor-default items-center justify-between gap-3 border border-ink bg-paper pr-2 pl-2 font-chrome type-chrome whitespace-nowrap text-ink shadow-s7 select-none",
         "data-[size=default]:h-(--s7-control-height) data-[size=sm]:h-[calc(var(--s7-control-height)-2px)]",
-        "data-placeholder:text-gray-dark",
+        "data-placeholder:text-[#767676]",
         "data-[state=open]:bg-highlight data-[state=open]:text-highlight-foreground",
         // A double frame shows focus; outline-hidden turns into a real outline in forced colors.
         "focus-visible:shadow-[inset_0_0_0_1px_var(--s7-black,#000),1px_1px_0_0_var(--s7-black,#000)] focus-visible:outline-hidden",
