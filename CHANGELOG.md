@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- `pixel-icons`: 208 new icons, 259 in all, for a whole site or app: arrows and navigation (chevrons in four directions, double chevrons, diagonal arrows, external link, expand and collapse, full screen, drag handles, log in and out), actions (zoom, sort, more, share, pin, sliders, clipboard, power), status (circled check, X, plus, minus and alert, ban, loader, hourglass, flag, thumbs, faces), files and folders, mail and chat, people and security, media controls, commerce, charts, time and places, devices and connectivity, text editing, layout and everyday objects and weather. 10px tall (8px status marks), no brand logos.
+- Icons are named like lucide-react where Lucide has them (`SearchIcon`, `ChevronDownIcon`, `CircleCheckIcon`), and older s7ui names get their Lucide name as an alias (`TrashIcon` is also `Trash2Icon`, `CloseIcon` is also `XIcon`, `HomeIcon` is also `HouseIcon`), so most lucide-react imports swap one for one.
+- Every icon has a `displayName` (`TrashIcon`, …) for React DevTools and error messages.
+- The docs gallery groups the icons, finds them by s7ui or Lucide name, shows each at 1× and 4×, copies the import name and lists the Lucide names it covers.
+
+### Changed
+
+- `SendIcon` is one consistent outline; the top half was filled and the bottom half outlined.
+- `RefreshIcon` and `EuroIcon` are 10px tall (were 9px), like every inline icon.
+- `ChevronLeftIcon` and `ChevronRightIcon` sit in a 6×10 box (was 6×8); the drawing is unchanged.
+- Each icon is created in a pure call and the file has only named exports, so a bundler keeps just the icons you import.
+
+### Removed
+
+- `pixel-icons` no longer exports the `icons` map, the `IconName` type or the `even` helper: the map pulled every icon into the bundle. Import icons by name; the docs gallery keeps its own list.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -68,6 +88,8 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
+[Unreleased]: https://github.com/NiekNijland/s7ui/compare/v0.3.0...HEAD
+[0.4.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.4.0
 [0.3.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.3.0
 [0.2.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.2.0
 [0.1.4]: https://github.com/NiekNijland/s7ui/releases/tag/v0.1.4

@@ -78,7 +78,7 @@ export default function Page() {
 | --- | --- |
 | [`bitmap`](https://s7ui.nijland.cc/docs/bitmap) | Draw crisp pixel art from rows of characters. |
 | [`pixel-glyphs`](https://s7ui.nijland.cc/docs/pixel-glyphs) | Close box, zoom box, grow box, scroll arrows, pop-up and submenu triangles, check X, menu check and radio dot. |
-| [`pixel-icons`](https://s7ui.nijland.cc/docs/pixel-icons) | 51 small 1-bit action and status icons for buttons, menus and badges (edit, files, navigation, people, marks), drawn 10px or 8px tall on even boxes so they centre on whole pixels. |
+| [`pixel-icons`](https://s7ui.nijland.cc/docs/pixel-icons) | 259 small 1-bit icons for buttons, menus and badges, named like lucide-react (SearchIcon, ChevronDownIcon, Trash2Icon…): arrows, actions, status, files, mail and chat, people, media, commerce, charts, places, devices, text editing, layout and everyday objects. Drawn 10px tall (8px status marks) on even boxes so they centre on whole pixels; named exports only, so a bundler keeps just the icons you use. |
 | [`pixel-snap`](https://s7ui.nijland.cc/docs/pixel-snap) | Keeps bitmap labels on whole device pixels: &lt;PixelSnap /> (or the usePixelSnap ref) moves a centred label's text to the nearest whole pixel by trading up to half a pixel of padding, so the face never smears into gray at 1x. |
 | [`button`](https://s7ui.nijland.cc/docs/button) | Push button that inverts while pressed; the default button carries the thick ring. |
 | [`scroll-area`](https://s7ui.nijland.cc/docs/scroll-area) | Scroll bars in the System 7 style over native scrolling: arrows with a stem, checker track, square thumb, grow box. |

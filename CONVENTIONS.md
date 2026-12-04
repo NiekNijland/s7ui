@@ -14,7 +14,7 @@ s7ui is a shadcn/ui registry of 1-bit components in the style of the early-'90s 
 
 ## Look
 
-- **One pixel scale.** Every line is 1 CSS px. Glyphs and icons are drawn at 1× with `<Bitmap>`: icons 32×32, small icons 16×16. Pattern tiles are 8×8 at 1 CSS px per bit (`background-size: 8px 8px`). Only big artwork uses integer `scale`.
+- **One pixel scale.** Every line is 1 CSS px. Glyphs and icons are drawn at 1× with `<Bitmap>`: icons 32×32, small icons 16×16, pixel icons 10px tall (8×8 status marks). Pattern tiles are 8×8 at 1 CSS px per bit (`background-size: 8px 8px`). Only big artwork uses integer `scale`.
 - **Whole pixels.** Bitmap text that starts at x.5 smears into gray at 1×. Centred single-line labels (buttons, titles, icon names, tabs) contain `<PixelSnap />` from `components/ui/pixel-snap.tsx` (or use `usePixelSnap`), which moves the text to a whole device pixel by trading up to half a pixel of padding; give the element at least 1px of horizontal padding. Don't centre with percentage translates (`-translate-x-1/2`): use `round(down, …, 1px)` (see Dialog). Prose line heights are whole pixels (`leading-6`, not `text-sm leading-relaxed`).
 - **Colours** from the tokens in `app/globals.css`: `ink`, `paper`, `gray-light`, `gray-mid`, `gray-dark`, the 16-colour palette `mac-*`, Finder labels `label-*`, `highlight`/`highlight-foreground`. Always give CSS-var colours used in SVG a fallback: `var(--s7-white, #fff)`.
 - **Shadows:** 1px (`shadow-s7`, `s7-frame`). Modal frames: `s7-modal-frame` + inner `border-2 border-ink`.
@@ -81,6 +81,7 @@ Selection and highlight drawn with background colour disappear in Windows High C
 
 - `components/ui/bitmap.tsx` — `<Bitmap rows palette scale title />`; `#` currentColor, `o` white, `-` gray, `.` transparent.
 - `components/ui/pixel-glyphs.tsx` — chrome glyphs (close/zoom/grow box, scroll arrows, triangles, check X, menu check, radio dot) plus `rotate`/`fill` helpers.
+- `components/ui/pixel-icons.tsx` — small icons for buttons, menus, fields and badges, named like lucide-react (`SearchIcon`, `ChevronDownIcon`), with the older s7ui names kept as aliases. Sizes: inline icons are a box 10px tall and an even 6–12px wide (most 10×10), so they centre on whole pixels in a 16px line or an 18–20px button; a shorter shape (chevron, battery) is centred in the 10px box, one pixel high when the leftover is odd. Status marks (`CheckIcon`, `CrossIcon`, `BangIcon`, `ClockIcon`) are 8px tall for an 18px badge. 1px lines, 2px where a stroke carries weight (plus, minus, arrow shafts, chevrons), fills only where the shape is a fill. `CloseIcon`/`XIcon` is the thin X of an action, `CrossIcon` the bold status X. Named exports only, each icon made in a pure call so unused icons are tree-shaken; a new icon goes in the same file, in its group, with a Lucide name if Lucide has the icon.
 - `components/ui/modifier-glyphs.tsx` — ⌘ ⌥ ⇧ ⌃ glyphs and `<Shortcut keys="⌥⌘W" />` (spoken text for screen readers).
 - `components/ui/button.tsx`, `components/ui/scroll-area.tsx`.
 - `components/retro/window.tsx` (exports `Window` and `TitleBarBox`) + `hooks/use-window-manager.tsx`.

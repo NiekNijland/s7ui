@@ -1,90 +1,404 @@
-import type { ComponentType } from "react"
-
 import { Bitmap, rotate, type BitmapProps } from "@/components/ui/bitmap"
 
 /*
- * Small action and status icons for buttons, menus, fields and badges, drawn
- * at 1× on the pixel grid in one ink colour ("#" is currentColor), so they
- * invert with a pressed button and stay crisp next to the bitmap fonts.
- * Original drawings: mostly 1px lines, 2px where a stroke must carry weight
- * (plus, minus, arrow shafts), no shading.
+ * Small 1-bit icons for buttons, menus, fields and badges, drawn at 1× on the
+ * pixel grid in one ink colour ("#" is currentColor), so they invert with a
+ * pressed button and stay crisp next to the bitmap fonts. Original drawings:
+ * 1px lines, 2px where a stroke must carry weight (plus, minus, arrow shafts,
+ * chevrons), and fills only where the shape is a fill (a play triangle, a
+ * card's stripe, half of the contrast circle). No shading.
  *
- * Two sizes:
- *   inline  up to 10px tall (most 10–12 wide), in front of a button or menu
- *           label: it sits on whole pixels in a 16px line and an 18–20px button.
- *   status  8px tall (8×8), for an 18px badge or a status cell.
+ * Sizes:
+ *   inline  a box 10px tall and 6–12px wide (most are 10×10), in front of a
+ *           button or menu label: centred in a 16px line or an 18–20px
+ *           button it sits on whole pixels. Shapes that need less height
+ *           (chevrons, a camera, a battery) are centred in the 10px box;
+ *           with an odd leftover they sit one pixel high, like every
+ *           odd-height drawing.
+ *   status  8×8, for an 18px badge or a status cell: CheckIcon, CrossIcon,
+ *           BangIcon (2×8) and ClockIcon.
  *
- * Every drawing is padded to an even width and height with transparent
- * pixels (`even`), so centring it in an even box lands on whole pixels.
- * Never scale them: draw a new size instead.
+ * Every box has an even width and height, so centring it in an even box lands
+ * on whole pixels. Never scale an icon: draw a new size instead.
+ *
+ * Two X marks, two jobs: CloseIcon (also exported as XIcon) is the thin 1px X
+ * of an action (close a panel, clear a field, remove a chip), the same X as
+ * the check box glyph; CrossIcon is the bold 8px status mark for "failed",
+ * the partner of CheckIcon. CircleXIcon is that status inside a circle.
+ *
+ * Names follow lucide-react where Lucide has the icon (SearchIcon,
+ * ChevronDownIcon, CircleCheckIcon…), so most imports swap one for one.
+ * Older s7ui names stay, with Lucide's name as an alias (TrashIcon is also
+ * Trash2Icon, CloseIcon is also XIcon). Unlike Lucide: SignalIcon is
+ * broadcast waves (Lucide's signal bars are SignalHighIcon), CrossIcon is an
+ * X, and CheckIcon and ClockIcon are 8px status marks.
+ *
+ * The file has only named exports and every icon is made in a pure call, so
+ * a bundler keeps just the icons you import.
  */
 
 type IconProps = Omit<BitmapProps, "rows">
 
-/**
- * Pads a drawing to an even width and height with transparent pixels, so
- * centring it in an even box (a button, a badge, a line) lands on whole pixels.
- */
-function even(rows: readonly string[]): string[] {
-  const width = Math.max(...rows.map((row) => row.length))
-  const w = width + (width % 2)
-  const out = rows.map((row) => row.padEnd(w, "."))
-  return out.length % 2 ? [...out, ".".repeat(w)] : out
-}
+type Turn = { turn?: 1 | 2 | 3; mirror?: boolean }
 
-function icon(rows: readonly string[]) {
-  const drawn = even(rows)
-  return function PixelIcon(props: IconProps) {
+/** An icon component from rows of pixels, optionally turned a quarter turn clockwise `turn` times and then mirrored. */
+function icon(name: string, rows: readonly string[], { turn, mirror }: Turn = {}) {
+  const turned = turn ? rotate(rows, turn) : rows
+  const drawn = mirror ? turned.map((row) => [...row].reverse().join("")) : turned
+  function PixelIcon(props: IconProps) {
     return <Bitmap rows={drawn} {...props} />
   }
+  PixelIcon.displayName = name
+  return PixelIcon
 }
 
-/** Flips a drawing left to right. */
-const mirror = (rows: readonly string[]) => rows.map((row) => [...row].reverse().join(""))
+/* Arrows and navigation. */
 
-/* Inline: edit and clipboard. */
+const ARROW_UP = [
+  "....##....",
+  "...####...",
+  "..#.##.#..",
+  ".#..##..#.",
+  "#...##...#",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+]
 
-const TrashIcon = icon([
-  "....###....",
-  "###########",
-  ".#.......#.",
-  ".#.#.#.#.#.",
-  ".#.#.#.#.#.",
-  ".#.#.#.#.#.",
-  ".#.#.#.#.#.",
-  ".#.#.#.#.#.",
-  ".#.......#.",
-  ".#########.",
+const ArrowUpIcon = /* @__PURE__ */ icon("ArrowUpIcon", ARROW_UP)
+
+const ArrowRightIcon = /* @__PURE__ */ icon("ArrowRightIcon", ARROW_UP, { turn: 1 })
+
+const ArrowDownIcon = /* @__PURE__ */ icon("ArrowDownIcon", ARROW_UP, { turn: 2 })
+
+const ArrowLeftIcon = /* @__PURE__ */ icon("ArrowLeftIcon", ARROW_UP, { turn: 3 })
+
+const ARROW_UP_RIGHT = [
+  "....######",
+  "........##",
+  ".......#.#",
+  "......#..#",
+  ".....#...#",
+  "....#....#",
+  "...#......",
+  "..#.......",
+  ".#........",
+  "#.........",
+]
+
+const ArrowUpRightIcon = /* @__PURE__ */ icon("ArrowUpRightIcon", ARROW_UP_RIGHT)
+
+const ArrowDownRightIcon = /* @__PURE__ */ icon("ArrowDownRightIcon", ARROW_UP_RIGHT, { turn: 1 })
+
+const ArrowDownLeftIcon = /* @__PURE__ */ icon("ArrowDownLeftIcon", ARROW_UP_RIGHT, { turn: 2 })
+
+const ArrowUpLeftIcon = /* @__PURE__ */ icon("ArrowUpLeftIcon", ARROW_UP_RIGHT, { turn: 3 })
+
+const ARROW_LEFT_RIGHT = [
+  "......#...",
+  ".......#..",
+  "##########",
+  ".......#..",
+  "......#...",
+  "...#......",
+  "..#.......",
+  "##########",
+  "..#.......",
+  "...#......",
+]
+
+const ArrowLeftRightIcon = /* @__PURE__ */ icon("ArrowLeftRightIcon", ARROW_LEFT_RIGHT)
+
+const ArrowUpDownIcon = /* @__PURE__ */ icon("ArrowUpDownIcon", ARROW_LEFT_RIGHT, { turn: 1 })
+
+const CHEVRON_LEFT = [
+  "......",
+  "...##.",
+  "..##..",
+  ".##...",
+  "##....",
+  ".##...",
+  "..##..",
+  "...##.",
+  "......",
+  "......",
+]
+
+const ChevronLeftIcon = /* @__PURE__ */ icon("ChevronLeftIcon", CHEVRON_LEFT)
+
+const ChevronRightIcon = /* @__PURE__ */ icon("ChevronRightIcon", CHEVRON_LEFT, { mirror: true })
+
+const ChevronUpIcon = /* @__PURE__ */ icon("ChevronUpIcon", [
+  "........",
+  "........",
+  "...#....",
+  "..###...",
+  ".##.##..",
+  "##...##.",
+  "#.....#.",
+  "........",
+  "........",
+  "........",
 ])
 
-const CopyIcon = icon([
-  "#######....",
-  "#.....#....",
-  "#.....#....",
-  "#...#######",
-  "#...#.....#",
-  "#...#.....#",
-  "#####.....#",
-  "....#.....#",
-  "....#.....#",
-  "....#######",
+const ChevronDownIcon = /* @__PURE__ */ icon("ChevronDownIcon", [
+  "........",
+  "........",
+  "#.....#.",
+  "##...##.",
+  ".##.##..",
+  "..###...",
+  "...#....",
+  "........",
+  "........",
+  "........",
 ])
 
-const ScissorsIcon = icon([
-  "..#.....#..",
-  "...#...#...",
-  "....#.#....",
-  ".....#.....",
-  "....#.#....",
-  "...#...#...",
-  ".##.....##.",
-  "#..#...#..#",
-  "#..#...#..#",
-  ".##.....##.",
+const CHEVRONS_LEFT = [
+  "..........",
+  "...##..##.",
+  "..##..##..",
+  ".##..##...",
+  "##..##....",
+  ".##..##...",
+  "..##..##..",
+  "...##..##.",
+  "..........",
+  "..........",
+]
+
+const ChevronsLeftIcon = /* @__PURE__ */ icon("ChevronsLeftIcon", CHEVRONS_LEFT)
+
+const ChevronsRightIcon = /* @__PURE__ */ icon("ChevronsRightIcon", CHEVRONS_LEFT, { mirror: true })
+
+const ChevronsUpIcon = /* @__PURE__ */ icon("ChevronsUpIcon", CHEVRONS_LEFT, { turn: 1 })
+
+const ChevronsDownIcon = /* @__PURE__ */ icon("ChevronsDownIcon", [
+  "..#.....#.",
+  "..##...##.",
+  "...##.##..",
+  "....###...",
+  "..#..#..#.",
+  "..##...##.",
+  "...##.##..",
+  "....###...",
+  ".....#....",
+  "..........",
+])
+
+const ChevronsUpDownIcon = /* @__PURE__ */ icon("ChevronsUpDownIcon", [
+  "...#....",
+  "..###...",
+  ".##.##..",
+  "##...##.",
+  "........",
+  "........",
+  "##...##.",
+  ".##.##..",
+  "..###...",
+  "...#....",
+])
+
+/** Return key: submit or insert a line. */
+const CornerDownLeftIcon = /* @__PURE__ */ icon("CornerDownLeftIcon", [
+  "..........",
+  ".........#",
+  ".........#",
+  ".........#",
+  "..#......#",
+  ".#.......#",
+  "##########",
+  ".#........",
+  "..#.......",
+  "..........",
+])
+
+/** Opens elsewhere: a new tab or another site. */
+const ExternalLinkIcon = /* @__PURE__ */ icon("ExternalLinkIcon", [
+  ".....#####",
+  "........##",
+  "####...#.#",
+  "#.....#..#",
+  "#....#...#",
+  "#...#.....",
+  "#.......#.",
+  "#.......#.",
+  "#.......#.",
+  "#########.",
+])
+
+/** Arrows out: expand. */
+const Maximize2Icon = /* @__PURE__ */ icon("Maximize2Icon", [
+  "......####",
+  "........##",
+  ".......#.#",
+  "......#..#",
+  ".....#....",
+  "....#.....",
+  "#..#......",
+  "#.#.......",
+  "##........",
+  "####......",
+])
+
+/** Arrows in: collapse. */
+const Minimize2Icon = /* @__PURE__ */ icon("Minimize2Icon", [
+  "......#..#",
+  "......#.#.",
+  "......##..",
+  "......####",
+  "..........",
+  "..........",
+  "####......",
+  "..##......",
+  ".#.#......",
+  "#..#......",
+])
+
+/** Corners: full screen. */
+const MaximizeIcon = /* @__PURE__ */ icon("MaximizeIcon", [
+  "###....###",
+  "#........#",
+  "#........#",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "#........#",
+  "#........#",
+  "###....###",
+])
+
+/** Corners: leave full screen. */
+const MinimizeIcon = /* @__PURE__ */ icon("MinimizeIcon", [
+  "..#....#..",
+  "..#....#..",
+  "###....###",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "###....###",
+  "..#....#..",
+  "..#....#..",
+])
+
+const GRIP_VERTICAL = [
+  "..........",
+  "..##..##..",
+  "..##..##..",
+  "..........",
+  "..##..##..",
+  "..##..##..",
+  "..........",
+  "..##..##..",
+  "..##..##..",
+  "..........",
+]
+
+/** Drag handle. */
+const GripVerticalIcon = /* @__PURE__ */ icon("GripVerticalIcon", GRIP_VERTICAL)
+
+const GripHorizontalIcon = /* @__PURE__ */ icon("GripHorizontalIcon", GRIP_VERTICAL, { turn: 1 })
+
+const MenuIcon = /* @__PURE__ */ icon("MenuIcon", [
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+])
+
+const HomeIcon = /* @__PURE__ */ icon("HomeIcon", [
+  "....##....",
+  "...#..#...",
+  "..#....#..",
+  ".#......#.",
+  "##......##",
+  ".#......#.",
+  ".#.####.#.",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  ".########.",
+])
+
+const LogInIcon = /* @__PURE__ */ icon("LogInIcon", [
+  ".....#####",
+  "...#.....#",
+  "....#....#",
+  ".....#...#",
+  "#######..#",
+  "#######..#",
+  ".....#...#",
+  "....#....#",
+  "...#.....#",
+  ".....#####",
+])
+
+const LogOutIcon = /* @__PURE__ */ icon("LogOutIcon", [
+  "#####.....",
+  "#.....#...",
+  "#......#..",
+  "#.......#.",
+  "#..#######",
+  "#..#######",
+  "#.......#.",
+  "#......#..",
+  "#.....#...",
+  "#####.....",
+])
+
+/* Actions and editing. */
+
+const PlusIcon = /* @__PURE__ */ icon("PlusIcon", [
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "##########",
+  "##########",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+])
+
+const MinusIcon = /* @__PURE__ */ icon("MinusIcon", [
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "##########",
+  "##########",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+])
+
+/** Thin X for an action: close a panel, clear a field, remove a chip. Same X as the check box glyph. */
+const CloseIcon = /* @__PURE__ */ icon("CloseIcon", [
+  "#........#",
+  ".#......#.",
+  "..#....#..",
+  "...#..#...",
+  "....##....",
+  "....##....",
+  "...#..#...",
+  "..#....#..",
+  ".#......#.",
+  "#........#",
 ])
 
 /** Pencil: edit. */
-const EditIcon = icon([
+const EditIcon = /* @__PURE__ */ icon("EditIcon", [
   ".......#..",
   "......#.#.",
   ".....#...#",
@@ -95,6 +409,98 @@ const EditIcon = icon([
   "#.#.#.....",
   "#..#......",
   "###.......",
+])
+
+/** Pencil over a page: edit a document or a note. */
+const SquarePenIcon = /* @__PURE__ */ icon("SquarePenIcon", [
+  "........#.",
+  ".......#.#",
+  "#####.#..#",
+  "#....#..#.",
+  "#...#..#.#",
+  "#...#.#..#",
+  "#...##...#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const TrashIcon = /* @__PURE__ */ icon("TrashIcon", [
+  "....###.....",
+  "###########.",
+  ".#.......#..",
+  ".#.#.#.#.#..",
+  ".#.#.#.#.#..",
+  ".#.#.#.#.#..",
+  ".#.#.#.#.#..",
+  ".#.#.#.#.#..",
+  ".#.......#..",
+  ".#########..",
+])
+
+const CopyIcon = /* @__PURE__ */ icon("CopyIcon", [
+  "#######.....",
+  "#.....#.....",
+  "#.....#.....",
+  "#...#######.",
+  "#...#.....#.",
+  "#...#.....#.",
+  "#####.....#.",
+  "....#.....#.",
+  "....#.....#.",
+  "....#######.",
+])
+
+const ScissorsIcon = /* @__PURE__ */ icon("ScissorsIcon", [
+  "..#.....#...",
+  "...#...#....",
+  "....#.#.....",
+  ".....#......",
+  "....#.#.....",
+  "...#...#....",
+  ".##.....##..",
+  "#..#...#..#.",
+  "#..#...#..#.",
+  ".##.....##..",
+])
+
+const ClipboardIcon = /* @__PURE__ */ icon("ClipboardIcon", [
+  "...####...",
+  "##.#..#.##",
+  "#..####..#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const ClipboardCheckIcon = /* @__PURE__ */ icon("ClipboardCheckIcon", [
+  "...####...",
+  "##.#..#.##",
+  "#..####..#",
+  "#........#",
+  "#......#.#",
+  "#.....#..#",
+  "#.#..#...#",
+  "#..##....#",
+  "#........#",
+  "##########",
+])
+
+const ClipboardListIcon = /* @__PURE__ */ icon("ClipboardListIcon", [
+  "...####...",
+  "##.#..#.##",
+  "#..####..#",
+  "#........#",
+  "#.######.#",
+  "#........#",
+  "#.######.#",
+  "#........#",
+  "#.####...#",
+  "##########",
 ])
 
 const UNDO = [
@@ -110,211 +516,11 @@ const UNDO = [
   "..........",
 ]
 
-const UndoIcon = icon(UNDO)
-const RedoIcon = icon(mirror(UNDO))
+const UndoIcon = /* @__PURE__ */ icon("UndoIcon", UNDO)
 
-const PlusIcon = icon([
-  "....##....",
-  "....##....",
-  "....##....",
-  "....##....",
-  "##########",
-  "##########",
-  "....##....",
-  "....##....",
-  "....##....",
-  "....##....",
-])
+const RedoIcon = /* @__PURE__ */ icon("RedoIcon", UNDO, { mirror: true })
 
-const MinusIcon = icon([
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-  "##########",
-  "##########",
-  "..........",
-  "..........",
-  "..........",
-  "..........",
-])
-
-/** A thin X: close a panel or clear a field. */
-const CloseIcon = icon([
-  "#........#",
-  ".#......#.",
-  "..#....#..",
-  "...#..#...",
-  "....##....",
-  "....##....",
-  "...#..#...",
-  "..#....#..",
-  ".#......#.",
-  "#........#",
-])
-
-const ListPlusIcon = icon([
-  "#######....",
-  "...........",
-  "#######....",
-  "...........",
-  "#####...#..",
-  "........#..",
-  "......#####",
-  "........#..",
-  "........#..",
-  "...........",
-])
-
-/* Inline: files and transfer. */
-
-const FileIcon = icon([
-  "#####...",
-  "#...##..",
-  "#...#.#.",
-  "#...####",
-  "#......#",
-  "#.####.#",
-  "#......#",
-  "#.####.#",
-  "#......#",
-  "########",
-])
-
-const FolderIcon = icon([
-  ".####.....",
-  "#....#####",
-  "#........#",
-  "#........#",
-  "#........#",
-  "#........#",
-  "#........#",
-  "#........#",
-  "#........#",
-  "##########",
-])
-
-/** Floppy disk: save. */
-const SaveIcon = icon([
-  "#########.",
-  "#.#....#.#",
-  "#.#....#.#",
-  "#.######.#",
-  "#........#",
-  "#.######.#",
-  "#.#....#.#",
-  "#.#....#.#",
-  "#.#....#.#",
-  "##########",
-])
-
-const DownloadIcon = icon([
-  "....##....",
-  "....##....",
-  "....##....",
-  ".#..##..#.",
-  "..#.##.#..",
-  "...####...",
-  "....##....",
-  "#........#",
-  "#........#",
-  "##########",
-])
-
-const UploadIcon = icon([
-  "....##....",
-  "...####...",
-  "..#.##.#..",
-  ".#..##..#.",
-  "....##....",
-  "....##....",
-  "....##....",
-  "#........#",
-  "#........#",
-  "##########",
-])
-
-const PrinterIcon = icon([
-  "..######..",
-  "..#....#..",
-  "..#....#..",
-  "##########",
-  "#........#",
-  "#......#.#",
-  "#.######.#",
-  "###....###",
-  "..#....#..",
-  "..######..",
-])
-
-/** Paper plane: send. */
-const SendIcon = icon([
-  "##.........",
-  ".###.......",
-  ".######....",
-  "..#######..",
-  "..#########",
-  "..#....##..",
-  ".#..###....",
-  ".###.......",
-  "##.........",
-  "...........",
-])
-
-const MailIcon = icon([
-  "............",
-  "############",
-  "##........##",
-  "#.#......#.#",
-  "#..#....#..#",
-  "#...#..#...#",
-  "#....##....#",
-  "#..........#",
-  "############",
-  "............",
-])
-
-/** Two links of a chain. */
-const LinkIcon = icon([
-  "............",
-  "............",
-  ".####..####.",
-  "#..........#",
-  "#..######..#",
-  "#..........#",
-  ".####..####.",
-  "............",
-  "............",
-  "............",
-])
-
-/* Inline: navigation. */
-
-const ARROW_UP = [
-  "....##....",
-  "...####...",
-  "..#.##.#..",
-  ".#..##..#.",
-  "#...##...#",
-  "....##....",
-  "....##....",
-  "....##....",
-  "....##....",
-  "....##....",
-]
-
-const ArrowUpIcon = icon(ARROW_UP)
-const ArrowRightIcon = icon(rotate(ARROW_UP, 1))
-const ArrowDownIcon = icon(rotate(ARROW_UP, 2))
-const ArrowLeftIcon = icon(rotate(ARROW_UP, 3))
-
-const CHEVRON_LEFT = ["...##.", "..##..", ".##...", "##....", ".##...", "..##..", "...##."]
-
-const ChevronLeftIcon = icon(CHEVRON_LEFT)
-const ChevronRightIcon = icon(mirror(CHEVRON_LEFT))
-
-/** Circular arrow, clockwise: refresh or reload. */
-const RefreshIcon = icon([
+const REFRESH = [
   "..####..#.",
   ".#....#.#.",
   "#......##.",
@@ -322,37 +528,18 @@ const RefreshIcon = icon([
   "#.........",
   "#........#",
   "#........#",
+  "#........#",
   ".#......#.",
   "..######..",
-])
+]
 
-const HomeIcon = icon([
-  "....##....",
-  "...#..#...",
-  "..#....#..",
-  ".#......#.",
-  "##......##",
-  ".#......#.",
-  ".#.####.#.",
-  ".#.#..#.#.",
-  ".#.#..#.#.",
-  ".########.",
-])
+/** Circular arrow, clockwise: refresh or reload. */
+const RefreshIcon = /* @__PURE__ */ icon("RefreshIcon", REFRESH)
 
-const MenuIcon = icon([
-  "..........",
-  "##########",
-  "..........",
-  "..........",
-  "##########",
-  "..........",
-  "..........",
-  "##########",
-  "..........",
-  "..........",
-])
+/** Circular arrow, counter-clockwise: reset or revert. */
+const RotateCcwIcon = /* @__PURE__ */ icon("RotateCcwIcon", REFRESH, { mirror: true })
 
-const SearchIcon = icon([
+const SearchIcon = /* @__PURE__ */ icon("SearchIcon", [
   "..####....",
   ".#....#...",
   "#......#..",
@@ -365,8 +552,34 @@ const SearchIcon = icon([
   "........##",
 ])
 
+const ZoomInIcon = /* @__PURE__ */ icon("ZoomInIcon", [
+  "..####....",
+  ".#....#...",
+  "#..##..#..",
+  "#.####.#..",
+  "#.####.#..",
+  "#..##..#..",
+  ".#....#...",
+  "..####.##.",
+  ".......###",
+  "........##",
+])
+
+const ZoomOutIcon = /* @__PURE__ */ icon("ZoomOutIcon", [
+  "..####....",
+  ".#....#...",
+  "#......#..",
+  "#.####.#..",
+  "#.####.#..",
+  "#......#..",
+  ".#....#...",
+  "..####.##.",
+  ".......###",
+  "........##",
+])
+
 /** Funnel: filter a list. */
-const FilterIcon = icon([
+const FilterIcon = /* @__PURE__ */ icon("FilterIcon", [
   "##########",
   "#........#",
   ".#......#.",
@@ -377,10 +590,122 @@ const FilterIcon = icon([
   "...#..#...",
   "...#..#...",
   "...####...",
+])
+
+/** Bars with an arrow: sort. */
+const ArrowDownWideNarrowIcon = /* @__PURE__ */ icon("ArrowDownWideNarrowIcon", [
+  "..........",
+  "..#.......",
+  "..#.######",
+  "..#.......",
+  "..#..####.",
+  "..#.......",
+  "#.#.#.##..",
+  ".###......",
+  "..#.......",
+  "..........",
+])
+
+const ELLIPSIS = [
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+  "##..##..##",
+  "##..##..##",
+  "..........",
+  "..........",
+  "..........",
+  "..........",
+]
+
+/** Three dots: more actions. */
+const EllipsisIcon = /* @__PURE__ */ icon("EllipsisIcon", ELLIPSIS)
+
+const EllipsisVerticalIcon = /* @__PURE__ */ icon("EllipsisVerticalIcon", ELLIPSIS, { turn: 1 })
+
+/** Floppy disk: save. */
+const SaveIcon = /* @__PURE__ */ icon("SaveIcon", [
+  "#########.",
+  "#.#....#.#",
+  "#.#....#.#",
+  "#.######.#",
+  "#........#",
+  "#.######.#",
+  "#.#....#.#",
+  "#.#....#.#",
+  "#.#....#.#",
+  "##########",
+])
+
+const ShareIcon = /* @__PURE__ */ icon("ShareIcon", [
+  "....##....",
+  "...####...",
+  "..#.##.#..",
+  "....##....",
+  "##..##..##",
+  "#...##...#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const Share2Icon = /* @__PURE__ */ icon("Share2Icon", [
+  "........##",
+  ".......###",
+  ".....##...",
+  "...##.....",
+  "###.......",
+  "###.......",
+  "...##.....",
+  ".....##...",
+  ".......###",
+  "........##",
+])
+
+const PinIcon = /* @__PURE__ */ icon("PinIcon", [
+  "..#####...",
+  "...#.#....",
+  "...#.#....",
+  "..#...#...",
+  ".#.....#..",
+  "#########.",
+  "....#.....",
+  "....#.....",
+  "....#.....",
+  "....#.....",
+])
+
+/** Two links of a chain. */
+const LinkIcon = /* @__PURE__ */ icon("LinkIcon", [
+  "............",
+  "............",
+  ".####..####.",
+  "#..........#",
+  "#..######..#",
+  "#..........#",
+  ".####..####.",
+  "............",
+  "............",
+  "............",
+])
+
+const UnlinkIcon = /* @__PURE__ */ icon("UnlinkIcon", [
+  "............",
+  "....#..#....",
+  ".###....###.",
+  "#..........#",
+  "#..##..##..#",
+  "#..........#",
+  ".###....###.",
+  "....#..#....",
+  "............",
+  "............",
 ])
 
 /** Gear: settings. */
-const SettingsIcon = icon([
+const SettingsIcon = /* @__PURE__ */ icon("SettingsIcon", [
   "....##....",
   ".##.##.##.",
   ".########.",
@@ -393,76 +718,234 @@ const SettingsIcon = icon([
   "....##....",
 ])
 
-const EyeIcon = icon([
-  "............",
-  "....####....",
-  "..##....##..",
-  ".#...##...#.",
-  "#...####...#",
-  "#...####...#",
-  ".#...##...#.",
-  "..##....##..",
-  "....####....",
-  "............",
-])
-
-/* Inline: people, places, time and marks. */
-
-const UserIcon = icon([
-  "...####...",
-  "..#....#..",
-  "..#....#..",
-  "..#....#..",
-  "...####...",
+const SLIDERS_HORIZONTAL = [
+  "......##..",
+  "##########",
+  "......##..",
+  "..##......",
+  "##########",
+  "..##......",
+  ".....##...",
+  "##########",
+  ".....##...",
   "..........",
+]
+
+const SlidersHorizontalIcon = /* @__PURE__ */ icon("SlidersHorizontalIcon", SLIDERS_HORIZONTAL)
+
+const SlidersVerticalIcon = /* @__PURE__ */ icon("SlidersVerticalIcon", SLIDERS_HORIZONTAL, { turn: 1 })
+
+const PowerIcon = /* @__PURE__ */ icon("PowerIcon", [
+  "....##....",
+  ".##.##.##.",
+  ".#..##..#.",
+  "#...##...#",
+  "#...##...#",
+  "#........#",
+  "#........#",
+  ".#......#.",
+  ".##....##.",
+  "...####...",
+])
+
+/* Status and feedback CheckIcon, CrossIcon, BangIcon and ClockIcon are 8px status marks. */
+
+/** Tick for a status: done or passed. */
+const CheckIcon = /* @__PURE__ */ icon("CheckIcon", [
+  ".......#",
+  "......##",
+  ".....##.",
+  "#...##..",
+  "##.##...",
+  ".###....",
+  "..#.....",
+  "........",
+])
+
+/** Bold X for a status: failed or rejected. The partner of CheckIcon. */
+const CrossIcon = /* @__PURE__ */ icon("CrossIcon", [
+  "##....##",
+  ".##..##.",
+  "..####..",
+  "...##...",
+  "..####..",
+  ".##..##.",
+  "##....##",
+  "........",
+])
+
+/** Exclamation mark for a status: needs attention. */
+// prettier-ignore
+const BangIcon = /* @__PURE__ */ icon("BangIcon", [
+  "##",
+  "##",
+  "##",
+  "##",
+  "##",
+  "..",
+  "##",
+  "##",
+])
+
+/** Clock for a status: pending or scheduled. */
+const ClockIcon = /* @__PURE__ */ icon("ClockIcon", [
+  "..####..",
+  ".#....#.",
+  "#..#...#",
+  "#..#...#",
+  "#..###.#",
+  "#......#",
+  ".#....#.",
+  "..####..",
+])
+
+const InfoIcon = /* @__PURE__ */ icon("InfoIcon", [
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#........#",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  ".#......#.",
+  "..######..",
+])
+
+const CircleAlertIcon = /* @__PURE__ */ icon("CircleAlertIcon", [
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  "#........#",
+  "#...##...#",
+  ".#......#.",
+  "..######..",
+])
+
+const QuestionIcon = /* @__PURE__ */ icon("QuestionIcon", [
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#..#..#..#",
+  "#.....#..#",
+  "#....#...#",
+  "#........#",
+  "#....#...#",
+  ".#......#.",
+  "..######..",
+])
+
+const CircleCheckIcon = /* @__PURE__ */ icon("CircleCheckIcon", [
   "..######..",
   ".#......#.",
   "#........#",
+  "#......#.#",
+  "#.#...#..#",
+  "#..#.#...#",
+  "#...#....#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+const CircleXIcon = /* @__PURE__ */ icon("CircleXIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "#..#..#..#",
+  "#...##...#",
+  "#...##...#",
+  "#..#..#..#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+const CirclePlusIcon = /* @__PURE__ */ icon("CirclePlusIcon", [
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#...##...#",
+  "#.######.#",
+  "#.######.#",
+  "#...##...#",
+  "#...##...#",
+  ".#......#.",
+  "..######..",
+])
+
+const CircleMinusIcon = /* @__PURE__ */ icon("CircleMinusIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "#........#",
+  "#.######.#",
+  "#.######.#",
+  "#........#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+/** Triangle with an exclamation mark: a warning before a risky step. */
+const WarningIcon = /* @__PURE__ */ icon("WarningIcon", [
+  ".....#......",
+  "....#.#.....",
+  "....#.#.....",
+  "...#...#....",
+  "...#.#.#....",
+  "..#..#..#...",
+  "..#..#..#...",
+  ".#.......#..",
+  ".#...#...#..",
+  "###########.",
+])
+
+/** Circle with a bar: blocked or not allowed. */
+const BanIcon = /* @__PURE__ */ icon("BanIcon", [
+  "..######..",
+  ".##.....#.",
+  "#..#.....#",
+  "#...#....#",
+  "#....#...#",
+  "#.....#..#",
+  "#......#.#",
+  "#.......##",
+  ".#......#.",
+  "..######..",
+])
+
+/** Static spinner. Pair it with a live status text; it does not move. */
+const LoaderIcon = /* @__PURE__ */ icon("LoaderIcon", [
+  "....##....",
+  ".#..##..#.",
+  "..#.##.#..",
+  "..........",
+  "###....###",
+  "###....###",
+  "..........",
+  "..#.##.#..",
+  ".#..##..#.",
+  "....##....",
+])
+
+const HourglassIcon = /* @__PURE__ */ icon("HourglassIcon", [
+  "##########",
+  ".#......#.",
+  "..#....#..",
+  "...#..#...",
+  "....##....",
+  "....##....",
+  "...#..#...",
+  "..#.##.#..",
+  ".#.####.#.",
   "##########",
 ])
 
-/** Office building. */
-const BuildingIcon = icon([
-  ".#########.",
-  ".#.......#.",
-  ".#.#.#.#.#.",
-  ".#.......#.",
-  ".#.#.#.#.#.",
-  ".#.......#.",
-  ".#..###..#.",
-  ".#..#.#..#.",
-  ".#..#.#..#.",
-  "###########",
-])
-
-const CalendarIcon = icon([
-  "..#.....#..",
-  "###########",
-  "###########",
-  "#.........#",
-  "#.#.#.#.#.#",
-  "#.........#",
-  "#.#.#.#.#.#",
-  "#.........#",
-  "#.#.#.#...#",
-  "###########",
-])
-
-/** Calendar with a tick: a day that is done. */
-const CalendarCheckIcon = icon([
-  "..#.....#..",
-  "###########",
-  "###########",
-  "#.........#",
-  "#.......#.#",
-  "#......#..#",
-  "#.#...#...#",
-  "#..#.#....#",
-  "#...#.....#",
-  "###########",
-])
-
-const BellIcon = icon([
+const BellIcon = /* @__PURE__ */ icon("BellIcon", [
   "....##....",
   "..##..##..",
   ".#......#.",
@@ -475,60 +958,46 @@ const BellIcon = icon([
   "..........",
 ])
 
-const LockIcon = icon([
-  "..####..",
-  ".#....#.",
-  ".#....#.",
-  ".#....#.",
-  "########",
-  "#......#",
-  "#..##..#",
-  "#..##..#",
-  "#......#",
-  "########",
+const BellOffIcon = /* @__PURE__ */ icon("BellOffIcon", [
+  "#...##....",
+  ".#.#..##..",
+  ".##.....#.",
+  ".#.#....#.",
+  ".#..#...#.",
+  ".#...#..#.",
+  "#.....#..#",
+  "######.#.#",
+  "....##..#.",
+  ".........#",
 ])
 
-const UnlockIcon = icon([
-  ".....####.",
-  "....#....#",
-  "....#....#",
-  "....#.....",
-  "########..",
-  "#......#..",
-  "#..##..#..",
-  "#..##..#..",
-  "#......#..",
-  "########..",
-])
-
-/** Price tag. */
-const TagIcon = icon([
+const FlagIcon = /* @__PURE__ */ icon("FlagIcon", [
+  "#######...",
+  "#.....####",
+  "#........#",
+  "#........#",
+  "#...######",
   "#####.....",
-  "#....#....",
-  "#.##..#...",
-  "#.##...#..",
-  "#.......#.",
-  ".#.......#",
-  "..#.....#.",
-  "...#...#..",
-  "....#.#...",
-  ".....#....",
+  "#.........",
+  "#.........",
+  "#.........",
+  "#.........",
 ])
 
-const StarIcon = icon([
-  ".....#.....",
-  "....#.#....",
-  "....#.#....",
-  "####...####",
-  ".#.......#.",
-  "..#.....#..",
-  "...#...#...",
-  "..#..#..#..",
-  ".#.##.##.#.",
-  ".##.....##.",
+const StarIcon = /* @__PURE__ */ icon("StarIcon", [
+  ".....#......",
+  "....#.#.....",
+  "....#.#.....",
+  "####...####.",
+  ".#.......#..",
+  "..#.....#...",
+  "...#...#....",
+  "..#..#..#...",
+  ".#.##.##.#..",
+  ".##.....##..",
 ])
 
-const HeartIcon = icon([
+const HeartIcon = /* @__PURE__ */ icon("HeartIcon", [
   ".##....##.",
   "#..#..#..#",
   "#...##...#",
@@ -541,60 +1010,448 @@ const HeartIcon = icon([
   "..........",
 ])
 
-const InfoIcon = icon([
-  "..######..",
-  ".#......#.",
-  "#...##...#",
-  "#........#",
-  "#...##...#",
-  "#...##...#",
-  "#...##...#",
-  "#...##...#",
-  ".#......#.",
-  "..######..",
-])
+const THUMBS_UP = [
+  "....#.....",
+  "...#.#....",
+  "...#.#....",
+  "..#..####.",
+  "##.......#",
+  "##......#.",
+  "##.......#",
+  "##......#.",
+  "##.......#",
+  "##.######.",
+]
 
-const QuestionIcon = icon([
+const ThumbsUpIcon = /* @__PURE__ */ icon("ThumbsUpIcon", THUMBS_UP)
+
+const ThumbsDownIcon = /* @__PURE__ */ icon("ThumbsDownIcon", THUMBS_UP, { turn: 2, mirror: true })
+
+const SmileIcon = /* @__PURE__ */ icon("SmileIcon", [
   "..######..",
   ".#......#.",
-  "#...##...#",
+  "#........#",
   "#..#..#..#",
-  "#.....#..#",
-  "#....#...#",
   "#........#",
-  "#....#...#",
+  "#.#....#.#",
+  "#..####..#",
+  "#........#",
   ".#......#.",
   "..######..",
 ])
 
-/** Triangle with an exclamation mark: a warning before a risky step. */
-const WarningIcon = icon([
-  ".....#.....",
-  "....#.#....",
-  "....#.#....",
-  "...#...#...",
-  "...#.#.#...",
-  "..#..#..#..",
-  "..#..#..#..",
-  ".#.......#.",
-  ".#...#...#.",
-  "###########",
+const FrownIcon = /* @__PURE__ */ icon("FrownIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "#..#..#..#",
+  "#........#",
+  "#..####..#",
+  "#.#....#.#",
+  "#........#",
+  ".#......#.",
+  "..######..",
 ])
 
-const EuroIcon = icon([
-  "...#####.",
-  "..#.....#",
-  ".#.......",
-  "#####....",
-  ".#.......",
-  "#####....",
-  ".#.......",
-  "..#.....#",
-  "...#####.",
+/* Files and folders. */
+
+const FileIcon = /* @__PURE__ */ icon("FileIcon", [
+  "#####...",
+  "#...##..",
+  "#...#.#.",
+  "#...####",
+  "#......#",
+  "#.####.#",
+  "#......#",
+  "#.####.#",
+  "#......#",
+  "########",
 ])
 
-/** Signal waves: a live feed or broadcast. */
-const SignalIcon = icon([
+const FilePlusIcon = /* @__PURE__ */ icon("FilePlusIcon", [
+  "#####...",
+  "#...##..",
+  "#...#.#.",
+  "#...####",
+  "#......#",
+  "#..#...#",
+  "#.###..#",
+  "#..#...#",
+  "#......#",
+  "########",
+])
+
+const FileCheckIcon = /* @__PURE__ */ icon("FileCheckIcon", [
+  "#####...",
+  "#...##..",
+  "#...#.#.",
+  "#...####",
+  "#......#",
+  "#....#.#",
+  "#.#.#..#",
+  "#..#...#",
+  "#......#",
+  "########",
+])
+
+const FolderIcon = /* @__PURE__ */ icon("FolderIcon", [
+  ".####.....",
+  "#....#####",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const FolderOpenIcon = /* @__PURE__ */ icon("FolderOpenIcon", [
+  ".####.....",
+  "#....###..",
+  "#.......#.",
+  "#..#######",
+  "#..#.....#",
+  "#.#.....#.",
+  "#.#.....#.",
+  "##.....#..",
+  "##.....#..",
+  "#######...",
+])
+
+const FolderPlusIcon = /* @__PURE__ */ icon("FolderPlusIcon", [
+  ".####.....",
+  "#....#####",
+  "#........#",
+  "#........#",
+  "#...##...#",
+  "#..####..#",
+  "#..####..#",
+  "#...##...#",
+  "#........#",
+  "##########",
+])
+
+/** Archive box. */
+const ArchiveIcon = /* @__PURE__ */ icon("ArchiveIcon", [
+  "##########",
+  "#........#",
+  "##########",
+  ".#......#.",
+  ".#.####.#.",
+  ".#......#.",
+  ".#......#.",
+  ".#......#.",
+  ".#......#.",
+  ".########.",
+])
+
+const DownloadIcon = /* @__PURE__ */ icon("DownloadIcon", [
+  "....##....",
+  "....##....",
+  "....##....",
+  ".#..##..#.",
+  "..#.##.#..",
+  "...####...",
+  "....##....",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const UploadIcon = /* @__PURE__ */ icon("UploadIcon", [
+  "....##....",
+  "...####...",
+  "..#.##.#..",
+  ".#..##..#.",
+  "....##....",
+  "....##....",
+  "....##....",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const CloudUploadIcon = /* @__PURE__ */ icon("CloudUploadIcon", [
+  ".....####...",
+  "....#....#..",
+  ".###......#.",
+  "#....##....#",
+  "#...####...#",
+  ".##..##..##.",
+  ".....##.....",
+  ".....##.....",
+  ".....##.....",
+  "............",
+])
+
+const CloudDownloadIcon = /* @__PURE__ */ icon("CloudDownloadIcon", [
+  ".....####...",
+  "....#....#..",
+  ".###......#.",
+  "#....##....#",
+  "#....##....#",
+  ".##..##..##.",
+  ".....##.....",
+  "....####....",
+  ".....##.....",
+  "............",
+])
+
+const PaperclipIcon = /* @__PURE__ */ icon("PaperclipIcon", [
+  ".###..",
+  "#...#.",
+  "#...#.",
+  "#.#.#.",
+  "#.#.#.",
+  "#.#.#.",
+  "#.#.#.",
+  "#.#.#.",
+  "..#.#.",
+  "...#..",
+])
+
+const ImageIcon = /* @__PURE__ */ icon("ImageIcon", [
+  "##########",
+  "#........#",
+  "#.##.....#",
+  "#.##.....#",
+  "#......#.#",
+  "#.....#.##",
+  "#.#..#...#",
+  "##.##....#",
+  "#........#",
+  "##########",
+])
+
+const CodeIcon = /* @__PURE__ */ icon("CodeIcon", [
+  "..........",
+  "...#..#...",
+  "..#....#..",
+  ".#......#.",
+  "#........#",
+  ".#......#.",
+  "..#....#..",
+  "...#..#...",
+  "..........",
+  "..........",
+])
+
+const SquareTerminalIcon = /* @__PURE__ */ icon("SquareTerminalIcon", [
+  "##########",
+  "#........#",
+  "#.#......#",
+  "#..#.....#",
+  "#...#....#",
+  "#..#.....#",
+  "#.#..###.#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const DatabaseIcon = /* @__PURE__ */ icon("DatabaseIcon", [
+  "..######..",
+  "##......##",
+  "#.######.#",
+  "#........#",
+  "##......##",
+  "#.######.#",
+  "#........#",
+  "##......##",
+  "..######..",
+  "..........",
+])
+
+const ServerIcon = /* @__PURE__ */ icon("ServerIcon", [
+  "##########",
+  "#........#",
+  "#.##.....#",
+  "#........#",
+  "##########",
+  "#........#",
+  "#.##.....#",
+  "#........#",
+  "##########",
+  "..........",
+])
+
+const CloudIcon = /* @__PURE__ */ icon("CloudIcon", [
+  "............",
+  "............",
+  ".....####...",
+  "....#....#..",
+  ".###......#.",
+  "#..........#",
+  "#..........#",
+  ".##########.",
+  "............",
+  "............",
+])
+
+/* Communication. */
+
+const MailIcon = /* @__PURE__ */ icon("MailIcon", [
+  "............",
+  "############",
+  "##........##",
+  "#.#......#.#",
+  "#..#....#..#",
+  "#...#..#...#",
+  "#....##....#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const MailOpenIcon = /* @__PURE__ */ icon("MailOpenIcon", [
+  ".....##.....",
+  "...##..##...",
+  ".##......##.",
+  "##........##",
+  "#.#......#.#",
+  "#..#....#..#",
+  "#...#..#...#",
+  "#....##....#",
+  "#..........#",
+  "############",
+])
+
+/** Paper plane: send. */
+const SendIcon = /* @__PURE__ */ icon("SendIcon", [
+  "##..........",
+  ".###........",
+  ".#..###.....",
+  "..#....##...",
+  "..#########.",
+  "..#....##...",
+  ".#..###.....",
+  ".###........",
+  "##..........",
+  "............",
+])
+
+const InboxIcon = /* @__PURE__ */ icon("InboxIcon", [
+  "..######..",
+  ".#......#.",
+  ".#......#.",
+  "#........#",
+  "###....###",
+  "#..#..#..#",
+  "#..####..#",
+  "#........#",
+  "##########",
+  "..........",
+])
+
+const MessageSquareIcon = /* @__PURE__ */ icon("MessageSquareIcon", [
+  "##########",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#..#######",
+  "#.#.......",
+  "##........",
+  "#.........",
+])
+
+const MessageSquareTextIcon = /* @__PURE__ */ icon("MessageSquareTextIcon", [
+  "##########",
+  "#........#",
+  "#.######.#",
+  "#........#",
+  "#.####...#",
+  "#........#",
+  "#..#######",
+  "#.#.......",
+  "##........",
+  "#.........",
+])
+
+const MessageCircleIcon = /* @__PURE__ */ icon("MessageCircleIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  ".#......#.",
+  "#.######..",
+  "##........",
+  "..........",
+])
+
+const MessagesSquareIcon = /* @__PURE__ */ icon("MessagesSquareIcon", [
+  "#######...",
+  "#.....#...",
+  "#.....#...",
+  "#..#######",
+  "#..#.....#",
+  "##.#.....#",
+  "#..#.....#",
+  "...#.....#",
+  "...#######",
+  "........##",
+])
+
+const PhoneIcon = /* @__PURE__ */ icon("PhoneIcon", [
+  ".##.......",
+  "#..#......",
+  "#..#......",
+  "#.#.......",
+  "#.#.......",
+  ".#.#......",
+  "..#.#..##.",
+  "...#.##..#",
+  "....#...#.",
+  ".....###..",
+])
+
+const AtSignIcon = /* @__PURE__ */ icon("AtSignIcon", [
+  "..######..",
+  ".#......#.",
+  "#..####..#",
+  "#.#...#..#",
+  "#.#...#..#",
+  "#.#...#..#",
+  "#..###.##.",
+  "#.........",
+  ".#........",
+  "..#######.",
+])
+
+/** Number sign: a channel or a tag. */
+const HashIcon = /* @__PURE__ */ icon("HashIcon", [
+  "...#..#...",
+  "...#..#...",
+  "...#..#...",
+  "##########",
+  "...#..#...",
+  "...#..#...",
+  "##########",
+  "...#..#...",
+  "...#..#...",
+  "...#..#...",
+])
+
+const MegaphoneIcon = /* @__PURE__ */ icon("MegaphoneIcon", [
+  "........##",
+  "......##.#",
+  "....##...#",
+  "####.....#",
+  "#........#",
+  "#........#",
+  "####.....#",
+  "....##...#",
+  "......##.#",
+  "........##",
+])
+
+/** Broadcast waves: a live feed or RSS. Lucide's signal bars are SignalHighIcon. */
+const SignalIcon = /* @__PURE__ */ icon("SignalIcon", [
   "#####.....",
   ".....##...",
   "###....#..",
@@ -607,157 +1464,2110 @@ const SignalIcon = icon([
   "##..#..#.#",
 ])
 
-/* Status: 8px tall, for an 18px badge. */
+/* People and security. */
 
-// prettier-ignore
-const CheckIcon = icon([
-  ".......#",
-  "......##",
-  ".....##.",
-  "#...##..",
-  "##.##...",
-  ".###....",
-  "..#.....",
-  "........",
+const UserIcon = /* @__PURE__ */ icon("UserIcon", [
+  "...####...",
+  "..#....#..",
+  "..#....#..",
+  "..#....#..",
+  "...####...",
+  "..........",
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "##########",
 ])
 
-// prettier-ignore
-const CrossIcon = icon([
-  "##....##",
-  ".##..##.",
-  "..####..",
-  "...##...",
-  "..####..",
-  ".##..##.",
-  "##....##",
-  "........",
+const UserPlusIcon = /* @__PURE__ */ icon("UserPlusIcon", [
+  "..####......",
+  ".#....#.....",
+  ".#....#..#..",
+  ".#....#..#..",
+  "..####.#####",
+  ".........#..",
+  ".######..#..",
+  "#......#....",
+  "#......#....",
+  "########....",
 ])
 
-const BangIcon = icon(["##", "##", "##", "##", "##", "..", "##", "##"])
+const UserMinusIcon = /* @__PURE__ */ icon("UserMinusIcon", [
+  "..####......",
+  ".#....#.....",
+  ".#....#.....",
+  ".#....#.....",
+  "..####.#####",
+  "............",
+  ".######.....",
+  "#......#....",
+  "#......#....",
+  "########....",
+])
 
-// prettier-ignore
-const ClockIcon = icon([
+const UserCheckIcon = /* @__PURE__ */ icon("UserCheckIcon", [
+  "..####......",
+  ".#....#.....",
+  ".#....#....#",
+  ".#....#...#.",
+  "..####.#.#..",
+  "........#...",
+  ".######.....",
+  "#......#....",
+  "#......#....",
+  "########....",
+])
+
+const UsersIcon = /* @__PURE__ */ icon("UsersIcon", [
+  "..####.###..",
+  ".#....#...#.",
+  ".#....#...#.",
+  ".#....#...#.",
+  "..####.###..",
+  "............",
+  ".######..##.",
+  "#......#...#",
+  "#......#...#",
+  "########...#",
+])
+
+const CircleUserIcon = /* @__PURE__ */ icon("CircleUserIcon", [
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#..#..#..#",
+  "#...##...#",
+  "#........#",
+  "#..####..#",
+  "#.#....#.#",
+  ".#......#.",
+  "..######..",
+])
+
+const IdCardIcon = /* @__PURE__ */ icon("IdCardIcon", [
+  "............",
+  "############",
+  "#..........#",
+  "#..##..###.#",
+  "#..##......#",
+  "#.####.###.#",
+  "#.####.....#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const LockIcon = /* @__PURE__ */ icon("LockIcon", [
   "..####..",
   ".#....#.",
-  "#..#...#",
-  "#..#...#",
-  "#..###.#",
+  ".#....#.",
+  ".#....#.",
+  "########",
+  "#......#",
+  "#..##..#",
+  "#..##..#",
+  "#......#",
+  "########",
+])
+
+const UnlockIcon = /* @__PURE__ */ icon("UnlockIcon", [
+  ".....####.",
+  "....#....#",
+  "....#....#",
+  "....#.....",
+  "########..",
+  "#......#..",
+  "#..##..#..",
+  "#..##..#..",
+  "#......#..",
+  "########..",
+])
+
+const KeyIcon = /* @__PURE__ */ icon("KeyIcon", [
+  "..........",
+  "..........",
+  ".###......",
+  "#...#.....",
+  "#...######",
+  "#...#..#.#",
+  ".###...#.#",
+  "..........",
+  "..........",
+  "..........",
+])
+
+const ShieldIcon = /* @__PURE__ */ icon("ShieldIcon", [
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "#........#",
+  "#........#",
+  "#........#",
+  ".#......#.",
+  "..#....#..",
+  "...#..#...",
+  "....##....",
+])
+
+const ShieldCheckIcon = /* @__PURE__ */ icon("ShieldCheckIcon", [
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "#......#.#",
+  "#.#...#..#",
+  "#..#.#...#",
+  ".#..#...#.",
+  "..#....#..",
+  "...#..#...",
+  "....##....",
+])
+
+const ShieldAlertIcon = /* @__PURE__ */ icon("ShieldAlertIcon", [
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  ".#......#.",
+  "..#.##.#..",
+  "...#..#...",
+  "....##....",
+])
+
+const EyeIcon = /* @__PURE__ */ icon("EyeIcon", [
+  "............",
+  "....####....",
+  "..##....##..",
+  ".#...##...#.",
+  "#...####...#",
+  "#...####...#",
+  ".#...##...#.",
+  "..##....##..",
+  "....####....",
+  "............",
+])
+
+const EyeOffIcon = /* @__PURE__ */ icon("EyeOffIcon", [
+  ".#..........",
+  "..#.####....",
+  "..##....##..",
+  ".#..#.....#.",
+  "#....#.....#",
+  "#.....#....#",
+  ".#.....#..#.",
+  "..##....##..",
+  "....####.#..",
+  "..........#.",
+])
+
+/* Media. */
+
+const PlayIcon = /* @__PURE__ */ icon("PlayIcon", [
+  "#.......",
+  "###.....",
+  "####....",
+  "######..",
+  "#######.",
+  "######..",
+  "####....",
+  "###.....",
+  "#.......",
+  "........",
+])
+
+const PauseIcon = /* @__PURE__ */ icon("PauseIcon", [
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "###..###",
+  "........",
+])
+
+/** Filled square: stop playback. */
+const StopIcon = /* @__PURE__ */ icon("StopIcon", [
+  "........",
+  "#######.",
+  "#######.",
+  "#######.",
+  "#######.",
+  "#######.",
+  "#######.",
+  "#######.",
+  "........",
+  "........",
+])
+
+const SKIP_FORWARD = [
+  "#.......##",
+  "###.....##",
+  "####....##",
+  "######..##",
+  "#######.##",
+  "######..##",
+  "####....##",
+  "###.....##",
+  "#.......##",
+  "..........",
+]
+
+const SkipForwardIcon = /* @__PURE__ */ icon("SkipForwardIcon", SKIP_FORWARD)
+
+const SkipBackIcon = /* @__PURE__ */ icon("SkipBackIcon", SKIP_FORWARD, { mirror: true })
+
+const FAST_FORWARD = [
+  "#....#....",
+  "##...##...",
+  "###..###..",
+  "####.####.",
+  "##########",
+  "####.####.",
+  "###..###..",
+  "##...##...",
+  "#....#....",
+  "..........",
+]
+
+const FastForwardIcon = /* @__PURE__ */ icon("FastForwardIcon", FAST_FORWARD)
+
+const RewindIcon = /* @__PURE__ */ icon("RewindIcon", FAST_FORWARD, { mirror: true })
+
+/** Ring with a dot: record, or a selected option. */
+const CircleDotIcon = /* @__PURE__ */ icon("CircleDotIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "#...##...#",
+  "#..####..#",
+  "#..####..#",
+  "#...##...#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+const CirclePlayIcon = /* @__PURE__ */ icon("CirclePlayIcon", [
+  "..######..",
+  ".#......#.",
+  "#...#....#",
+  "#...##...#",
+  "#...###..#",
+  "#...###..#",
+  "#...##...#",
+  "#...#....#",
+  ".#......#.",
+  "..######..",
+])
+
+const RepeatIcon = /* @__PURE__ */ icon("RepeatIcon", [
+  ".......#..",
+  "........#.",
+  ".#########",
+  "#.......#.",
+  "#......#..",
+  "..#......#",
+  ".#.......#",
+  "#########.",
+  ".#........",
+  "..#.......",
+])
+
+const Volume2Icon = /* @__PURE__ */ icon("Volume2Icon", [
+  "....#.......",
+  "...##....#..",
+  "..#.#..#..#.",
+  "###.#...#..#",
+  "#...#...#..#",
+  "#...#...#..#",
+  "###.#...#..#",
+  "..#.#..#..#.",
+  "...##....#..",
+  "....#.......",
+])
+
+const VolumeXIcon = /* @__PURE__ */ icon("VolumeXIcon", [
+  "....#.......",
+  "...##.......",
+  "..#.#.......",
+  "###.#..#...#",
+  "#...#...#.#.",
+  "#...#....#..",
+  "###.#...#.#.",
+  "..#.#..#...#",
+  "...##.......",
+  "....#.......",
+])
+
+const MicIcon = /* @__PURE__ */ icon("MicIcon", [
+  "...####...",
+  "...#..#...",
+  "...#..#...",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  ".#.####.#.",
+  "..#....#..",
+  "...####...",
+  "....##....",
+  "..######..",
+])
+
+const CameraIcon = /* @__PURE__ */ icon("CameraIcon", [
+  "...####.....",
+  "############",
+  "#..........#",
+  "#...####...#",
+  "#..#....#..#",
+  "#..#....#..#",
+  "#...####...#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const VideoIcon = /* @__PURE__ */ icon("VideoIcon", [
+  "............",
+  "............",
+  "########..##",
+  "#......#.#.#",
+  "#......##..#",
+  "#......##..#",
+  "#......#.#.#",
+  "########..##",
+  "............",
+  "............",
+])
+
+const FilmIcon = /* @__PURE__ */ icon("FilmIcon", [
+  "##########",
+  "#.#....#.#",
+  "###....###",
+  "#.#....#.#",
+  "###....###",
+  "#.#....#.#",
+  "###....###",
+  "#.#....#.#",
+  "###....###",
+  "##########",
+])
+
+const MusicIcon = /* @__PURE__ */ icon("MusicIcon", [
+  "....######",
+  "....######",
+  "....#....#",
+  "....#....#",
+  "....#....#",
+  "....#....#",
+  "..###..###",
+  ".####.####",
+  ".###..###.",
+  "..........",
+])
+
+const HeadphonesIcon = /* @__PURE__ */ icon("HeadphonesIcon", [
+  "...####...",
+  ".##....##.",
+  ".#......#.",
+  "#........#",
+  "#........#",
+  "###....###",
+  "###....###",
+  "###....###",
+  "###....###",
+  "..........",
+])
+
+const TvIcon = /* @__PURE__ */ icon("TvIcon", [
+  "...#....#...",
+  "....#..#....",
+  ".....##.....",
+  "############",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "############",
+])
+
+/* Commerce. */
+
+const ShoppingCartIcon = /* @__PURE__ */ icon("ShoppingCartIcon", [
+  "##........",
+  ".#........",
+  ".#########",
+  ".#.......#",
+  "..#.....#.",
+  "..#.....#.",
+  "..#######.",
+  "..........",
+  "..##...##.",
+  "..##...##.",
+])
+
+const ShoppingBagIcon = /* @__PURE__ */ icon("ShoppingBagIcon", [
+  "...####...",
+  "..#....#..",
+  "..#....#..",
+  "##########",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const CreditCardIcon = /* @__PURE__ */ icon("CreditCardIcon", [
+  "............",
+  "############",
+  "#..........#",
+  "############",
+  "############",
+  "#..........#",
+  "#.###......#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const WalletIcon = /* @__PURE__ */ icon("WalletIcon", [
+  "###########.",
+  "#.........#.",
+  "#.....######",
+  "#.....#....#",
+  "#.....#.##.#",
+  "#.....#....#",
+  "#.....######",
+  "#.........#.",
+  "###########.",
+  "............",
+])
+
+/** Price tag. */
+const TagIcon = /* @__PURE__ */ icon("TagIcon", [
+  "#####.....",
+  "#....#....",
+  "#.##..#...",
+  "#.##...#..",
+  "#.......#.",
+  ".#.......#",
+  "..#.....#.",
+  "...#...#..",
+  "....#.#...",
+  ".....#....",
+])
+
+const ReceiptIcon = /* @__PURE__ */ icon("ReceiptIcon", [
+  "########",
+  "#......#",
+  "#.####.#",
+  "#......#",
+  "#.####.#",
+  "#......#",
+  "#.##...#",
+  "#......#",
+  "#.#..#.#",
+  ".#.##.#.",
+])
+
+const TicketIcon = /* @__PURE__ */ icon("TicketIcon", [
+  "............",
+  "############",
+  "#...#......#",
+  "#..........#",
+  ".#..#.....#.",
+  ".#........#.",
+  "#...#......#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const StoreIcon = /* @__PURE__ */ icon("StoreIcon", [
+  "##########",
+  "#..#..#..#",
+  ".##.##.##.",
+  ".#......#.",
+  ".#......#.",
+  ".#.####.#.",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  "##########",
+])
+
+const GiftIcon = /* @__PURE__ */ icon("GiftIcon", [
+  "..##..##..",
+  "..#.##.#..",
+  "##########",
+  "#...##...#",
+  "##########",
+  ".#..##..#.",
+  ".#..##..#.",
+  ".#..##..#.",
+  ".#..##..#.",
+  ".########.",
+])
+
+const EuroIcon = /* @__PURE__ */ icon("EuroIcon", [
+  "...#####..",
+  "..#.....#.",
+  ".#........",
+  "#####.....",
+  ".#........",
+  ".#........",
+  "#####.....",
+  ".#........",
+  "..#.....#.",
+  "...#####..",
+])
+
+const DollarSignIcon = /* @__PURE__ */ icon("DollarSignIcon", [
+  "...#....",
+  ".#####..",
+  "#..#..#.",
+  "#..#....",
+  ".#####..",
+  "...#..#.",
+  "#..#..#.",
+  ".#####..",
+  "...#....",
+  "........",
+])
+
+const PoundSterlingIcon = /* @__PURE__ */ icon("PoundSterlingIcon", [
+  "...###..",
+  "..#...#.",
+  "..#.....",
+  "..#.....",
+  "#####...",
+  "..#.....",
+  "..#.....",
+  ".#......",
+  "#######.",
+  "........",
+])
+
+const BanknoteIcon = /* @__PURE__ */ icon("BanknoteIcon", [
+  "............",
+  "############",
+  "#..........#",
+  "#....##....#",
+  "#.#.#..#.#.#",
+  "#.#.#..#.#.#",
+  "#....##....#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const PercentIcon = /* @__PURE__ */ icon("PercentIcon", [
+  "##......#.",
+  "##.....#..",
+  "......#...",
+  ".....#....",
+  "....#.....",
+  "...#......",
+  "..#.......",
+  ".#.....##.",
+  "#......##.",
+  "..........",
+])
+
+const TruckIcon = /* @__PURE__ */ icon("TruckIcon", [
+  "............",
+  "########....",
+  "#......#....",
+  "#......####.",
+  "#......#..#.",
+  "#......#...#",
+  "############",
+  ".##.....##..",
+  ".##.....##..",
+  "............",
+])
+
+/** Cube: a package or a product. */
+const BoxIcon = /* @__PURE__ */ icon("BoxIcon", [
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "#.##..##.#",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  "##..##..##",
+  "..##..##..",
+  "....##....",
+])
+
+/* Data and charts. */
+
+const ChartColumnIcon = /* @__PURE__ */ icon("ChartColumnIcon", [
+  "#.........",
+  "#.......##",
+  "#.......##",
+  "#....##.##",
+  "#....##.##",
+  "#....##.##",
+  "#.##.##.##",
+  "#.##.##.##",
+  "#.##.##.##",
+  "##########",
+])
+
+const ChartLineIcon = /* @__PURE__ */ icon("ChartLineIcon", [
+  "#.........",
+  "#.........",
+  "#........#",
+  "#.......#.",
+  "#......#..",
+  "#...#.#...",
+  "#..#.#....",
+  "#.#.......",
+  "#.........",
+  "##########",
+])
+
+const ChartPieIcon = /* @__PURE__ */ icon("ChartPieIcon", [
+  "..######..",
+  ".#...#..#.",
+  "#....#...#",
+  "#....#...#",
+  "#....#####",
+  "#........#",
+  "#........#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+const TRENDING_UP = [
+  "..........",
+  "..........",
+  "......####",
+  "........##",
+  "...#...#.#",
+  "..#.#.#..#",
+  ".#...#....",
+  "#.........",
+  "..........",
+  "..........",
+]
+
+const TrendingUpIcon = /* @__PURE__ */ icon("TrendingUpIcon", TRENDING_UP)
+
+const TrendingDownIcon = /* @__PURE__ */ icon("TrendingDownIcon", TRENDING_UP, { turn: 2, mirror: true })
+
+const ActivityIcon = /* @__PURE__ */ icon("ActivityIcon", [
+  "...#......",
+  "...#......",
+  "..#.#.....",
+  "..#.#.....",
+  "..#.#.....",
+  "###..#..##",
+  ".....#..#.",
+  "......#.#.",
+  "......#.#.",
+  ".......#..",
+])
+
+const TableIcon = /* @__PURE__ */ icon("TableIcon", [
+  "##########",
+  "#...#....#",
+  "#...#....#",
+  "##########",
+  "#...#....#",
+  "#...#....#",
+  "##########",
+  "#...#....#",
+  "#...#....#",
+  "##########",
+])
+
+const CalculatorIcon = /* @__PURE__ */ icon("CalculatorIcon", [
+  "#########.",
+  "#.......#.",
+  "#.#####.#.",
+  "#.......#.",
+  "#.#.#.#.#.",
+  "#.......#.",
+  "#.#.#.#.#.",
+  "#.......#.",
+  "#.#.#.#.#.",
+  "#########.",
+])
+
+/* Time and places. */
+
+const CalendarIcon = /* @__PURE__ */ icon("CalendarIcon", [
+  "..#.....#...",
+  "###########.",
+  "###########.",
+  "#.........#.",
+  "#.#.#.#.#.#.",
+  "#.........#.",
+  "#.#.#.#.#.#.",
+  "#.........#.",
+  "#.#.#.#...#.",
+  "###########.",
+])
+
+/** Calendar with a tick: a day that is done. */
+const CalendarCheckIcon = /* @__PURE__ */ icon("CalendarCheckIcon", [
+  "..#.....#...",
+  "###########.",
+  "###########.",
+  "#.........#.",
+  "#.......#.#.",
+  "#......#..#.",
+  "#.#...#...#.",
+  "#..#.#....#.",
+  "#...#.....#.",
+  "###########.",
+])
+
+const TimerIcon = /* @__PURE__ */ icon("TimerIcon", [
+  "...####...",
+  "....##....",
+  "..######..",
+  ".#......#.",
+  "#...##...#",
+  "#...##...#",
+  "#...##...#",
+  "#........#",
+  ".#......#.",
+  "..######..",
+])
+
+const AlarmClockIcon = /* @__PURE__ */ icon("AlarmClockIcon", [
+  "##......##",
+  "#..####..#",
+  "..#....#..",
+  ".#..#...#.",
+  ".#..#...#.",
+  ".#..###.#.",
+  ".#......#.",
+  "..#....#..",
+  "...####...",
+  "..#....#..",
+])
+
+const MapPinIcon = /* @__PURE__ */ icon("MapPinIcon", [
+  "..####..",
+  ".#....#.",
+  "#..##..#",
+  "#..##..#",
+  "#......#",
+  ".#....#.",
+  ".#....#.",
+  "..#..#..",
+  "...##...",
+  "........",
+])
+
+const MapIcon = /* @__PURE__ */ icon("MapIcon", [
+  "...####...",
+  "####..####",
+  "#..#..#..#",
+  "#..#..#..#",
+  "#..#..#..#",
+  "#..#..#..#",
+  "#..#..#..#",
+  "#..#..#..#",
+  "#..####..#",
+  "####..####",
+])
+
+const GlobeIcon = /* @__PURE__ */ icon("GlobeIcon", [
+  "..######..",
+  ".#..##..#.",
+  "#..#..#..#",
+  "##########",
+  "#..#..#..#",
+  "#..#..#..#",
+  "##########",
+  "#..#..#..#",
+  ".#..##..#.",
+  "..######..",
+])
+
+/** Office building. */
+const BuildingIcon = /* @__PURE__ */ icon("BuildingIcon", [
+  ".#########..",
+  ".#.......#..",
+  ".#.#.#.#.#..",
+  ".#.......#..",
+  ".#.#.#.#.#..",
+  ".#.......#..",
+  ".#..###..#..",
+  ".#..#.#..#..",
+  ".#..#.#..#..",
+  "###########.",
+])
+
+const LandmarkIcon = /* @__PURE__ */ icon("LandmarkIcon", [
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "##########",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  ".#.#..#.#.",
+  "##########",
+  "##########",
+])
+
+/* Devices and connectivity. */
+
+const MonitorIcon = /* @__PURE__ */ icon("MonitorIcon", [
+  "############",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "############",
+  ".....##.....",
+  ".....##.....",
+  "...######...",
+])
+
+const LaptopIcon = /* @__PURE__ */ icon("LaptopIcon", [
+  ".##########.",
+  ".#........#.",
+  ".#........#.",
+  ".#........#.",
+  ".#........#.",
+  ".#........#.",
+  ".##########.",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const SmartphoneIcon = /* @__PURE__ */ icon("SmartphoneIcon", [
+  "######",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#.##.#",
+  "######",
+])
+
+const TabletIcon = /* @__PURE__ */ icon("TabletIcon", [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#..##..#",
+  "########",
+])
+
+const PrinterIcon = /* @__PURE__ */ icon("PrinterIcon", [
+  "..######..",
+  "..#....#..",
+  "..#....#..",
+  "##########",
+  "#........#",
+  "#......#.#",
+  "#.######.#",
+  "###....###",
+  "..#....#..",
+  "..######..",
+])
+
+const KeyboardIcon = /* @__PURE__ */ icon("KeyboardIcon", [
+  "############",
+  "#..........#",
+  "#.##.##.##.#",
+  "#..........#",
+  "#.##.##.##.#",
+  "#..........#",
+  "#..######..#",
+  "#..........#",
+  "############",
+  "............",
+])
+
+const MouseIcon = /* @__PURE__ */ icon("MouseIcon", [
+  "..####..",
+  ".#....#.",
+  "#..##..#",
+  "#..##..#",
+  "#......#",
+  "#......#",
+  "#......#",
   "#......#",
   ".#....#.",
   "..####..",
 ])
 
-/** Every icon by name, e.g. for a gallery or an icon picker. */
-const icons = {
-  ArrowDown: ArrowDownIcon,
-  ArrowLeft: ArrowLeftIcon,
-  ArrowRight: ArrowRightIcon,
-  ArrowUp: ArrowUpIcon,
-  Bang: BangIcon,
-  Bell: BellIcon,
-  Building: BuildingIcon,
-  Calendar: CalendarIcon,
-  CalendarCheck: CalendarCheckIcon,
-  Check: CheckIcon,
-  ChevronLeft: ChevronLeftIcon,
-  ChevronRight: ChevronRightIcon,
-  Clock: ClockIcon,
-  Close: CloseIcon,
-  Copy: CopyIcon,
-  Cross: CrossIcon,
-  Download: DownloadIcon,
-  Edit: EditIcon,
-  Euro: EuroIcon,
-  Eye: EyeIcon,
-  File: FileIcon,
-  Filter: FilterIcon,
-  Folder: FolderIcon,
-  Heart: HeartIcon,
-  Home: HomeIcon,
-  Info: InfoIcon,
-  Link: LinkIcon,
-  ListPlus: ListPlusIcon,
-  Lock: LockIcon,
-  Mail: MailIcon,
-  Menu: MenuIcon,
-  Minus: MinusIcon,
-  Plus: PlusIcon,
-  Printer: PrinterIcon,
-  Question: QuestionIcon,
-  Redo: RedoIcon,
-  Refresh: RefreshIcon,
-  Save: SaveIcon,
-  Scissors: ScissorsIcon,
-  Search: SearchIcon,
-  Send: SendIcon,
-  Settings: SettingsIcon,
-  Signal: SignalIcon,
-  Star: StarIcon,
-  Tag: TagIcon,
-  Trash: TrashIcon,
-  Undo: UndoIcon,
-  Unlock: UnlockIcon,
-  Upload: UploadIcon,
-  User: UserIcon,
-  Warning: WarningIcon,
-} satisfies Record<string, ComponentType<IconProps>>
+const BatteryIcon = /* @__PURE__ */ icon("BatteryIcon", [
+  "............",
+  "............",
+  "###########.",
+  "#.........#.",
+  "#.........##",
+  "#.........##",
+  "#.........#.",
+  "###########.",
+  "............",
+  "............",
+])
 
-type IconName = keyof typeof icons
+const BatteryLowIcon = /* @__PURE__ */ icon("BatteryLowIcon", [
+  "............",
+  "............",
+  "###########.",
+  "#.........#.",
+  "#.##......##",
+  "#.##......##",
+  "#.........#.",
+  "###########.",
+  "............",
+  "............",
+])
+
+const BatteryFullIcon = /* @__PURE__ */ icon("BatteryFullIcon", [
+  "............",
+  "............",
+  "###########.",
+  "#.........#.",
+  "#.#######.##",
+  "#.#######.##",
+  "#.........#.",
+  "###########.",
+  "............",
+  "............",
+])
+
+const WifiIcon = /* @__PURE__ */ icon("WifiIcon", [
+  "..######..",
+  ".#......#.",
+  "#........#",
+  "...####...",
+  "..#....#..",
+  ".#......#.",
+  "....##....",
+  "...#..#...",
+  "..........",
+  "....##....",
+])
+
+const SignalHighIcon = /* @__PURE__ */ icon("SignalHighIcon", [
+  ".......##.",
+  ".......##.",
+  ".......##.",
+  "....##.##.",
+  "....##.##.",
+  "....##.##.",
+  ".##.##.##.",
+  ".##.##.##.",
+  ".##.##.##.",
+  "..........",
+])
+
+const BluetoothIcon = /* @__PURE__ */ icon("BluetoothIcon", [
+  "...#....",
+  ".#.##...",
+  "..##.#..",
+  "...#..#.",
+  "...###..",
+  "...###..",
+  "...#..#.",
+  "..##.#..",
+  ".#.##...",
+  "...#....",
+])
+
+const PlugIcon = /* @__PURE__ */ icon("PlugIcon", [
+  "..#..#..",
+  "..#..#..",
+  "########",
+  "#......#",
+  "#......#",
+  ".#....#.",
+  "..####..",
+  "...##...",
+  "...##...",
+  "...##...",
+])
+
+const CpuIcon = /* @__PURE__ */ icon("CpuIcon", [
+  "...#..#...",
+  "...#..#...",
+  "..######..",
+  "###....###",
+  "..#.##.#..",
+  "..#.##.#..",
+  "###....###",
+  "..######..",
+  "...#..#...",
+  "...#..#...",
+])
+
+/* Text editing. */
+
+const BoldIcon = /* @__PURE__ */ icon("BoldIcon", [
+  "........",
+  "#####...",
+  "##..##..",
+  "##..##..",
+  "#####...",
+  "##..##..",
+  "##...##.",
+  "##...##.",
+  "######..",
+  "........",
+])
+
+const ItalicIcon = /* @__PURE__ */ icon("ItalicIcon", [
+  "........",
+  "..#####.",
+  "....#...",
+  "....#...",
+  "...#....",
+  "...#....",
+  "..#.....",
+  "..#.....",
+  "#####...",
+  "........",
+])
+
+const UnderlineIcon = /* @__PURE__ */ icon("UnderlineIcon", [
+  ".#....#.",
+  ".#....#.",
+  ".#....#.",
+  ".#....#.",
+  ".#....#.",
+  ".#....#.",
+  "..####..",
+  "........",
+  "########",
+  "........",
+])
+
+const StrikethroughIcon = /* @__PURE__ */ icon("StrikethroughIcon", [
+  "........",
+  "..####..",
+  ".#....#.",
+  ".#......",
+  "########",
+  "......#.",
+  ".#....#.",
+  "..####..",
+  "........",
+  "........",
+])
+
+const HeadingIcon = /* @__PURE__ */ icon("HeadingIcon", [
+  "......",
+  "#....#",
+  "#....#",
+  "#....#",
+  "######",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "......",
+])
+
+const Heading1Icon = /* @__PURE__ */ icon("Heading1Icon", [
+  "..........",
+  "#...#.....",
+  "#...#.....",
+  "#...#.....",
+  "#####..#..",
+  "#...#.##..",
+  "#...#..#..",
+  "#...#..#..",
+  "#...#.###.",
+  "..........",
+])
+
+const Heading2Icon = /* @__PURE__ */ icon("Heading2Icon", [
+  "..........",
+  "#...#.....",
+  "#...#.....",
+  "#...#.....",
+  "#####.##..",
+  "#...#...#.",
+  "#...#..#..",
+  "#...#.#...",
+  "#...#.###.",
+  "..........",
+])
+
+const TypeIcon = /* @__PURE__ */ icon("TypeIcon", [
+  "........",
+  "########",
+  "#..##..#",
+  "...##...",
+  "...##...",
+  "...##...",
+  "...##...",
+  "...##...",
+  "..####..",
+  "........",
+])
+
+const ALIGN_LEFT = [
+  "..........",
+  "##########",
+  "..........",
+  "######....",
+  "..........",
+  "##########",
+  "..........",
+  "######....",
+  "..........",
+  "..........",
+]
+
+const AlignLeftIcon = /* @__PURE__ */ icon("AlignLeftIcon", ALIGN_LEFT)
+
+const AlignCenterIcon = /* @__PURE__ */ icon("AlignCenterIcon", [
+  "..........",
+  "##########",
+  "..........",
+  "..######..",
+  "..........",
+  "##########",
+  "..........",
+  "..######..",
+  "..........",
+  "..........",
+])
+
+const AlignRightIcon = /* @__PURE__ */ icon("AlignRightIcon", ALIGN_LEFT, { mirror: true })
+
+const AlignJustifyIcon = /* @__PURE__ */ icon("AlignJustifyIcon", [
+  "..........",
+  "##########",
+  "..........",
+  "##########",
+  "..........",
+  "##########",
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+])
+
+const ListIcon = /* @__PURE__ */ icon("ListIcon", [
+  "..........",
+  "#..#######",
+  "..........",
+  "..........",
+  "#..#######",
+  "..........",
+  "..........",
+  "#..#######",
+  "..........",
+  "..........",
+])
+
+const ListOrderedIcon = /* @__PURE__ */ icon("ListOrderedIcon", [
+  ".#........",
+  "##...#####",
+  ".#........",
+  "###.......",
+  "..........",
+  "..........",
+  "##........",
+  "..#..#####",
+  ".#........",
+  "###.......",
+])
+
+const ListPlusIcon = /* @__PURE__ */ icon("ListPlusIcon", [
+  "#######.....",
+  "............",
+  "#######.....",
+  "............",
+  "#####...#...",
+  "........#...",
+  "......#####.",
+  "........#...",
+  "........#...",
+  "............",
+])
+
+const IndentIcon = /* @__PURE__ */ icon("IndentIcon", [
+  "..........",
+  "##########",
+  "..........",
+  "#...######",
+  "##........",
+  "#...######",
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+])
+
+const OutdentIcon = /* @__PURE__ */ icon("OutdentIcon", [
+  "..........",
+  "##########",
+  "..........",
+  ".#..######",
+  "##........",
+  ".#..######",
+  "..........",
+  "##########",
+  "..........",
+  "..........",
+])
+
+const QuoteIcon = /* @__PURE__ */ icon("QuoteIcon", [
+  "..........",
+  "..........",
+  ".###..###.",
+  ".###..###.",
+  ".###..###.",
+  "...#....#.",
+  "..#....#..",
+  ".#....#...",
+  "..........",
+  "..........",
+])
+
+/* Layout. */
+
+const LayoutGridIcon = /* @__PURE__ */ icon("LayoutGridIcon", [
+  "####..####",
+  "#..#..#..#",
+  "#..#..#..#",
+  "####..####",
+  "..........",
+  "..........",
+  "####..####",
+  "#..#..#..#",
+  "#..#..#..#",
+  "####..####",
+])
+
+const LayoutDashboardIcon = /* @__PURE__ */ icon("LayoutDashboardIcon", [
+  "####..####",
+  "#..#..#..#",
+  "#..#..####",
+  "#..#......",
+  "#..#..####",
+  "####..#..#",
+  "......#..#",
+  "####..#..#",
+  "#..#..#..#",
+  "####..####",
+])
+
+const PANEL_LEFT = [
+  "##########",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "#..#.....#",
+  "##########",
+]
+
+const PanelLeftIcon = /* @__PURE__ */ icon("PanelLeftIcon", PANEL_LEFT)
+
+const PanelRightIcon = /* @__PURE__ */ icon("PanelRightIcon", PANEL_LEFT, { mirror: true })
+
+const Columns2Icon = /* @__PURE__ */ icon("Columns2Icon", [
+  "#########.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#...#...#.",
+  "#########.",
+])
+
+const Rows2Icon = /* @__PURE__ */ icon("Rows2Icon", [
+  "##########",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+  "..........",
+])
+
+const AppWindowIcon = /* @__PURE__ */ icon("AppWindowIcon", [
+  "############",
+  "#.#.#......#",
+  "############",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "############",
+])
+
+const LayersIcon = /* @__PURE__ */ icon("LayersIcon", [
+  "..........",
+  "....##....",
+  "..##..##..",
+  "##......##",
+  "..##..##..",
+  "....##....",
+  "##......##",
+  "..##..##..",
+  "....##....",
+  "..........",
+])
+
+/* Objects, nature and weather. */
+
+const LightbulbIcon = /* @__PURE__ */ icon("LightbulbIcon", [
+  "..####..",
+  ".#....#.",
+  "#......#",
+  "#......#",
+  "#......#",
+  ".#....#.",
+  "..####..",
+  "..#..#..",
+  "..####..",
+  "...##...",
+])
+
+const SunIcon = /* @__PURE__ */ icon("SunIcon", [
+  "....##....",
+  ".#......#.",
+  "...####...",
+  "..#....#..",
+  "#.#....#.#",
+  "#.#....#.#",
+  "..#....#..",
+  "...####...",
+  ".#......#.",
+  "....##....",
+])
+
+const MoonIcon = /* @__PURE__ */ icon("MoonIcon", [
+  "...##.....",
+  ".##.#.....",
+  ".#..#.....",
+  "#...#.....",
+  "#....#....",
+  "#.....##..",
+  "#.......##",
+  ".#......#.",
+  ".##....##.",
+  "...####...",
+])
+
+const CloudRainIcon = /* @__PURE__ */ icon("CloudRainIcon", [
+  ".....####...",
+  "....#....#..",
+  ".###......#.",
+  "#..........#",
+  "#..........#",
+  ".##########.",
+  "............",
+  "..#..#..#...",
+  ".#..#..#....",
+  "............",
+])
+
+const SnowflakeIcon = /* @__PURE__ */ icon("SnowflakeIcon", [
+  "....#.....",
+  ".#.###.#..",
+  "..#.#.#...",
+  ".#..#..#..",
+  "#########.",
+  ".#..#..#..",
+  "..#.#.#...",
+  ".#.###.#..",
+  "....#.....",
+  "..........",
+])
+
+const DropletIcon = /* @__PURE__ */ icon("DropletIcon", [
+  "....#.....",
+  "....#.....",
+  "...#.#....",
+  "..#...#...",
+  ".#.....#..",
+  "#.......#.",
+  "#.......#.",
+  "#.......#.",
+  ".#.....#..",
+  "..#####...",
+])
+
+const UmbrellaIcon = /* @__PURE__ */ icon("UmbrellaIcon", [
+  "...####...",
+  ".##....##.",
+  "#........#",
+  "##########",
+  ".....#....",
+  ".....#....",
+  ".....#....",
+  ".....#....",
+  "..#..#....",
+  "...##.....",
+])
+
+const ThermometerIcon = /* @__PURE__ */ icon("ThermometerIcon", [
+  "..##..",
+  ".#..#.",
+  ".#..#.",
+  ".#..#.",
+  ".#..#.",
+  ".#..#.",
+  "#.##.#",
+  "#.##.#",
+  "#....#",
+  ".####.",
+])
+
+const FlameIcon = /* @__PURE__ */ icon("FlameIcon", [
+  "...#....",
+  "...##...",
+  "..#.#...",
+  "..#..#..",
+  ".#...#.#",
+  ".#....##",
+  "#......#",
+  "#..#...#",
+  ".#.##.#.",
+  "..####..",
+])
+
+/** Lightning bolt: fast, power or an automation. */
+const ZapIcon = /* @__PURE__ */ icon("ZapIcon", [
+  "......##",
+  ".....##.",
+  "....##..",
+  "...##...",
+  "..######",
+  "######..",
+  "...##...",
+  "..##....",
+  ".##.....",
+  "##......",
+])
+
+/** Sparkles: generated or magic. */
+const SparklesIcon = /* @__PURE__ */ icon("SparklesIcon", [
+  ".......#..",
+  "......###.",
+  "...#...#..",
+  "...#......",
+  "..###.....",
+  "#######...",
+  "..###.....",
+  "...#......",
+  "...#......",
+  "..........",
+])
+
+const LeafIcon = /* @__PURE__ */ icon("LeafIcon", [
+  ".....#####",
+  "...##....#",
+  "..#.....##",
+  ".#.....#.#",
+  ".#....#..#",
+  "#....#..#.",
+  "#...#..#..",
+  "#..#.##...",
+  ".##.#.....",
+  "#.........",
+])
+
+const BugIcon = /* @__PURE__ */ icon("BugIcon", [
+  "..#....#..",
+  "...####...",
+  "..#....#..",
+  "#.#....#.#",
+  ".##....##.",
+  "..#....#..",
+  "###....###",
+  "..#....#..",
+  ".#.#..#.#.",
+  "#..####..#",
+])
+
+const RocketIcon = /* @__PURE__ */ icon("RocketIcon", [
+  "....##....",
+  "...#..#...",
+  "...#..#...",
+  "...#..#...",
+  "...#..#...",
+  "..##..##..",
+  ".#.#..#.#.",
+  "#..####..#",
+  "###.##.###",
+  "....##....",
+])
+
+const TrophyIcon = /* @__PURE__ */ icon("TrophyIcon", [
+  ".########.",
+  "##......##",
+  "#.#....#.#",
+  "#.#....#.#",
+  ".##....##.",
+  "..#....#..",
+  "...#..#...",
+  "....##....",
+  "....##....",
+  "..######..",
+])
+
+const BookIcon = /* @__PURE__ */ icon("BookIcon", [
+  ".#######",
+  "#.#....#",
+  "#.#....#",
+  "#.#....#",
+  "#.#....#",
+  "#.#....#",
+  "#.#....#",
+  "#.######",
+  "#......#",
+  ".#######",
+])
+
+const BookOpenIcon = /* @__PURE__ */ icon("BookOpenIcon", [
+  "###......###",
+  "#..##..##..#",
+  "#....##....#",
+  "#....##....#",
+  "#....##....#",
+  "#....##....#",
+  "#....##....#",
+  "###..##..###",
+  "...##..##...",
+  "............",
+])
+
+const BookmarkIcon = /* @__PURE__ */ icon("BookmarkIcon", [
+  "######",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#....#",
+  "#.##.#",
+  "##..##",
+  "#....#",
+])
+
+const GraduationCapIcon = /* @__PURE__ */ icon("GraduationCapIcon", [
+  "............",
+  "....####....",
+  "..##....##..",
+  "##........##",
+  "..##....##.#",
+  "..#.####.#.#",
+  "..#......#.#",
+  "..#......#..",
+  "...######...",
+  "............",
+])
+
+const BriefcaseIcon = /* @__PURE__ */ icon("BriefcaseIcon", [
+  "...####...",
+  "...#..#...",
+  "##########",
+  "#........#",
+  "#........#",
+  "####..####",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+])
+
+const NewspaperIcon = /* @__PURE__ */ icon("NewspaperIcon", [
+  "##########",
+  "#........#",
+  "#.###.##.#",
+  "#.#.#....#",
+  "#.###.##.#",
+  "#........#",
+  "#.######.#",
+  "#........#",
+  "#.######.#",
+  "##########",
+])
+
+const PresentationIcon = /* @__PURE__ */ icon("PresentationIcon", [
+  "##########",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "#........#",
+  "##########",
+  "....##....",
+  "...#..#...",
+  "..#....#..",
+])
+
+const QrCodeIcon = /* @__PURE__ */ icon("QrCodeIcon", [
+  "###.#..###",
+  "#.#..#.#.#",
+  "###.#..###",
+  "..#..#....",
+  "#.#.##.#.#",
+  ".#..#..##.",
+  "....#.#..#",
+  "###..#.#..",
+  "#.#.#..##.",
+  "###..#.#.#",
+])
+
+const WrenchIcon = /* @__PURE__ */ icon("WrenchIcon", [
+  ".....###..",
+  "....#.#...",
+  "....#.#..#",
+  "....#..###",
+  "....#....#",
+  "...#.####.",
+  "..#.#.....",
+  ".#.#......",
+  "#.#.......",
+  "##........",
+])
+
+const HammerIcon = /* @__PURE__ */ icon("HammerIcon", [
+  "#######...",
+  "#.....###.",
+  "#######..#",
+  "...##.....",
+  "...##.....",
+  "...##.....",
+  "...##.....",
+  "...##.....",
+  "...##.....",
+  "...##.....",
+])
+
+const PaintbrushIcon = /* @__PURE__ */ icon("PaintbrushIcon", [
+  "........##",
+  ".......###",
+  "......###.",
+  ".....###..",
+  "....###...",
+  "..##.#....",
+  ".####.....",
+  "#####.....",
+  "####......",
+  "##........",
+])
+
+const MagnetIcon = /* @__PURE__ */ icon("MagnetIcon", [
+  "###..###",
+  "#.#..#.#",
+  "###..###",
+  "#.#..#.#",
+  "#.#..#.#",
+  "#.#..#.#",
+  "#..##..#",
+  ".#....#.",
+  "..####..",
+  "........",
+])
+
+const ScaleIcon = /* @__PURE__ */ icon("ScaleIcon", [
+  "....##....",
+  "##########",
+  ".#..##..#.",
+  "#.#.##.#.#",
+  "###.##.###",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "..######..",
+])
+
+const FlaskConicalIcon = /* @__PURE__ */ icon("FlaskConicalIcon", [
+  ".######.",
+  "..#..#..",
+  "..#..#..",
+  "..#..#..",
+  ".#....#.",
+  ".#....#.",
+  "#.####.#",
+  "#......#",
+  "#......#",
+  "########",
+])
+
+/** Robot head: an assistant or an automation. */
+const BotIcon = /* @__PURE__ */ icon("BotIcon", [
+  "....##....",
+  "....##....",
+  "##########",
+  "#........#",
+  "#.##..##.#",
+  "#.##..##.#",
+  "#........#",
+  "#..####..#",
+  "#........#",
+  "##########",
+])
+
+const GitBranchIcon = /* @__PURE__ */ icon("GitBranchIcon", [
+  ".#....###.",
+  ".#....#.#.",
+  ".#....###.",
+  ".#.....#..",
+  ".#....#...",
+  ".#...#....",
+  ".#.##.....",
+  "###.......",
+  "#.#.......",
+  "###.......",
+])
+
+/** Half-filled circle: light or dark appearance. */
+const ContrastIcon = /* @__PURE__ */ icon("ContrastIcon", [
+  "..######..",
+  ".#...####.",
+  "#....#####",
+  "#....#####",
+  "#....#####",
+  "#....#####",
+  "#....#####",
+  "#....#####",
+  ".#...####.",
+  "..######..",
+])
+
+/** Backspace key: delete backwards. */
+const DeleteIcon = /* @__PURE__ */ icon("DeleteIcon", [
+  "............",
+  "....########",
+  "...#.......#",
+  "..#..#..#..#",
+  ".#....##...#",
+  ".#....##...#",
+  "..#..#..#..#",
+  "...#.......#",
+  "....########",
+  "............",
+])
 
 export {
+  ActivityIcon,
+  AlarmClockIcon,
+  AlignCenterIcon,
+  AlignJustifyIcon,
+  AlignLeftIcon,
+  AlignRightIcon,
+  AppWindowIcon,
+  ArchiveIcon,
   ArrowDownIcon,
+  ArrowDownLeftIcon,
+  ArrowDownRightIcon,
+  ArrowDownWideNarrowIcon,
   ArrowLeftIcon,
+  ArrowLeftRightIcon,
   ArrowRightIcon,
+  ArrowUpDownIcon,
   ArrowUpIcon,
+  ArrowUpLeftIcon,
+  ArrowUpRightIcon,
+  AtSignIcon,
   BangIcon,
+  BanIcon,
+  BanknoteIcon,
+  BatteryFullIcon,
+  BatteryIcon,
+  BatteryLowIcon,
   BellIcon,
+  BellOffIcon,
+  BluetoothIcon,
+  BoldIcon,
+  BookIcon,
+  BookmarkIcon,
+  BookOpenIcon,
+  BotIcon,
+  BoxIcon,
+  BriefcaseIcon,
+  BugIcon,
   BuildingIcon,
+  CalculatorIcon,
   CalendarCheckIcon,
+  CalendarIcon as CalendarDaysIcon,
   CalendarIcon,
+  CameraIcon,
+  ChartColumnIcon,
+  ChartLineIcon,
+  ChartPieIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronsDownIcon,
+  ChevronsLeftIcon,
+  ChevronsRightIcon,
+  ChevronsUpDownIcon,
+  ChevronsUpIcon,
+  ChevronUpIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleDotIcon,
+  QuestionIcon as CircleHelpIcon,
+  CircleMinusIcon,
+  CirclePlayIcon,
+  CirclePlusIcon,
+  QuestionIcon as CircleQuestionMarkIcon,
+  CircleUserIcon,
+  CircleXIcon,
+  ClipboardCheckIcon,
+  ClipboardIcon,
+  ClipboardListIcon,
   ClockIcon,
   CloseIcon,
+  CloudDownloadIcon,
+  CloudIcon,
+  CloudRainIcon,
+  CloudUploadIcon,
+  CodeIcon,
+  SettingsIcon as CogIcon,
+  Columns2Icon,
+  ContrastIcon,
   CopyIcon,
+  CornerDownLeftIcon,
+  CpuIcon,
+  CreditCardIcon,
   CrossIcon,
+  DatabaseIcon,
+  DeleteIcon,
+  DollarSignIcon,
   DownloadIcon,
+  DropletIcon,
   EditIcon,
+  EllipsisIcon,
+  EllipsisVerticalIcon,
   EuroIcon,
+  ExternalLinkIcon,
   EyeIcon,
+  EyeOffIcon,
+  FastForwardIcon,
+  FileCheckIcon,
   FileIcon,
+  FilePlusIcon,
+  FileIcon as FileTextIcon,
+  FilmIcon,
   FilterIcon,
+  FlagIcon,
+  FlameIcon,
+  FlaskConicalIcon,
   FolderIcon,
+  FolderOpenIcon,
+  FolderPlusIcon,
+  RedoIcon as ForwardIcon,
+  FrownIcon,
+  FilterIcon as FunnelIcon,
+  GiftIcon,
+  GitBranchIcon,
+  GlobeIcon,
+  GraduationCapIcon,
+  GripHorizontalIcon,
+  GripVerticalIcon,
+  HammerIcon,
+  HashIcon,
+  Heading1Icon,
+  Heading2Icon,
+  HeadingIcon,
+  HeadphonesIcon,
   HeartIcon,
   HomeIcon,
+  HourglassIcon,
+  HomeIcon as HouseIcon,
+  IdCardIcon,
+  ImageIcon,
+  InboxIcon,
+  IndentIcon,
   InfoIcon,
+  ItalicIcon,
+  KeyboardIcon,
+  KeyIcon,
+  LandmarkIcon,
+  LaptopIcon,
+  LayersIcon,
+  LayoutDashboardIcon,
+  LayoutGridIcon,
+  LeafIcon,
+  LightbulbIcon,
+  LinkIcon as Link2Icon,
   LinkIcon,
+  ListIcon,
+  OutdentIcon as ListIndentDecreaseIcon,
+  IndentIcon as ListIndentIncreaseIcon,
+  ListOrderedIcon,
   ListPlusIcon,
+  LoaderIcon,
   LockIcon,
+  UnlockIcon as LockOpenIcon,
+  LogInIcon,
+  LogOutIcon,
+  MagnetIcon,
   MailIcon,
+  MailOpenIcon,
+  MapIcon,
+  MapPinIcon,
+  Maximize2Icon,
+  MaximizeIcon,
+  MegaphoneIcon,
   MenuIcon,
+  MessageCircleIcon,
+  MessageSquareIcon,
+  MessageSquareTextIcon,
+  MessagesSquareIcon,
+  MicIcon,
+  Minimize2Icon,
+  MinimizeIcon,
   MinusIcon,
+  MonitorIcon,
+  MoonIcon,
+  MouseIcon,
+  MusicIcon,
+  NewspaperIcon,
+  OutdentIcon,
+  BoxIcon as PackageIcon,
+  PaintbrushIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
+  PaperclipIcon,
+  PauseIcon,
+  EditIcon as PencilIcon,
+  PercentIcon,
+  PhoneIcon,
+  PinIcon,
+  PlayIcon,
+  PlugIcon,
   PlusIcon,
+  PoundSterlingIcon,
+  PowerIcon,
+  PresentationIcon,
   PrinterIcon,
+  QrCodeIcon,
   QuestionIcon,
+  QuoteIcon,
+  ReceiptIcon,
+  RedoIcon as Redo2Icon,
   RedoIcon,
+  RotateCcwIcon as RefreshCcwIcon,
+  RefreshIcon as RefreshCwIcon,
   RefreshIcon,
+  RepeatIcon,
+  UndoIcon as ReplyIcon,
+  RewindIcon,
+  RocketIcon,
+  RotateCcwIcon,
+  RefreshIcon as RotateCwIcon,
+  Rows2Icon,
+  SignalIcon as RssIcon,
   SaveIcon,
+  ScaleIcon,
   ScissorsIcon,
   SearchIcon,
   SendIcon,
+  ServerIcon,
   SettingsIcon,
+  Share2Icon,
+  ShareIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+  ShieldIcon,
+  ShoppingBagIcon,
+  ShoppingCartIcon,
+  SignalHighIcon,
   SignalIcon,
+  SkipBackIcon,
+  SkipForwardIcon,
+  SlidersHorizontalIcon,
+  SlidersVerticalIcon,
+  SmartphoneIcon,
+  SmileIcon,
+  SnowflakeIcon,
+  SparklesIcon,
+  SquarePenIcon,
+  SquareTerminalIcon,
   StarIcon,
+  StopIcon,
+  StoreIcon,
+  StrikethroughIcon,
+  SunIcon,
+  TableIcon,
+  TabletIcon,
   TagIcon,
+  AlignCenterIcon as TextAlignCenterIcon,
+  AlignRightIcon as TextAlignEndIcon,
+  AlignJustifyIcon as TextAlignJustifyIcon,
+  AlignLeftIcon as TextAlignStartIcon,
+  ThermometerIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
+  TicketIcon,
+  TimerIcon,
+  TrashIcon as Trash2Icon,
   TrashIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  WarningIcon as TriangleAlertIcon,
+  TrophyIcon,
+  TruckIcon,
+  TvIcon,
+  TypeIcon,
+  UmbrellaIcon,
+  UnderlineIcon,
+  UndoIcon as Undo2Icon,
   UndoIcon,
+  UnlinkIcon,
   UnlockIcon,
   UploadIcon,
+  UserCheckIcon,
   UserIcon,
+  UserMinusIcon,
+  UserPlusIcon,
+  UsersIcon,
+  VideoIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  WalletIcon,
   WarningIcon,
-  even,
-  icons,
-  type IconName,
+  WifiIcon,
+  WrenchIcon,
+  CloseIcon as XIcon,
+  ZapIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
   type IconProps,
 }

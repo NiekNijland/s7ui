@@ -1,6 +1,6 @@
 {
   "name": "s7ui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": {
     "prepare:registry": "node scripts/build-theme-registry-item.mjs && node scripts/merge-registry-items.mjs && node scripts/generate-demo-index.mjs && node scripts/generate-readme-components.mjs",

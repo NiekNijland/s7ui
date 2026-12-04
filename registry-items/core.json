@@ -40,7 +40,8 @@
     "name": "pixel-icons",
     "type": "registry:ui",
     "title": "Pixel icons",
-    "description": "51 small 1-bit action and status icons for buttons, menus and badges (edit, files, navigation, people, marks), drawn 10px or 8px tall on even boxes so they centre on whole pixels.",
+    "description": "259 small 1-bit icons for buttons, menus and badges, named like lucide-react (SearchIcon, ChevronDownIcon, Trash2Icon…): arrows, actions, status, files, mail and chat, people, media, commerce, charts, places, devices, text editing, layout and everyday objects. Drawn 10px tall (8px status marks) on even boxes so they centre on whole pixels; named exports only, so a bundler keeps just the icons you use.",
+    "docs": "CloseIcon (also XIcon) is the thin X of an action: close, clear, remove. CrossIcon is the bold 8px status X for failed, next to CheckIcon. Where an older s7ui name differs from Lucide, both are exported (TrashIcon and Trash2Icon, CloseIcon and XIcon). SignalIcon is broadcast waves; Lucide's signal bars are SignalHighIcon.",
     "registryDependencies": [
       "@s7ui/bitmap",
       "@s7ui/theme"
