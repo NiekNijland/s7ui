@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.4.1] - 2026-12-09
 
 ### Changed
 
@@ -95,7 +95,8 @@ First public release: 122 registry items.
 - A React error boundary that shows a system error alert with a bomb.
 - Density tokens (`data-s7-density="comfortable"`) for WCAG 2.5.8 target sizes, plus forced-colors and reduced-motion support throughout.
 
-[Unreleased]: https://github.com/NiekNijland/s7ui/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/NiekNijland/s7ui/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/NiekNijland/s7ui/releases/tag/v0.4.1
 [0.4.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.4.0
 [0.3.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.3.0
 [0.2.0]: https://github.com/NiekNijland/s7ui/releases/tag/v0.2.0
