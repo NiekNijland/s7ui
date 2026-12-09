@@ -31,8 +31,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /* The default button: thick ring, kept while focused. */
+        /* The ring stands 4px outside the frame; a 4px margin keeps that room,
+           so the ring lines up with the edges of what stands around it. */
         default:
-          "outline-3 outline-offset-1 outline-ink outline-solid focus-visible:outline-ink focus-visible:outline-solid disabled:outline-gray-mid",
+          "m-1 outline-3 outline-offset-1 outline-ink outline-solid focus-visible:outline-ink focus-visible:outline-solid disabled:outline-gray-mid",
         secondary: "",
         /* Square-cornered, like a plain rectangle button. */
         outline: "rounded-none",
