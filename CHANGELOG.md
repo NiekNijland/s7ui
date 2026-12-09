@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `table`: the first row of a body keeps 4px clear of the header line, and the first and last columns have no outer padding, so a table in a padded container lines up with the text around it. A cell whose text wraps takes `py-1` (documented in the file).
+- `button`: the default button has a 4px margin, the room its ring takes outside the frame, so the ring no longer sticks out past edges it should line up with.
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

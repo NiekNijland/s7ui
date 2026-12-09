@@ -10,7 +10,11 @@ import { cn } from "@/lib/utils"
  *   as the Finder marked the sort column. Nothing else changes on hover.
  * - Rows are `--s7-row-height` tall (18px; taller with comfortable density
  *   or a coarse pointer) and have no lines between them. The footer sits
- *   under a 1px line.
+ *   under a 1px line. The first row of a body keeps 4px clear of the line
+ *   or row above it, and a cell whose content runs over more than one line
+ *   takes `py-1` so its lines never touch the rows around it.
+ * - The first and last columns have no outer padding: put the table in a
+ *   padded container and its text lines up with the text around it.
  * - A row with data-state="selected" inverts only the text of its first
  *   text cell (a check box column is skipped), like a selected name in the
  *   Finder. Plain text and numbers in a cell are wrapped in a
@@ -43,7 +47,13 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
-  return <tbody data-slot="table-body" className={cn(className)} {...props} />
+  return (
+    <tbody
+      data-slot="table-body"
+      className={cn("before:table-row before:h-1 before:content-['']", className)}
+      {...props}
+    />
+  )
 }
 
 function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
@@ -71,7 +81,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-(--s7-row-height) px-2 py-0 text-left align-middle font-chrome type-chrome font-normal whitespace-nowrap text-ink",
+        "h-(--s7-row-height) px-2 py-0 text-left align-middle font-chrome type-chrome font-normal whitespace-nowrap text-ink first:pl-0 last:pr-0",
         "aria-[sort=ascending]:underline aria-[sort=ascending]:underline-offset-2 aria-[sort=descending]:underline aria-[sort=descending]:underline-offset-2",
         "[&:has([role=checkbox])]:w-7 [&:has([role=checkbox])]:pr-0",
         className,
@@ -99,7 +109,7 @@ function TableCell({ className, children, ...props }: React.ComponentProps<"td">
     <td
       data-slot="table-cell"
       className={cn(
-        "h-(--s7-row-height) px-2 py-0 align-middle whitespace-nowrap",
+        "h-(--s7-row-height) px-2 py-0 align-middle whitespace-nowrap first:pl-0 last:pr-0",
         "[&>[data-slot=table-cell-text]]:-mx-0.5 [&>[data-slot=table-cell-text]]:px-0.5",
         "[&:has([role=checkbox])]:w-7 [&:has([role=checkbox])]:pr-0",
         className,
